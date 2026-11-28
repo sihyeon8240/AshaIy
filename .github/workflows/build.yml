@@ -63,24 +63,17 @@ jobs:
       - name: Check proofs and repository sources
         env:
           LEAN_MODE: links
+          ASHAIY_PROOF_INDEX_BASE: >-
+            ${{
+              github.event_name == 'pull_request'
+              && github.event.pull_request.base.sha
+              || github.event.before
+            }}
         run: ./scripts/ashaiy ci-source --lean-mode "$LEAN_MODE"
       - name: Python formatting and lint
         run: ./scripts/ashaiy format py --check
       - name: Unit tests
         run: ./scripts/ashaiy test --jobs 2
-      - name: YAML and JSON syntax
-        if: steps.changes.outputs.structured == 'true'
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import json
-          import yaml
-          for path in sorted(Path('.github').rglob('*.yml')):
-              yaml.safe_load(path.read_text(encoding='utf-8'))
-              print(path)
-          yaml.safe_load(Path('CITATION.cff').read_text(encoding='utf-8'))
-          json.loads(Path('.devcontainer/devcontainer.json').read_text(encoding='utf-8'))
-          PY
       - name: GitHub Actions semantics
         if: steps.changes.outputs.structured == 'true'
         run: ./scripts/repository/checks/check_actions.sh
@@ -550,10 +543,8 @@ jobs:
           token: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.token || '' }}
           metrics-book: ${{ matrix.book }}
           run: |
-            python3 scripts/ci/build_metrics.py run --book "${{ matrix.book }}" --stage compile -- \
-              ./scripts/latex/build_book.sh "${{ matrix.book }}"
-            python3 scripts/ci/build_metrics.py run --book "${{ matrix.book }}" --stage log -- \
-              python3 scripts/latex/check_log.py --strict "build/${{ matrix.book }}/book.log"
+            python3 scripts/ci/build_metrics.py run --book "${{ matrix.book }}" --stage build -- \
+              ./scripts/ashaiy book build --book "${{ matrix.book }}" --check --strict
       - name: Save LaTeX build outputs
         if: >-
           github.event_name == 'push' && github.ref == 'refs/heads/main' &&

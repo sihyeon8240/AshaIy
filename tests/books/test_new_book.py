@@ -95,7 +95,7 @@ class NewBookTests(unittest.TestCase):
             r"\input{chapters/introduction/first-section.tex}",
             (target / "chapters/introduction/index.tex").read_text(),
         )
-        self.assertTrue((target / "chapters/introduction/proofs.yml").is_file())
+        self.assertFalse((target / "chapters/introduction/proofs.yml").exists())
         self.assertFalse((target / "README.md").exists())
         self.assertIn("ashaiy config generate", result.stdout)
         self.assertIn("ashaiy config check", result.stdout)

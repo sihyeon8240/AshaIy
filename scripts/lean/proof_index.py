@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -24,8 +25,26 @@ def load_yaml(path: Path) -> dict[str, Any]:
     return field_mapping(data, f"{path} root")
 
 
+def deleted_proof_indexes(root: Path, base: str, expected: set[Path]) -> list[str]:
+    if not base or set(base) == {"0"}:
+        return []
+    deleted = subprocess.check_output(
+        ["git", "diff", "--name-only", "--diff-filter=D", "-z", "--end-of-options", base, "--", "books"],
+        cwd=root,
+        text=True,
+    )
+    errors = []
+    for name in deleted.split("\0"):
+        if not name or root / name not in expected:
+            continue
+        previous = subprocess.check_output(["git", "show", f"{base}:{name}"], cwd=root, text=True)
+        if yaml.safe_load(previous) != {"proofs": []}:
+            errors.append(f"{name}: removed a registered proof index. Set proofs: [] to remove its links explicitly.")
+    return errors
+
+
 def load_proof_index(
-    root: Path, *, books: list[dict[str, Any]] | None = None
+    root: Path, *, books: list[dict[str, Any]] | None = None, base: str = ""
 ) -> tuple[list[str], list[dict[str, Any]]]:
     """Load proof shards in deterministic book/chapter order."""
     errors: list[str] = []
@@ -43,11 +62,15 @@ def load_proof_index(
         except ValueError as error:
             errors.append(str(error))
 
-    for path in sorted(set((root / "books").rglob("proofs.yml")) - set(paths)):
+    expected = set(paths)
+    errors.extend(deleted_proof_indexes(root, base, expected))
+    for path in sorted(set((root / "books").rglob("proofs.yml")) - expected):
         errors.append(f"{path.relative_to(root)}: unregistered proof index")
 
     proofs: list[dict[str, Any]] = []
     for path in paths:
+        if not path.exists() and not path.is_symlink():
+            continue
         relative = path.relative_to(root)
         expected_book = relative.parts[1]
         expected_chapter = path.parent.name

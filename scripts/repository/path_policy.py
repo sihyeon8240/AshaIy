@@ -100,7 +100,6 @@ SCAFFOLD_FILES = {
     "common/templates/cover.tex",
     "common/templates/formalization-versions.tex",
     "common/templates/preface.tex",
-    "common/templates/proofs.yml",
     "common/templates/references.bib",
     "common/templates/sections.yml",
     "common/templates/section.tex",

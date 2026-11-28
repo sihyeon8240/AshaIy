@@ -18,9 +18,6 @@
     "config/schemas/modules.schema.json": [
       "/lean/Textbooks/**/modules.yml"
     ],
-    "config/schemas/latexindent.schema.json": [
-      "/config/latexindent.yaml"
-    ],
     "config/schemas/proofs.schema.json": [
       "/books/*/chapters/*/proofs.yml",
       "/books/*/appendices/*/proofs.yml"
@@ -30,9 +27,6 @@
     ]
   },
   "json": {
-    "config/schemas/authoring.schema.json": [
-      "/config/authoring.json"
-    ],
     "config/schemas/image-build.schema.json": [
       "/config/image-build.json"
     ],

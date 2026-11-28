@@ -1,0 +1,11 @@
+schema_version: 1
+
+modules:
+  - Eigenvectors
+  - Diagonalization
+  - CharacteristicPolynomial
+  - SymmetricEigenvectors
+  - SpectralBasis
+  - SpectralMatrices
+  - QuadraticExtrema
+  - Unitary

@@ -221,7 +221,8 @@ committed input descriptor outside the restored LaTeX cache.
 
 Phases are nested: `job` includes the other phases, and `pre-build` includes
 cache restore and reuse lookup. Do not sum all rows. `image` includes image
-loading/authentication/pulling; `publication` includes PDF packaging and uploads.
+loading, authentication, and pulling. The `build` phase covers compilation and
+strict log validation. `publication` includes PDF packaging and uploads.
 Job time starts after checkout and ends before uploading telemetry; runner
 provisioning, queueing, and upstream jobs require GitHub job/workflow timings.
 Reuse miss reasons distinguish source-tree mismatches, rejected artifacts,
@@ -431,7 +432,7 @@ dependencies retain the binary-wheel requirement, without runtime build tools.
 
 Python type checks use the pinned Rust-based `ty` binary. `check_quality.py`
 selects both `scripts/` and `tests/`, the active interpreter, and the shared
-`config/pyproject.toml`; warnings fail alongside errors. The Python target follows
+`pyproject.toml`; warnings fail alongside errors. The Python target follows
 `config/toolchain.env`. No Rust compiler or separate Node runtime is needed for
 type checking in development or CI images.
 

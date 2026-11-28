@@ -7,17 +7,21 @@ Editor settings are adapters; schema targets come from
 
 ## VS Code
 
-Reopen the checkout in its Dev Container and select `/usr/local/bin/python3`.
+Reopen the checkout in its Dev Container. It installs LaTeX Workshop, Lean, and
+YAML support. Install additional extensions from the workspace recommendations
+when editing Python, shell scripts, or workflows.
+
 Use **Run Build Task** for a book, **Run Test Task** for automation, and
 **Run Task** for strict checks, Lean, generation, and site preview.
-LaTeX Workshop previews into `vscode-build/`; CLI PDFs live in `build/<slug>/`.
-Choose Workshop's strict recipe for repository log validation.
+LaTeX Workshop previews into `vscode-build/`. The strict build task validates
+the log and writes the PDF to `build/<slug>/`. Run the remaining `ashaiy`
+commands from the terminal.
 
 Formatting on save uses Ruff, the repository TeX wrapper, and shfmt with the
 same configuration as `ashaiy format`. Keep explicit-save Ruff fixes and import
 organization enabled so Python saves match CLI formatting. The TeX wrapper
 retains the original source path for book-local macros and protects Lean literals.
-Problems matchers link Lean, TeX, shell, and repository diagnostics to sources.
+Problem matchers link Lean, TeX, and repository diagnostics to sources.
 ShellCheck uses the container executable and the source gate's error severity.
 Test Explorer uses unittest discovery; automatic rediscovery watches `tests/`
 rather than every Python edit. Use **Test: Refresh Tests** after changing a test
@@ -51,10 +55,10 @@ the Dev Container CLI without VS Code. No second native TeX or Lean installation
 is required. Container logs go to stderr, leaving command stdout available for
 editor integrations. Keep build output and caches at their designated paths.
 
-Use `.editorconfig`, `config/pyproject.toml`, and the public format commands as
+Use `.editorconfig`, `pyproject.toml`, and the public format commands as
 the authoring policy. An editor's save hook should run the same formatter with
-the same options, including Ruff's safe fixes before formatting. Shell options
-come from `config/authoring.json`. Search and language-server exclusions remain
+the same options, including Ruff's safe fixes before formatting. shfmt takes its
+shell options from `.editorconfig`. Search and language-server exclusions remain
 editor-specific; configure them using that editor's documented syntax.
 
 For a terminal editor's TeX formatter, send input through

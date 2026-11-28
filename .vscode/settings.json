@@ -12,25 +12,6 @@
         "%OUTDIR%",
         "%DOC_EXT%"
       ]
-    },
-    {
-      "name": "latexmk-shell-escape",
-      "command": "bash",
-      "args": [
-        "%WORKSPACE_FOLDER%/scripts/latex/build_vscode.sh",
-        "%OUTDIR%",
-        "%DOC_EXT%",
-        "-shell-escape"
-      ]
-    },
-    {
-      "name": "check-log-strict",
-      "command": "python3",
-      "args": [
-        "%WORKSPACE_FOLDER%/scripts/latex/check_log.py",
-        "--strict",
-        "%OUTDIR%/%DOCFILE%.log"
-      ]
     }
   ],
   "latex-workshop.latex.recipes": [
@@ -38,26 +19,6 @@
       "name": "latexmk (LuaLaTeX)",
       "tools": [
         "latexmk"
-      ]
-    },
-    {
-      "name": "latexmk (LuaLaTeX + shell escape)",
-      "tools": [
-        "latexmk-shell-escape"
-      ]
-    },
-    {
-      "name": "latexmk (LuaLaTeX + strict validation)",
-      "tools": [
-        "latexmk",
-        "check-log-strict"
-      ]
-    },
-    {
-      "name": "latexmk (LuaLaTeX + shell escape + strict validation)",
-      "tools": [
-        "latexmk-shell-escape",
-        "check-log-strict"
       ]
     }
   ],
@@ -101,14 +62,6 @@
     "%TMPFILE%"
   ],
   "shfmt.executablePath": "shfmt",
-  "shfmt.executableArgs": [
-    "-ln",
-    "bash",
-    "-i",
-    "2",
-    "-ci",
-    "-sr"
-  ],
   "python.testing.unittestEnabled": true,
   "python.testing.pytestEnabled": false,
   "python.testing.cwd": "${workspaceFolder}",
@@ -146,9 +99,6 @@
     "./config/schemas/modules.schema.json": [
       "/lean/Textbooks/**/modules.yml"
     ],
-    "./config/schemas/latexindent.schema.json": [
-      "/config/latexindent.yaml"
-    ],
     "./config/schemas/proofs.schema.json": [
       "/books/*/chapters/*/proofs.yml",
       "/books/*/appendices/*/proofs.yml"
@@ -157,14 +107,7 @@
       "/common/styles/theorems.yml"
     ]
   },
-  "ruff.configuration": "${workspaceFolder}/config/pyproject.toml",
   "json.schemas": [
-    {
-      "fileMatch": [
-        "/config/authoring.json"
-      ],
-      "url": "./config/schemas/authoring.schema.json"
-    },
     {
       "fileMatch": [
         "/config/image-build.json"

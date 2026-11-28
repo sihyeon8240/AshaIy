@@ -299,12 +299,9 @@ Python bytecode and text formatter caches also need no blanket deletion.
 
 Use **Run Build Task** for a selected book, **Run Test Task** for Python tests,
 and **Run Task** for strict builds, Lean, generation, formatting, and inspection.
-Inside the Dev Container, Tasks run the public CLI with the container interpreter
-selected by **Python: Select Interpreter**, the same choice used by Test Explorer.
-The Dev Container defaults to `/usr/local/bin/python3`.
-The CLI passes that interpreter to child commands.
-LaTeX Workshop's default recipe previews PDFs; choose
-its strict recipe or the strict build Task for repository log checks.
+Tasks run the public CLI from the checkout. The Dev Container defaults to
+`/usr/local/bin/python3` for the optional Python extension and Test Explorer.
+LaTeX Workshop previews PDFs. Use the strict build task for repository log checks.
 Diagnostics with file locations appear in Problems; other output stays in the
 terminal. Test Explorer discovers `unittest` cases under `tests/`.
 See the [test guide](../tests/README.md) for focused runs, coverage, and tool-dependent skips.
@@ -392,8 +389,7 @@ stops at the first failure. Review formatter diffs before committing.
 | `py` | `scripts/` and `tests/`; Ruff also removes redundant parentheses, flags consecutive nested context managers, and formats Python examples in docstrings |
 | `sh` | Shell files throughout `scripts/`; shfmt's Bash variant, two-space indentation, indented case clauses, and spaces after redirection operators |
 
-Ruff policy lives in `config/pyproject.toml`; shell options in
-`config/authoring.json` synchronize to the editor through `ashaiy config generate`.
+Ruff reads `pyproject.toml`, and shfmt reads the shell section of `.editorconfig`.
 
 `--file <path>` selects one existing, nonignored source inside the checkout,
 including an untracked draft. It requires one language scope and the matching

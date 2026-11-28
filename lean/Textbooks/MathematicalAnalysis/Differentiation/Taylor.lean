@@ -110,7 +110,7 @@ private theorem taylor_lagrange_chain (F : ℕ → ℝ → ℝ) (n : ℕ) (hn : 
     have hadd : (derivative^[n]) P = (derivative^[n]) S +
         (derivative^[n]) (monomial n K) := by
       change (derivative^[n]) (S + monomial n K) = _
-      simp only [← Module.End.pow_apply, map_add]
+      simp only [← pow_apply_eq_iterate, map_add]
     rw [hadd, eval_add]
 
     have hz : ((derivative^[n]) S).eval t = 0 := by

@@ -73,7 +73,6 @@ class CleanArtifactsTests(unittest.TestCase):
                 artifact.write_text("discard", encoding="utf-8")
 
             preserved = (
-                root / "build/tree.txt",
                 root / "module.pyc",
                 root / ".DS_Store",
                 root / ".git/metadata.log",

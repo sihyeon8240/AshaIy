@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -129,13 +130,13 @@ def proof_label_errors(
     return errors
 
 
-def validate_index(root: Path = ROOT) -> tuple[list[str], list[dict[str, Any]]]:
+def validate_index(root: Path = ROOT, *, base: str = "") -> tuple[list[str], list[dict[str, Any]]]:
     try:
         books_data = load_manifest(root / "config/books.yml", root)
     except ValueError as error:
         return [str(error)], []
 
-    errors, proofs = load_proof_index(root, books=books_data["books"])
+    errors, proofs = load_proof_index(root, books=books_data["books"], base=base)
     books = {
         book["slug"]: book
         for book in books_data.get("books", [])
@@ -338,7 +339,11 @@ def main() -> int:
 
 
 def check_proof_links(root: Path = ROOT, *, verify_declarations: bool = False) -> int:
-    errors, proofs = validate_index(root)
+    try:
+        errors, proofs = validate_index(root, base=os.environ.get("ASHAIY_PROOF_INDEX_BASE", ""))
+    except subprocess.CalledProcessError:
+        print("error: could not inspect removed proof indexes", file=sys.stderr)
+        return 1
     errors.extend(validate_import_boundaries(root))
     errors.extend(validate_displayed_code(root))
     if verify_declarations and not errors:

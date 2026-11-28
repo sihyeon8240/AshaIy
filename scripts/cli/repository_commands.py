@@ -8,7 +8,7 @@ import os
 import subprocess
 import sys
 
-from scripts.repository.config.repository_config import ROOT, load_authoring
+from scripts.repository.config.repository_config import ROOT
 
 
 def run(script: str, *options: str, environment=None) -> int:
@@ -132,14 +132,7 @@ def clean_command(arguments: argparse.Namespace) -> int:
 
 
 def test_command(arguments: argparse.Namespace) -> int:
-    authoring = load_authoring()
-    discovery = [
-        str(ROOT / "scripts/repository/test_runner.py"),
-        "--directory",
-        authoring["test_directory"],
-        "--pattern",
-        authoring["test_pattern"],
-    ]
+    discovery = [str(ROOT / "scripts/repository/test_runner.py")]
     if arguments.jobs is not None:
         discovery.extend(("--jobs", str(arguments.jobs)))
     if not arguments.coverage:
@@ -151,7 +144,7 @@ def test_command(arguments: argparse.Namespace) -> int:
         "-m",
         "coverage",
     ]
-    config = f"--rcfile={ROOT / 'config/pyproject.toml'}"
+    config = f"--rcfile={ROOT / 'pyproject.toml'}"
 
     def measure(*options: str) -> int:
         return subprocess.run(
@@ -177,21 +170,6 @@ def report_command(arguments: argparse.Namespace) -> int:
     return run("repository/repository_report.py")
 
 
-def tree_command(arguments: argparse.Namespace) -> int:
-    from scripts.repository.config.ignore_patterns import load_patterns
-
-    patterns = load_patterns(ROOT / "config/ignore-patterns.yml")["tree"]
-    output = ROOT / "build/tree.txt"
-    output.parent.mkdir(exist_ok=True)
-    with output.open("w") as stream:
-        return subprocess.run(
-            ["tree", "--dirsfirst", "-a", "-I", "|".join(patterns)],
-            cwd=ROOT,
-            stdout=stream,
-            check=False,
-        ).returncode
-
-
 def execute(arguments: argparse.Namespace) -> int:
     handlers = {
         "book": book_command,
@@ -203,6 +181,5 @@ def execute(arguments: argparse.Namespace) -> int:
         "clean": clean_command,
         "test": test_command,
         "report": report_command,
-        "tree": tree_command,
     }
     return handlers[arguments.command](arguments)

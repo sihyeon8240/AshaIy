@@ -17,7 +17,7 @@ open Matrix Equiv Equiv.Perm Finset Function
 open scoped BigOperators
 
 variable {n : Type*} [DecidableEq n] [Fintype n]
-variable {K : Type*} [Field K]
+variable {K : Type*} [CommRing K]
 
 local notation "ε " σ:arg => ((sign σ : ℤ) : K)
 

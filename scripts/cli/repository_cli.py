@@ -72,8 +72,6 @@ Environment and maintenance:
       Add --stale [--dry-run] with --scope py to prune vanished temporary paths.
   report
       Print an informational repository health report.
-  tree
-      Write the repository listing to build/tree.txt.
 
 Automation:
   plan [--source-base REF] [--pdf-base REF] [--release-book SLUG]
@@ -426,7 +424,6 @@ def build_parser() -> argparse.ArgumentParser:
     tests.add_argument("--coverage", action="store_true", help="measure Python branch coverage")
     tests.add_argument("--jobs", type=positive_integer, metavar="N", help="maximum test workers (default: at most 4)")
     command("report", "print a repository report")
-    command("tree", "write build/tree.txt")
 
     plan = commands.add_parser(
         "plan",

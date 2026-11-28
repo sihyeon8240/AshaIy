@@ -17,7 +17,6 @@ from scripts.books.contents_manifest import (
     render_metadata,
     section_filenames,
 )
-from tests.support.fixtures import copy_file
 
 
 class ContentsManifestTests(unittest.TestCase):
@@ -114,8 +113,7 @@ class ContentsManifestTests(unittest.TestCase):
             self.assertEqual(index.count(r"\input{"), 1)
             self.assertIn("first.tex", index)
 
-    def test_generator_initializes_proof_indexes_without_overwriting(self) -> None:
-        repository = Path(__file__).resolve().parents[2]
+    def test_contents_generation_preserves_hand_written_proof_indexes(self) -> None:
         from scripts.books import contents_generation as generator
 
         with tempfile.TemporaryDirectory() as temporary:
@@ -131,9 +129,6 @@ class ContentsManifestTests(unittest.TestCase):
                 "schema_version: 1\nsections:\n  - slug: values\n    title: Values\n"
             )
             (appendix / "values.tex").write_text("body\n")
-            template = root / "common/templates/proofs.yml"
-            template.parent.mkdir(parents=True)
-            copy_file(repository / "common/templates/proofs.yml", template)
             indexes = [book / "chapters/start/proofs.yml", appendix / "proofs.yml"]
             with (
                 patch.object(generator, "ROOT", root),
@@ -142,8 +137,7 @@ class ContentsManifestTests(unittest.TestCase):
                 self.assertEqual(generator.generate("all", check=True), 1)
                 self.assertTrue(all(not path.exists() for path in indexes))
                 self.assertEqual(generator.generate("all"), 0)
-                for path in indexes:
-                    self.assertEqual(path.read_text(), "proofs: []\n")
+                self.assertTrue(all(not path.exists() for path in indexes))
                 entries = "proofs:\n  - id: sa:thm:result\n    declaration: Sample.Start.result\n"
                 indexes[0].write_text(entries)
                 self.assertEqual(generator.generate("all"), 0)
@@ -224,6 +218,7 @@ class ContentsManifestTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     "latexmk",
+                    "-g",  # Rebuild the specimen even when an earlier run failed.
                     "-r",
                     str(repository / "config/latexmkrc"),
                     f"-outdir={output}",

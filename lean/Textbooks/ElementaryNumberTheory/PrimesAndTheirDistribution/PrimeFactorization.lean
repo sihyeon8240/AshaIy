@@ -17,7 +17,7 @@ theorem exists_prime_factors (n : ℕ) (hn : 0 < n) :
     ∃ l : List ℕ, (∀ p ∈ l, isPrime p) ∧ l.prod = n := by
   classical
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hone : n = 1
 
     · exact ⟨[], by simp, by simpa using hone.symm⟩

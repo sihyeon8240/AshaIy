@@ -32,14 +32,6 @@ groups:
     - site/books/
     - site/_data/books.json
     - '**/__pycache__/'
-  tree-paths:
-    - vscode-build
-    - build
-    - .git
-    - .vscode
-    - .lake
-    - .cache
-    - .hypothesis
   latex:
     - '*.pdf'
     - '*.aux'
@@ -94,8 +86,3 @@ profiles:
   docker:
     - docker-paths
     - python
-  tree:
-    - tree-paths
-    - latex
-    - temporary
-    - macos

@@ -5,7 +5,7 @@
   "appPort": [
     "127.0.0.1:${localEnv:ASHAIY_PREVIEW_PORT:4000}:4000"
   ],
-  "image": "ghcr.io/sihyeon8240/ashaiy@sha256:04bb95f2e4b3c901898dd8adb8c1f886ca86717ab487ae3e715942ab01ba9638",
+  "image": "ghcr.io/sihyeon8240/ashaiy@sha256:6488df894ac055dc84cdaec40c8758abcb16c5d6f7d7ca34b3660fcc10f9b074",
   "containerEnv": {
     "PYTHONPYCACHEPREFIX": "${containerWorkspaceFolder}/.cache/python",
     "MATHLIB_CACHE_DIR": "${containerWorkspaceFolder}/.cache/mathlib",
@@ -18,15 +18,8 @@
     "vscode": {
       "extensions": [
         "james-yu.latex-workshop",
-        "github.vscode-github-actions",
         "leanprover.lean4",
-        "ms-python.vscode-pylance",
-        "ms-python.python",
-        "charliermarsh.ruff",
-        "editorconfig.editorconfig",
-        "redhat.vscode-yaml",
-        "mkhl.shfmt",
-        "timonwong.shellcheck"
+        "redhat.vscode-yaml"
       ],
       "settings": {
         "python.defaultInterpreterPath": "/usr/local/bin/python3",
@@ -55,7 +48,7 @@
     }
   },
   "mounts": [
-    "source=ashaiy-${devcontainerId}-lake-v4.35.0,target=${containerWorkspaceFolder}/lean/.lake,type=volume,volume-nocopy",
+    "source=ashaiy-${devcontainerId}-lake-v4.36.0,target=${containerWorkspaceFolder}/lean/.lake,type=volume,volume-nocopy",
     "source=ashaiy-${devcontainerId}-cache-v1,target=${containerWorkspaceFolder}/.cache,type=volume,volume-nocopy",
     "source=ashaiy-${devcontainerId}-hypothesis-v1,target=${containerWorkspaceFolder}/.hypothesis,type=volume,volume-nocopy"
   ]

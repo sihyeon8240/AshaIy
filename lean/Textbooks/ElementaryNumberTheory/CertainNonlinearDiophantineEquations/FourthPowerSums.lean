@@ -98,7 +98,7 @@ theorem sum_fourth_powers_ne_square {x y z : ℤ}
   have descent (n : ℕ) : ∀ x y z : ℤ, 0 < x → 0 < y → 0 < z → z.toNat = n →
       x ^ 4 + y ^ 4 ≠ z ^ 2 := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro x y z hx hy hz hn heq
       obtain ⟨a, b, c, ha, hb, hc, hnew, hlt⟩ := sum_fourth_descent hx hy hz heq
       have hcn : c.toNat < n := by
