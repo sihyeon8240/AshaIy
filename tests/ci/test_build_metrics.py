@@ -18,20 +18,20 @@ class BuildMetricsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             command = [sys.executable, "-c", "raise SystemExit(17)"]
-            self.assertEqual(METRICS.measure(directory, "compile", command), 17)
-            measured = json.loads((directory / "compile.json").read_text())
+            self.assertEqual(METRICS.measure(directory, "build", command), 17)
+            measured = json.loads((directory / "build.json").read_text())
             self.assertEqual(measured["exit_code"], 17)
             self.assertGreaterEqual(measured["seconds"], 0)
             with patch.object(METRICS, "finish", side_effect=OSError("disk full")):
-                self.assertEqual(METRICS.measure(directory, "compile", command), 17)
+                self.assertEqual(METRICS.measure(directory, "build", command), 17)
 
     def test_incomplete_or_failed_phases_remain_visible_in_report(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             METRICS.start(directory, "job")
             METRICS.start(directory, "image")
-            METRICS.start(directory, "compile")
-            METRICS.finish(directory, "compile", 17)
+            METRICS.start(directory, "build")
+            METRICS.finish(directory, "build", 17)
             summary = directory / "summary.md"
             result = METRICS.report(
                 directory,
@@ -39,7 +39,7 @@ class BuildMetricsTests(unittest.TestCase):
                 {"GITHUB_STEP_SUMMARY": str(summary), "METRICS_JOB_STATUS": "failure"},
             )
             self.assertIsNone(result["stages"]["image"]["seconds"])
-            self.assertEqual(result["stages"]["compile"]["exit_code"], 17)
+            self.assertEqual(result["stages"]["build"]["exit_code"], 17)
             self.assertEqual(json.loads((directory / "result.json").read_text()), result)
             self.assertIn("incomplete", summary.read_text())
 
@@ -59,8 +59,7 @@ class BuildMetricsTests(unittest.TestCase):
                         ("job", 100),
                         ("pre-build", 10),
                         ("image", overhead - 10),
-                        ("compile", 50),
-                        ("log", 1),
+                        ("build", 50),
                         ("publication", 5),
                     )
                 },

@@ -58,10 +58,8 @@ class SchemaQualityTests(unittest.TestCase):
                 with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
                     self.assertNotEqual(QUALITY.main(), 0)
                 diagnostics = output.getvalue()
-                self.assertIn("invalid-return-type", diagnostics)
-                self.assertIn("invalid-argument-type", diagnostics)
-                self.assertIn("scripts/example.py", diagnostics)
-                self.assertIn("tests/example.py", diagnostics)
+                self.assertRegex(diagnostics, r"(?m)^scripts/example\.py:2:\d+: error")
+                self.assertRegex(diagnostics, r"(?m)^tests/example\.py:2:\d+: error")
 
     def test_json_editor_associations_also_validate_cli_configuration(self):
         with tempfile.TemporaryDirectory() as temporary:

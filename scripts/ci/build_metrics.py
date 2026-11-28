@@ -24,11 +24,10 @@ STAGES = (
     "reuse",
     "cache",
     "image",
-    "compile",
-    "log",
+    "build",
     "publication",
 )
-POLICY = "book-metrics-v1"
+POLICY = "book-metrics-v2"
 
 
 def start(directory: Path, stage: str) -> None:
@@ -128,9 +127,11 @@ def assess(records: list[dict]) -> dict:
         raise ValueError("supply every selected book from that run")
     total = setup = 0.0
     for record in records:
-        if record["policy"] != POLICY or record["job_status"] != "success" or record["verified_reuse"]:
+        policy = record["policy"]
+        if policy not in {POLICY, "book-metrics-v1"} or record["job_status"] != "success" or record["verified_reuse"]:
             raise ValueError("only successful, freshly built jobs can be compared")
-        for stage in ("job", "pre-build", "image", "compile", "log", "publication"):
+        build_stages = ("build",) if policy == POLICY else ("compile", "log")
+        for stage in ("job", "pre-build", "image", *build_stages, "publication"):
             measurement = record["stages"].get(stage, {})
             seconds = measurement.get("seconds")
             if (

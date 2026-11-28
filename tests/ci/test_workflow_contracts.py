@@ -20,6 +20,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class WorkflowContractTests(unittest.TestCase):
     def test_filtered_source_history_keeps_ancestry_without_snapshot_blobs(self):
+        checkout_step = next(
+            step
+            for step in build_workflow()["jobs"]["source"]["steps"]
+            if step.get("uses", "").startswith("actions/checkout@")
+        )
+        checkout_options = checkout_step["with"]
+        self.assertEqual(checkout_options["fetch-depth"], 0)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             origin = root / "origin"
@@ -46,7 +53,9 @@ class WorkflowContractTests(unittest.TestCase):
             blob = git(origin, "rev-parse", "HEAD:book.pdf").strip()
             git(origin, "switch", "main")
             checkout = root / "checkout"
-            git(root, "clone", "--filter=blob:none", "--no-checkout", origin.as_uri(), str(checkout))
+            git(
+                root, "clone", f"--filter={checkout_options['filter']}", "--no-checkout", origin.as_uri(), str(checkout)
+            )
             git(checkout, "checkout", "main")
             git(checkout, "merge-base", "--is-ancestor", previous, "HEAD")
             missing = git(checkout, "rev-list", "--objects", "--missing=print", "--all")
