@@ -143,7 +143,7 @@ ENV PATH="/usr/local/elan/bin:${PATH}"
 ENV SHELL=/bin/zsh
 ENV EDITOR=nano
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    chromium git-man jq less man-db nano openssh-client ripgrep ruby tree zsh \
+    chromium git-man less man-db nano openssh-client ripgrep ruby zsh \
   && rm -rf /var/lib/apt/lists/*
 COPY --chmod=0644 .devcontainer/generated/python.env /tmp/python.env
 COPY --chmod=0644 .github/requirements-ci.txt /tmp/requirements-ci.txt

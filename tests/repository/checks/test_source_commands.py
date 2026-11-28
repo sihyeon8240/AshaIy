@@ -22,7 +22,6 @@ class RepositorySourceCheckTests(unittest.TestCase):
             "site/books/sample.html",
             "site/_data/books.json",
             ".hypothesis/examples/cache",
-            "tree.txt",
             "__latexindent_temp_book.tex",
         ):
             with (

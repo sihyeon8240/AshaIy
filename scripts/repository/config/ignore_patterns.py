@@ -35,7 +35,6 @@ def load_patterns(path: Path) -> dict[str, list[str]]:
     if set(profiles) != {
         "git",
         "docker",
-        "tree",
         "cleanup-files",
         "cleanup-prune",
         "vscode-cache",

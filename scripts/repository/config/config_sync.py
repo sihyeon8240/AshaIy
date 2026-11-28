@@ -21,7 +21,6 @@ from scripts.repository.config.repository_config import (
     IMAGE_PATH,
     ROOT,
     image_name,
-    load_authoring,
     load_image,
     load_image_build,
     load_toolchain,
@@ -149,10 +148,6 @@ def rendered_consumers(root: Path = ROOT, *, image: str | None = None) -> dict[P
     )
     dev_data = parse_json(dev_text)
     synchronize_cache_mounts(dev_data, toolchain["LEAN_VERSION"])
-    recommendations = read_json(root / ".vscode/extensions.json")["recommendations"]
-    if not isinstance(recommendations, list) or not all(isinstance(extension, str) for extension in recommendations):
-        raise ValueError("VS Code recommendations must be a list of extension IDs")
-    dev_data["customizations"]["vscode"]["extensions"] = recommendations
     dev_text = json.dumps(dev_data, indent=2) + "\n"
 
     tasks_path = root / ".vscode/tasks.json"
@@ -170,7 +165,7 @@ def rendered_consumers(root: Path = ROOT, *, image: str | None = None) -> dict[P
         rf'\g<1>"v{toolchain["LEAN_VERSION"]}"',
         lakefile,
     )
-    pyproject = root / "config/pyproject.toml"
+    pyproject = root / "pyproject.toml"
     pyproject_text = replace_once(
         read_text(pyproject),
         r'^(target-version\s*=\s*)"py[0-9]+"$',
@@ -184,23 +179,10 @@ def rendered_consumers(root: Path = ROOT, *, image: str | None = None) -> dict[P
         pyproject,
     )
     requirements = python_requirements(root, toolchain)
-    authoring = load_authoring(root)
     ignore_updates = rendered_ignore_consumers(root)
     settings_path = root / ".vscode/settings.json"
     settings = parse_json(ignore_updates[settings_path])
     settings.update(editor_associations(root))
-    settings["shfmt.executableArgs"] = authoring["shell_args"]
-    settings["[shellscript]"]["editor.tabSize"] = int(authoring["shell_args"][3])
-    settings["python.testing.unittestArgs"] = [
-        "-v",
-        "-t",
-        ".",
-        "-s",
-        authoring["test_directory"],
-        "-p",
-        authoring["test_pattern"],
-    ]
-    settings["python.testing.autoTestDiscoverOnSavePattern"] = f"{authoring['test_directory']}/**/*.py"
     settings["latex-workshop.latex.search.rootFiles.include"] = [
         *(f"books/{book['slug']}/book.tex" for book in books),
         "common/templates/artwork.tex",

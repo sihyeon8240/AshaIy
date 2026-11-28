@@ -142,34 +142,3 @@ def load_image_build(root: Path = ROOT) -> dict:
     if len(architectures) != len(set(architectures)) or "amd64" not in architectures:
         raise ValueError(f"{path}: architectures must be unique and include the PR consumer's amd64 platform")
     return data
-
-
-def load_authoring(root: Path = ROOT) -> dict:
-    path = root / "config/authoring.json"
-    data = read_json(path)
-    if (
-        not isinstance(data, dict)
-        or set(data) != {"schema_version", "shell_args", "test_directory", "test_pattern"}
-        or type(data["schema_version"]) is not int
-        or data["schema_version"] != 1
-    ):
-        raise ValueError(f"{path}: unsupported authoring configuration")
-    args = data["shell_args"]
-    if (
-        not isinstance(args, list)
-        or len(args) < 4
-        or args[:3] != ["-ln", "bash", "-i"]
-        or not isinstance(args[3], str)
-        or not re.fullmatch(validation_pattern("positive_integer"), args[3])
-        or any(option not in ("-ci", "-sr") for option in args[4:])
-        or len(args) != len(set(args))
-    ):
-        raise ValueError(f"{path}: expected bash shell arguments with positive indentation")
-    for key in ("test_directory", "test_pattern"):
-        if (
-            not isinstance(data[key], str)
-            or not re.fullmatch(r"[A-Za-z0-9_.*-]+", data[key])
-            or data[key] in {".", ".."}
-        ):
-            raise ValueError(f"{path}: invalid {key}")
-    return data

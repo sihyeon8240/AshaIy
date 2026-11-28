@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[3]
 def check_repository_files() -> None:
     required = (
         "scripts/ashaiy",
-        "config/pyproject.toml",
+        "pyproject.toml",
         "config/container-image.txt",
         "config/toolchain.env",
         "README.md",
@@ -86,7 +86,7 @@ def check_repository_files() -> None:
     pattern = re.compile(
         r"(^|/)(vscode-build|build|dist|\.lake|\.cache|\.hypothesis)/"
         r"|^site/(books/|_data/books\.json$)"
-        r"|(^|/)(context\.tex|tree\.txt|__latexindent_temp_[^/]+\.tex)$"
+        r"|(^|/)(context\.tex|__latexindent_temp_[^/]+\.tex)$"
         r"|\.(aux|bbl|bcf|blg|fdb_latexmk|fls|idx|ilg|ind|lof|log|lot|out|pdf|pyc"
         r"|run\.xml|synctex\.gz|toc|xdv)$"
     )

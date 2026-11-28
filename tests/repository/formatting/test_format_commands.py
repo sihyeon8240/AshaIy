@@ -24,9 +24,9 @@ class SingleFileFormattingTests(unittest.TestCase):
         (self.root / "scripts").mkdir(exist_ok=True)
         (self.root / "config/generated").mkdir(parents=True)
         for path in [
-            "config/authoring.json",
+            ".editorconfig",
             "config/latexindent.yaml",
-            "config/pyproject.toml",
+            "pyproject.toml",
             "scripts/repository/config/repository_config.py",
             "scripts/cli/repository_cli.py",
             "scripts/cli/repository_tasks.py",
@@ -125,14 +125,14 @@ class SingleFileFormattingTests(unittest.TestCase):
                 "missing" + suffix,
                 ignored.name,
                 str(outside),
-                "config/authoring.json",
+                ".editorconfig",
             ]:
                 with self.subTest(language=language, path=path):
                     result = self.run_format(language, path)
                     self.assertNotEqual(result.returncode, 0)
             self.assertEqual(ignored.read_text(), "unchanged\n")
             self.assertEqual(outside.read_text(), "unchanged\n")
-        result = self.run_format("all", "config/authoring.json")
+        result = self.run_format("all", "pyproject.toml")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("single format scope", result.stderr)
 
@@ -629,7 +629,7 @@ class FormatShellTests(unittest.TestCase):
             scripts = root / "scripts"
             scripts.mkdir()
             (root / "config").mkdir()
-            copy_script(ROOT / "config/authoring.json", root / "config/authoring.json")
+            copy_script(ROOT / ".editorconfig", root / ".editorconfig")
             copy_script(
                 ROOT / "scripts/repository/config/repository_config.py",
                 scripts / "repository/config/repository_config.py",

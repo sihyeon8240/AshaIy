@@ -74,8 +74,6 @@ def main() -> int:
             ROOT,
             "ty",
             "check",
-            "--project",
-            "config",
             "--python",
             sys.executable,
             "scripts",

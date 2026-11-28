@@ -13,8 +13,6 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from scripts.repository.config.repository_config import load_authoring
-
 
 def run(*arguments: str, cwd: Path) -> None:
     subprocess.run(arguments, cwd=cwd, check=True)
@@ -58,8 +56,6 @@ def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -
             run(
                 "ruff",
                 "format",
-                "--config",
-                "config/pyproject.toml",
                 "--check",
                 "--quiet",
                 "--output-format",
@@ -72,8 +68,6 @@ def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -
             run(
                 "ruff",
                 "check",
-                "--config",
-                "config/pyproject.toml",
                 "--quiet",
                 "--output-format",
                 "concise",
@@ -86,8 +80,6 @@ def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -
             run(
                 "ruff",
                 "check",
-                "--config",
-                "config/pyproject.toml",
                 "--fix",
                 "--quiet",
                 *names,
@@ -96,8 +88,6 @@ def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -
             run(
                 "ruff",
                 "format",
-                "--config",
-                "config/pyproject.toml",
                 "--quiet",
                 *names,
                 cwd=root,
@@ -106,7 +96,6 @@ def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -
         run(
             "shfmt",
             "-d" if check else "-w",
-            *load_authoring(root)["shell_args"],
             *names,
             cwd=root,
         )

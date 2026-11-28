@@ -40,7 +40,7 @@ class SchemaQualityTests(unittest.TestCase):
             root = Path(temporary)
             for directory in ("scripts", "tests", "config", ".vscode"):
                 (root / directory).mkdir()
-            copy_file(ROOT / "config/pyproject.toml", root / "config/pyproject.toml")
+            copy_file(ROOT / "pyproject.toml", root / "pyproject.toml")
             (root / "config").mkdir(exist_ok=True)
             (root / "config/schema-associations.json").write_text('{"schema_version": 1, "yaml": {}, "json": {}}\n')
             (root / "scripts/__init__.py").touch()
@@ -68,18 +68,18 @@ class SchemaQualityTests(unittest.TestCase):
             root = Path(temporary)
             (root / "config").mkdir(exist_ok=True)
             (root / "config/schemas").mkdir(parents=True)
-            schema = Path("config/schemas/authoring.schema.json")
+            schema = Path("config/schemas/image-build.schema.json")
             copy_file(ROOT / schema, root / schema)
             (root / "config/schema-associations.json").write_text(
                 json.dumps(
                     {
                         "schema_version": 1,
                         "yaml": {},
-                        "json": {str(schema): ["/config/authoring.json"]},
+                        "json": {str(schema): ["/config/image-build.json"]},
                     }
                 )
             )
-            path = Path("config/authoring.json")
+            path = Path("config/image-build.json")
             data = json.loads((ROOT / path).read_text())
             (root / path).write_text(json.dumps({**data, "unexpected": True}))
             self.assertNotEqual(check_schemas(root, {path, schema}), 0)

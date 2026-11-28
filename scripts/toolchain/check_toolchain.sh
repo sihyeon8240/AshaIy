@@ -84,7 +84,6 @@ check_version "$PYTHON" "Python ${PYTHON_VERSION}" "Python ${PYTHON_VERSION}"
 if [[ "$profile" == dev ]]; then
   check_command latexindent
   check_command rg
-  check_command tree
   check_command shellcheck
   check_command shfmt
   check_command ruff
@@ -101,7 +100,6 @@ if [[ "$profile" == dev ]]; then
   check_command bundle
   check_command jekyll
   check_command chromium
-  check_command jq
 
   check_version latexindent \
     "${LATEXINDENT_VERSION}, ${LATEXINDENT_RELEASE_DATE}" \

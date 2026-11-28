@@ -11,6 +11,11 @@ indent_size = 2
 [lean/lake-manifest.json]
 indent_size = 1
 
+[*.sh]
+shell_variant = bash
+switch_case_indent = true
+space_redirects = true
+
 [*.py]
 indent_size = 4
 
