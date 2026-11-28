@@ -63,6 +63,12 @@ jobs:
       - name: Check proofs and repository sources
         env:
           LEAN_MODE: links
+          ASHAIY_PROOF_INDEX_BASE: >-
+            ${{
+              github.event_name == 'pull_request'
+              && github.event.pull_request.base.sha
+              || github.event.before
+            }}
         run: ./scripts/ashaiy ci-source --lean-mode "$LEAN_MODE"
       - name: Python formatting and lint
         run: ./scripts/ashaiy format py --check

@@ -345,11 +345,11 @@ Each shard is owned by one registered book and one chapter or appendix:
 | `books/<book>/chapters/topic/` | `books/<book>/chapters/topic/proofs.yml` | `<Book>.Topic` |
 | `books/<book>/appendices/topic/` | `books/<book>/appendices/topic/proofs.yml` | `<Book>.Appendices.Topic` |
 
-Every registered chapter and appendix owns a `proofs.yml`, including `proofs: []`
-when no results are registered. The loader follows `config/books.yml` and `chapters.yml`
-order and rejects missing files or indexes outside registered directories.
-Run `ashaiy contents generate --book <slug>` to initialize missing files without replacing
-existing entries.
+Create `proofs.yml` when registering the first result in a chapter or appendix.
+The loader reads existing indexes in book and contents order and rejects indexes
+outside registered directories. To remove all links from an existing index, first
+commit `proofs: []`. CI compares deleted indexes with the base revision and
+rejects deletion of a populated index for a chapter that still exists.
 
 Both shard kinds use the same entry schema:
 

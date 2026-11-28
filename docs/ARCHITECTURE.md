@@ -112,21 +112,21 @@ config/toolchain.env       -> Docker, CI Python, Lean, and Python tooling consum
 config/python-dependencies.txt -> reviewed Python closure and CI requirements
 config/Gemfile.lock        -> frozen Ruby dependency resolution
 config/container-image.txt -> local and devcontainer image consumers
-config/ignore-patterns.yml -> Git, Docker, tree, and VS Code exclusion consumers
+config/ignore-patterns.yml -> Git, Docker, and VS Code exclusion consumers
 config/image-build.json    -> image input detection, tag hashing, build matrix, and index checks
 config/texlive.profile     -> minimal TeX Live installation policy
 config/texlive-packages.txt -> TeX runtime packages and resolved dependencies
-config/authoring.json      -> CLI/editor shell formatting and unittest discovery
+.editorconfig             -> source whitespace and shell formatting
 config/schema-associations.json -> CLI schema targets and generated editor associations
 config/validation-patterns.json -> Python validation and synchronized shell/schema expressions
 config/books.yml           -> VS Code task and GitHub issue-form book choices
-.vscode/extensions.json   -> devcontainer extension installation
+.vscode/extensions.json   -> optional workspace extension recommendations
 ```
 
 These files are the canonical repository configuration. Run `ashaiy config generate` after
 editing them to synchronize format-specific consumers, including
 `lean/lean-toolchain`, `lean/lakefile.toml`, `.github/requirements-ci.txt`,
-`config/pyproject.toml`, and `.devcontainer/devcontainer.json`. `ashaiy config check`
+`pyproject.toml`, and `.devcontainer/devcontainer.json`. `ashaiy config check`
 fails on drift.
 
 Commit synchronized consumers, including `config/generated/`, with their sources.
@@ -153,13 +153,13 @@ glob exclusions belong in `config/ignore-patterns.yml`.
 |---|---|
 | Runtime readers | Shell/Python tools and image jobs read canonical configuration directly when execution can supply the value. |
 | Complete generated files | Toolchain pins, CI requirements, exclusion lists, and publication version macros remain committed outputs for tools that consume those file formats directly. |
-| Mixed editor/container files | Synchronization owns the image, cache volume mounts, extension lists, book choices, and configured editor fields; remaining user-maintained settings and unrelated mounts are preserved. |
+| Mixed editor/container files | Synchronization owns the image, cache volume mounts, book choices, and configured editor fields; remaining user-maintained settings and unrelated mounts are preserved. |
 | Mixed TOML files | Synchronization owns the Lean dependency revision and Python versions for Ruff and ty; package metadata, Lean options, and check policy remain hand-maintained. |
 
 VS Code search and Explorer use Git ignore files. The `vscode-cache` exclusion
 profile owns watcher, Pylance exclusion, and Workshop root-search globs; these
 are VS Code settings, not a portable exclusion format. Book metadata owns the
-Workshop root candidates and authoring configuration owns test rediscovery paths.
+Workshop root candidates. The Dev Container configuration owns automatic extension installation.
 Editors retain the shared CLI formatter policy through their own adapters.
 
 Preserve hand-maintained fields in mixed consumers; do not replace these files
@@ -279,9 +279,8 @@ owns paired exposition and the placement of displayed code.
 `lean/Textbooks.lean` and book `All.lean` entry points are generated from contents
 and topic manifests under the [source layout contract](formalization.md#source-layout).
 Chapter and appendix `proofs.yml` files are hand-maintained links from labeled
-results to Lean declarations. Contents generation initializes missing indexes
-without replacing entries. Coverage counts linked results; it does not certify
-an entire book or the fidelity of prose and displayed code.
+results to Lean declarations. Create an index when registering a chapter's first
+linked result. Coverage counts links registered in these indexes.
 
 ## Stability policy
 

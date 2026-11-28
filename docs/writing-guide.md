@@ -51,9 +51,8 @@ Edit the `chapters` and optional `appendices` lists in `chapters.yml` and
 their `sections.yml` files, then run `ashaiy contents generate --book <slug>`.
 Titles may contain LaTeX, including `\texorpdfstring` for PDF-safe alternatives.
 
-The `sections` and `all` scopes initialize missing `proofs.yml` files from
-[the template](../common/templates/proofs.yml), preserving existing entries.
-Maintain those entries by hand; check mode reports missing files without writing.
+Create a chapter or appendix `proofs.yml` when registering its first
+[proof link](formalization.md#linking-a-verified-proof). Maintain entries by hand.
 
 Use meaningful ASCII slugs: preserve mathematical identifiers
 and exponents (for example, `functions-of-class-l2` and `the-number-e`) instead
@@ -96,7 +95,7 @@ ashaiy contents check --book <slug>
 Use a chapter slug not already registered in that book. For a section in an
 existing chapter, add only its `sections.yml` entry and source file, then use
 the same commands. Complete the [required formatting, source checks, and book build](CONTRIBUTING.md#validation-by-change-category),
-then commit manifests, sources, assembly, and the initialized proof index together.
+then commit the manifests, sources, and assembly together.
 
 ### Authoring and style files
 

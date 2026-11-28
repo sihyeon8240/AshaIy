@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -119,12 +120,32 @@ class ProofLinkTests(unittest.TestCase):
         errors = MODULE.validate_index(self.root)[0]
         self.assertTrue(any("unknown fields: book, chapter" in error for error in errors))
 
-    def test_missing_index_is_rejected(self) -> None:
+    def test_missing_index_is_optional(self) -> None:
         path = self.root / "books/sample/chapters/start/proofs.yml"
         path.unlink()
         errors, proofs = MODULE.load_proof_index(self.root)
         self.assertEqual(proofs, [])
-        self.assertTrue(any("YAML file not found" in error for error in errors))
+        self.assertEqual(errors, [])
+
+    def test_comparison_rejects_removing_a_populated_index(self) -> None:
+        name = "books/sample/chapters/start/proofs.yml"
+        path = self.root / name
+
+        def git(*arguments: str) -> None:
+            subprocess.run(["git", *arguments], cwd=self.root, check=True, capture_output=True)
+
+        git("init", "-q")
+        git("add", name)
+        git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "empty index")
+        self.write_yaml(name, {"proofs": [self.entry]})
+        git("add", name)
+        git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "register a proof")
+        path.unlink()
+        errors, _ = MODULE.load_proof_index(self.root, base="HEAD")
+        self.assertTrue(any("removed a registered proof index" in error for error in errors))
+        self.assertEqual(MODULE.load_proof_index(self.root, base="HEAD~1"), ([], []))
+        self.write_yaml(name, {"proofs": []})
+        self.assertEqual(MODULE.load_proof_index(self.root, base="HEAD"), ([], []))
 
     def test_unregistered_index_is_rejected(self) -> None:
         for path in (
