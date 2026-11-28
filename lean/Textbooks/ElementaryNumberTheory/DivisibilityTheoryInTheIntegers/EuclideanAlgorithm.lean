@@ -122,7 +122,7 @@ inductive EuclideanTrace : ℕ → ℕ → ℕ → Prop
 coordinate strictly decreases at each step. -/
 theorem euclideanTrace_exists (a b : ℕ) : ∃ g, EuclideanTrace a b g := by
   induction b using Nat.strong_induction_on generalizing a with
-  | h b ih =>
+  | ind b ih =>
     by_cases hb : b = 0
 
     · subst b

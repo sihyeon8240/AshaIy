@@ -218,6 +218,7 @@ class ContentsManifestTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     "latexmk",
+                    "-g",  # Rebuild the specimen even when an earlier run failed.
                     "-r",
                     str(repository / "config/latexmkrc"),
                     f"-outdir={output}",

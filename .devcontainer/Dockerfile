@@ -1,4 +1,4 @@
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS tool-downloader
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS tool-downloader
 
 COPY --chmod=0644 .devcontainer/generated/tools.env /tmp/toolchain.env
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
@@ -58,7 +58,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
   && tar -xzf /tmp/gh.tgz -C /tmp/gh --strip-components=1 \
   && install /tmp/gh/bin/gh /out/bin/gh
 
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS texlive
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS texlive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl libfontconfig1 perl xz-utils \
   && rm -rf /var/lib/apt/lists/*
@@ -81,7 +81,7 @@ RUN set -a && . /tmp/texlive.env && set +a \
     "$tex_bin/luaotfload-tool" --update --force \
   && rm -rf /tmp/install-tl /tmp/install-tl.tgz "/usr/local/texlive/${TEXLIVE_YEAR}"/*.log
 
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS ruby-tools
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS ruby-tools
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates g++ make ruby ruby-dev \
@@ -93,7 +93,7 @@ RUN set -a && . /tmp/ruby.env && set +a \
   && gem install --no-document "bundler:${BUNDLER_VERSION}" \
   && cd /tmp && BUNDLE_FROZEN=true bundle install
 
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS lean-toolchain
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS lean-toolchain
 ENV ELAN_HOME=/usr/local/elan
 ENV PATH="/usr/local/elan/bin:${PATH}"
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
@@ -106,7 +106,7 @@ RUN set -a && . /tmp/lean.env && set +a \
   && elan toolchain install "$LEAN_TOOLCHAIN" \
   && elan default "$LEAN_TOOLCHAIN"
 
-FROM python:3.14.10-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS pdf
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS pdf
 LABEL org.opencontainers.image.description="PDF build toolchain for AshaIy mathematics textbooks, including TeX Live and Python."
 ENV DEBIAN_FRONTEND=noninteractive
 ENV ASHAIY_ROOT=/workspace
@@ -157,8 +157,8 @@ COPY --from=ruby-tools /usr/local/bin/ /usr/local/bin/
 COPY --from=tool-downloader --chmod=0755 /out/bin/ruff /out/bin/shfmt \
     /out/bin/latexindent /out/bin/shellcheck /out/bin/gh /usr/local/bin/
 ARG BASEDEVCONTAINER_SHELL_COMMIT=08ecc2ae6dcda53eb59a7edd8246682f3e0a4238
-ARG OH_MY_ZSH_COMMIT=6010fb6260f359e71d99ba25f05f9215809b3ed2
-ARG POWERLEVEL10K_COMMIT=433bb250037d1baf479adf06ce78b3a338c574a4
+ARG OH_MY_ZSH_COMMIT=44a5decbc48c4f1885c754eb2044d09a466e4187
+ARG POWERLEVEL10K_COMMIT=50a35cc8d9f1488d18fb8aea6cddcfc31189cc9f
 RUN curl -fsSL -o /root/.zshrc \
       "https://raw.githubusercontent.com/qdm12/basedevcontainer/${BASEDEVCONTAINER_SHELL_COMMIT}/shell/.zshrc" \
   && echo '2dc482cee05c94bc7c63afd8a75e260637a0db73df76f667d196e2f1c08ef30f  /root/.zshrc' \

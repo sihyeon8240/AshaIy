@@ -92,7 +92,7 @@ theorem existsUnique_digits (b : ℕ) (hb : 1 < b) (n : ℕ) :
   have hex : ∀ n : ℕ, ∃ ds : List ℕ, CanonicalDigits b ds ∧ digitValue b ds = n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       by_cases hn : n = 0
 
       · exact ⟨[], trivial, by exact hn.symm⟩

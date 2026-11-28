@@ -60,7 +60,7 @@ theorem linearIndependent_eigenvectors {ι : Type*} [Fintype ι]
     intro c hc
     let B : End K V := A - μ j • 1
     have hB (i : ι) : B (v i) = (μ i - μ j) • v i := by
-      simp only [B, LinearMap.sub_apply, LinearMap.smul_apply, End.one_apply,
+      simp only [B, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         (hv i).apply_eq_smul, sub_smul]
 
     have hrelation : ∑ i ∈ s, (c i * (μ i - μ j)) • v i = 0 := by

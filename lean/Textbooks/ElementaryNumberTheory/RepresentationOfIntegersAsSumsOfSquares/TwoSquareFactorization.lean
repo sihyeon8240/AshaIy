@@ -23,7 +23,7 @@ theorem even_primeExponents_of_sq_add_sq (n : ℕ) (hn : 0 < n)
     (h : ∃ a b : ℤ, (n : ℤ) = a ^ 2 + b ^ 2) :
     ∀ p : ℕ, p.Prime → p % 4 = 3 → Even (primeExponents n p) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro p hp hp4
     by_cases hd : p ∣ n
     · obtain ⟨a, b, hab⟩ := h
