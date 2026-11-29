@@ -48,8 +48,10 @@ and [naming](ARCHITECTURE.md#naming-conventions).
 
 ### Contents manifests and metadata
 
-Edit the `chapters` and optional `appendices` lists in `chapters/chapters.yml` and
-their `sections.yml` files, then run `ashaiy contents generate --book <slug>`.
+Edit each list in its own manifest, `chapters/chapters.yml` or
+`appendices/appendices.yml`, and update the corresponding `sections.yml` files.
+Create the appendix manifest when adding the first appendix. Then run
+`ashaiy contents generate --book <slug>`.
 Titles may contain LaTeX, including `\texorpdfstring` for PDF-safe alternatives.
 
 Create `proofs.yml` beside the Lean chapter or appendix's `modules.yml` when

@@ -197,13 +197,13 @@ class ProofLinkTests(unittest.TestCase):
                         {"slug": "start", "title": "Start", "lean_namespace": "Start"},
                         {"slug": "next", "title": "Next", "lean_namespace": "NextChapter"},
                     ],
-                    "appendices": [
-                        {
-                            "slug": "tables",
-                            "title": "Tables",
-                            "lean_namespace": "Tables",
-                        }
-                    ],
+                },
+            )
+            self.write_yaml(
+                f"books/{slug}/appendices/appendices.yml",
+                {
+                    "schema_version": 1,
+                    "appendices": [{"slug": "tables", "title": "Tables", "lean_namespace": "Tables"}],
                 },
             )
             for directory in (
@@ -268,10 +268,9 @@ class ProofLinkTests(unittest.TestCase):
         source.write_text(r"\begin{lemma}\label{sa:lem:extra}Extra.\end{lemma}" + "\n")
         entry = {"id": "sa:lem:extra", "declaration": "Sample.Appendices.Tables.extra"}
         self.write_yaml(
-            "books/sample/chapters/chapters.yml",
+            "books/sample/appendices/appendices.yml",
             {
                 "schema_version": 1,
-                "chapters": [{"slug": "start", "title": "Start", "lean_namespace": "Start"}],
                 "appendices": [{"slug": "tables", "title": "Tables", "lean_namespace": "Tables"}],
             },
         )

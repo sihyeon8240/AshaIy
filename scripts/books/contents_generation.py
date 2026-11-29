@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate LaTeX textbook assembly from chapters.yml and sections.yml."""
+"""Generate LaTeX textbook assembly from the contents manifests."""
 
 from __future__ import annotations
 

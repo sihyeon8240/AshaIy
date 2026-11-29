@@ -11,6 +11,9 @@
     "config/schemas/chapters.schema.json": [
       "/books/*/chapters/chapters.yml"
     ],
+    "config/schemas/appendices.schema.json": [
+      "/books/*/appendices/appendices.yml"
+    ],
     "config/schemas/sections.schema.json": [
       "/books/*/chapters/*/sections.yml",
       "/books/*/appendices/*/sections.yml"

@@ -50,16 +50,19 @@ class LeanManifestTests(unittest.TestCase):
                             "lean_namespace": "Second",
                         },
                     ],
-                    "appendices": [
-                        {
-                            "slug": "background",
-                            "title": "Background",
-                            "lean_namespace": "Background",
-                        }
-                    ],
                 },
             )
             (self.root / "books" / slug / "book.tex").touch()
+        self.write_yaml(
+            "books/sample/appendices/appendices.yml",
+            {
+                "schema_version": 1,
+                "appendices": [
+                    {"slug": "background", "title": "Background", "lean_namespace": "Background"},
+                    {"slug": "axioms", "title": "Axioms", "lean_namespace": "Axioms"},
+                ],
+            },
+        )
         self.topic("Chapters/First", "VectorSpaces")
         self.topic("Chapters/First", "Bases")
         self.manifest("Chapters/First", ["VectorSpaces", "Bases"])
@@ -84,6 +87,8 @@ class LeanManifestTests(unittest.TestCase):
         self.manifest("Chapters/Second", ["Matrices"])
         self.topic("Appendices/Background", "Background")
         self.manifest("Appendices/Background", ["Background"])
+        self.topic("Appendices/Axioms", "Foundations")
+        self.manifest("Appendices/Axioms", ["Foundations"])
         outputs = expected_files(self.root)
         text = outputs[self.root / "lean/Textbooks/Sample/All.lean"]
         imports = [line for line in text.splitlines() if line.startswith("public import ")]
@@ -93,6 +98,7 @@ class LeanManifestTests(unittest.TestCase):
                 "public import Textbooks.Sample.GeneratedModules.Chapters.First",
                 "public import Textbooks.Sample.GeneratedModules.Chapters.Second",
                 "public import Textbooks.Sample.GeneratedModules.Appendices.Background",
+                "public import Textbooks.Sample.GeneratedModules.Appendices.Axioms",
             ],
         )
         first = outputs[self.root / "lean/Textbooks/Sample/GeneratedModules/Chapters/First.lean"]
@@ -153,12 +159,15 @@ class LeanManifestTests(unittest.TestCase):
         self.assertEqual(changed, {self.root / "lean/Textbooks/Sample/GeneratedModules/Chapters/First.lean"})
 
     def test_content_can_use_generated_directory_names(self) -> None:
-        manifest = self.root / "books/sample/chapters/chapters.yml"
-        data = yaml.safe_load(manifest.read_text())
-        data["chapters"][0]["lean_namespace"] = "Generated"
-        data["chapters"][1]["lean_namespace"] = "GeneratedModules"
-        data["appendices"][0]["lean_namespace"] = "GeneratedModules"
-        write_yaml(manifest, data)
+        chapter_manifest = self.root / "books/sample/chapters/chapters.yml"
+        chapters = yaml.safe_load(chapter_manifest.read_text())
+        chapters["chapters"][0]["lean_namespace"] = "Generated"
+        chapters["chapters"][1]["lean_namespace"] = "GeneratedModules"
+        write_yaml(chapter_manifest, chapters)
+        appendix_manifest = self.root / "books/sample/appendices/appendices.yml"
+        appendices = yaml.safe_load(appendix_manifest.read_text())
+        appendices["appendices"][0]["lean_namespace"] = "GeneratedModules"
+        write_yaml(appendix_manifest, appendices)
 
         book = self.root / "lean/Textbooks/Sample"
         (book / "Chapters/First").rename(book / "Chapters/Generated")

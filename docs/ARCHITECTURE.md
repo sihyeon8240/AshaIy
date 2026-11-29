@@ -27,16 +27,23 @@ This guide owns structure and file boundaries. Use the
 ## Book assembly and file responsibilities
 
 ```text
-config/books.yml
-    -> books/<slug>/chapters/chapters.yml
-        -> chapters/<name>/sections.yml
-        -> appendices/<name>/sections.yml
-            -> section-name.tex
+books/<slug>/
+├── chapters/
+│   ├── chapters.yml
+│   └── <name>/
+│       ├── sections.yml
+│       └── section-name.tex
+└── appendices/
+    ├── appendices.yml
+    └── <name>/
+        ├── sections.yml
+        └── section-name.tex
 ```
 
 `config/books.yml` registers textbooks and owns repository-level automation policy.
-Each book's `chapters/chapters.yml` contains the canonical ordered `chapters` list and an
-optional ordered `appendices` list; both entries have slugs and LaTeX titles.
+Each book's `chapters/chapters.yml` contains its ordered `chapters` list.
+A book with appendices also keeps its ordered `appendices` list in
+`appendices/appendices.yml`. Both lists give slugs and LaTeX titles.
 Each chapter or appendix `sections.yml` is the canonical ordered list of logical
 section slugs and LaTeX titles. Each logical section has exactly one source
 file. List position determines printed numbering; paths contain stable slugs
@@ -44,7 +51,7 @@ without numeric prefixes. Chapter and appendix entries may specify a stable
 `lean_namespace` in UpperCamelCase to connect their Lean sources.
 
 The contents generator renders complete `book.tex` files from
-`common/templates/book.tex`, the registry, and `chapters/chapters.yml`. It renders
+`common/templates/book.tex`, the registry, and the chapter and appendix manifests. It renders
 `generated-indexes/chapters/<slug>.tex` and `generated-indexes/appendices/<slug>.tex`
 relative to the book root. Each index is rendered from `sections.yml` and includes
 `\chapter`, `\section`, and literal `\input` commands. Nonempty appendices begin with
@@ -69,7 +76,7 @@ live in `resources/`. The build entry point `book.tex` lives at the book root.
 
 ### Declarative contents contract
 
-Both contents manifests use `schema_version: 1`. Slugs are nonempty lowercase
+All contents manifests use `schema_version: 1`. Slugs are nonempty lowercase
 hyphenated identifiers; section slugs may also contain internal ASCII apostrophes
 such as `wilson's-theorem`. Titles are nonempty, brace-balanced, single-line
 LaTeX strings. Lists must be nonempty and ordered. Unknown fields, duplicate

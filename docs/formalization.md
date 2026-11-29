@@ -247,8 +247,9 @@ types and structures use `UpperCamelCase`, subject to Mathlib's detailed rules
 such as retaining the spelling of a definition embedded in a theorem name.
 Keep declarations under `<Book>.ChapterName`, where `<Book>` is the registered
 `lean_module` and `ChapterName` is the entry's stable `lean_namespace` in
-`chapters/chapters.yml`. Appendices use `<Book>.Appendices.AppendixName`, with the same
-manifest field supplying `AppendixName`. Reading order does not affect names. Do not
+`chapters/chapters.yml`. Appendices use `<Book>.Appendices.AppendixName`, with
+`lean_namespace` in `appendices/appendices.yml` supplying `AppendixName`.
+Reading order does not affect names. Do not
 include `Textbooks` in declaration namespaces. Definitions and reusable lemmas
 belong to their owning chapter too; use `private lemma` for helpers needed only
 inside one file. Topic filenames do not add a required namespace level.
@@ -267,7 +268,8 @@ Before adding a book's first Lean source, complete its
 [prerequisite policy](#book-owned-prerequisite-boundaries), then:
 
 1. Set a unique UpperCamelCase `lean_module` in its `config/books.yml` record.
-2. Set the chapter or appendix's stable `lean_namespace` in `chapters/chapters.yml`.
+2. Set the stable `lean_namespace` in the corresponding textbook's
+   `chapters/chapters.yml` or `appendices/appendices.yml`.
 3. Create topic sources and a `modules.yml` in the matching directory below.
 4. Run `ashaiy generated generate --book <slug>`, then `ashaiy lean check`.
 
@@ -297,9 +299,9 @@ modules:
   - GreatestCommonDivisor
 ```
 
-Regenerate after adding, removing, or reordering topics. Chapter and appendix
-order comes from `chapters/chapters.yml`. Generated `All.lean` imports the
-chapter and appendix aggregations in that order. Each aggregation imports the
+Regenerate after adding, removing, or reordering topics. The generated `All.lean`
+imports chapter aggregations in `chapters/chapters.yml` order, followed by
+appendix aggregations in `appendices/appendices.yml` order. Each aggregation imports the
 topics listed in the corresponding `modules.yml`. Each formalized entry declares
 its stable `lean_namespace` in the contents manifest. Names must be unique
 within each list and use UpperCamelCase ASCII letters and digits. `All`,

@@ -233,8 +233,9 @@ class ArchitectureTests(unittest.TestCase):
     def test_generated_appendix_paths_pass_architecture_checks(self) -> None:
         appendix = self.book / "appendices/tables"
         appendix.mkdir(parents=True)
-        manifest = self.book / "chapters/chapters.yml"
-        manifest.write_text(manifest.read_text() + "appendices:\n  - slug: tables\n    title: Tables\n")
+        (appendix.parent / "appendices.yml").write_text(
+            "schema_version: 1\nappendices:\n  - slug: tables\n    title: Tables\n"
+        )
         (appendix / "sections.yml").write_text("schema_version: 1\nsections:\n  - slug: values\n    title: Values\n")
         source = appendix / "values.tex"
         source.write_text("Body.\n")

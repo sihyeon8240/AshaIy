@@ -19,7 +19,7 @@ from scripts.books.book_manifest import (
     validate_new_book_input,
 )
 from scripts.books.contents_generation import generate
-from scripts.books.contents_manifest import CONTENTS_MANIFEST, contents_index
+from scripts.books.contents_manifest import CHAPTERS_MANIFEST, contents_index
 from scripts.repository.file_updates import (
     observe_source,
     replace_file,
@@ -61,7 +61,7 @@ def _create_book(slug: str, title: str, *, label_prefix: str | None) -> None:
             "book.tex": target / "book.tex",
             "chapter.tex": target / contents_index("chapters", "introduction"),
             "section.tex": introduction / "first-section.tex",
-            "chapters.yml": target / CONTENTS_MANIFEST,
+            "chapters.yml": target / CHAPTERS_MANIFEST,
             "sections.yml": introduction / "sections.yml",
             "references.bib": target / "resources/references.bib",
         }

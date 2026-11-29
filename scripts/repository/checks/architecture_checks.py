@@ -220,7 +220,7 @@ def check_book(book: dict, root: Path, out: Findings) -> None:
         targets = [target for target in entry_targets if target.startswith(prefixes)]
         expected_targets = [contents_index(kind, item["slug"]).with_suffix("").as_posix() for item in entries]
         if targets != expected_targets:
-            out.error(f"{entry}: {label} includes do not match canonical chapters.yml")
+            out.error(f"{entry}: {label} includes do not match canonical {kind}.yml")
         referenced_dirs = check_content_targets(entry, book_dir, kind, targets, out)
         check_content_directories(book_dir, kind, referenced_dirs, out)
     bibliography_checks(book_dir, entry_text, out)
