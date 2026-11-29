@@ -9,68 +9,37 @@ the [Lean-first policy](formalization.md#authoring-policy) before writing formal
 
 ### Creating and registering a book
 
-Create and register a book from the repository root with:
-
 ```sh
 ashaiy book new --slug <slug> --title "<title>"
-```
-
-The script copies `common/templates/`, creates the first chapter and section,
-and registers the book in `config/books.yml`. The lower-level `books.py add` command
-only registers an existing directory and inherits registry defaults. A new scaffold
-explicitly disables `release` and `site`, regardless of those defaults, until its
-publication settings are reviewed. After creation, run:
-
-```sh
 ashaiy config generate
 ashaiy config check
 ```
 
-Review and commit the new sources, `config/books.yml`, and all synchronized
-consumers together. Complete the applicable
-[validation checks](CONTRIBUTING.md#validation-by-change-category) before review.
+`book new` copies the selected LaTeX and contents templates, initializes the
+bibliography, creates the first chapter and section, and registers the book.
+It disables site and release publication pending review. Add
+`--label-prefix <prefix>` if the slug initials already belong to another book.
+The lower-level `books.py add` registers an existing directory using registry
+defaults.
 
-Create and complete `lean/Textbooks/<Book>/formalization.md` when registering a
-book's Lean module, following [book-owned prerequisite boundaries](formalization.md#book-owned-prerequisite-boundaries).
-Its [template](../common/templates/formalization.md) supplies no mathematical prerequisites.
+Review and commit the new sources, registry, and synchronized files together.
+When registering a Lean module, create and complete the book's
+[prerequisite policy](formalization.md#book-owned-prerequisite-boundaries) from
+the [policy template](../common/templates/formalization.md).
 
 ### Generated assembly and section files
 
-Write each logical section's body in one `section-name.tex`, without `\chapter`,
-`\section`, or package loads. Generate `book.tex` and the files in
-the book's `generated-indexes/chapters/` and `generated-indexes/appendices/` from
-manifests. Edit the manifests to change the assembly.
-
-Keep slugs stable when changing titles or reading order. Set a stable
-UpperCamelCase `lean_namespace` before adding a chapter or appendix's Lean
-sources. See [assembly ownership](architecture.md#book-assembly-and-file-responsibilities)
-and [naming](architecture.md#naming-conventions).
+Write one `section-name.tex` per logical section with its body and labels.
+Edit the manifests to change chapter and section commands in the generated
+assembly. Keep slugs stable when changing titles or reading order.
+See [assembly ownership](architecture.md#book-assembly-and-file-responsibilities).
 
 ### Contents manifests and metadata
 
-Edit each list in its own manifest, `chapters/chapters.yml` or
-`appendices/appendices.yml`, and update the corresponding `sections.yml` files.
-Create the appendix manifest when adding the first appendix. Then run
-`ashaiy contents generate --book <slug>`.
-Titles may contain LaTeX, including `\texorpdfstring` for PDF-safe alternatives.
-
-Create `proofs.yml` beside the Lean chapter or appendix's `modules.yml` when
-registering its first [proof link](formalization.md#linking-a-verified-proof). Maintain entries by hand.
-
-Use meaningful ASCII slugs: preserve mathematical identifiers
-and exponents (for example, `functions-of-class-l2` and `the-number-e`) instead
-of deriving a lossy slug from rendered title text.
-
-When slug initials collide with an existing label prefix, pass
-`--label-prefix <prefix>` to `ashaiy book new`. Existing book labels stay stable.
-
-For `config/books.yml` edits, follow the
-[registry synchronization steps](site-metadata.md#registry-fields), including
-configuration and assembly generation. Optional frontmatter overrides follow
-[architecture](architecture.md#book-assembly-and-file-responsibilities).
-
-For example, to add a chapter to an existing book, append this entry to its
-`chapters/chapters.yml` under the `chapters` key:
+Add a chapter to `chapters/chapters.yml` under `chapters`. For an appendix,
+use `appendices/appendices.yml`, creating it when adding the first appendix.
+Set a stable `lean_namespace` before adding Lean sources. For example, an entry
+in `chapters` might be:
 
 ```yaml
   - slug: vector-spaces
@@ -78,7 +47,7 @@ For example, to add a chapter to an existing book, append this entry to its
     lean_namespace: VectorSpaces
 ```
 
-Create `chapters/vector-spaces/sections.yml` with:
+Add the corresponding `chapters/vector-spaces/sections.yml`:
 
 ```yaml
 schema_version: 1
@@ -87,18 +56,19 @@ sections:
     title: Linear Combinations
 ```
 
-Write the section body in `chapters/vector-spaces/linear-combinations.tex`,
-then run from the repository root:
+Write `chapters/vector-spaces/linear-combinations.tex`, or add just the section
+entry and source file when the chapter already exists. Use descriptive ASCII
+slugs that preserve meaningful identifiers, such as `functions-of-class-l2`.
+Titles may contain LaTeX and `\texorpdfstring` alternatives.
 
 ```sh
 ashaiy contents generate --book <slug>
 ashaiy contents check --book <slug>
 ```
 
-Use a chapter slug not already registered in that book. For a section in an
-existing chapter, add only its `sections.yml` entry and source file, then use
-the same commands. Complete the [required formatting, source checks, and book build](CONTRIBUTING.md#validation-by-change-category),
-then commit the manifests, sources, and assembly together.
+Commit manifests, sources, and generated assembly together after the
+[required checks](CONTRIBUTING.md#validation-by-change-category). For registry
+edits, follow the [registry synchronization steps](site-metadata.md#registry-fields).
 
 ### Authoring and style files
 
@@ -180,47 +150,15 @@ for source correspondence and review. The LaTeX interface is described
 
 ### Logical introductions
 
-Prefer introductory words that reflect their logical role:
+- Use `Let` or `Define` for objects and notation. Use `Let` to choose a witness
+  whose existence has been established.
+- Use `Suppose` for hypotheses and cases, `Assume` for temporary assumptions
+  in proofs by contradiction, and `If` for conditional statements.
 
-- Use `Let` or `Define` for new objects and notation; use `Let` to choose a
-  witness whose existence is established.
-- Use `Suppose` for hypotheses, given data, and cases whose complement is immediate.
-- Use `Assume` for temporary assumptions, especially in contradiction proofs;
-  make that temporary role clear.
-- Use `If` for conditional statements and case distinctions. `Suppose` or
-  `Assume` often reads more naturally when opening a proof step.
-
-Keep the distinction when deriving a contradiction. A contradiction obtained
-after `Suppose $x \in S$` establishes the conditional conclusion $x \notin S$;
-if nonemptiness of $S$ has already been established and the argument
-needs an actual element to reach a contradiction, write `Let $x \in S$`.
-Likewise, when proving uniqueness, choose one established witness with `Let`,
-but introduce an arbitrary competing candidate conditionally with `Suppose`.
-
-### Arbitrary variables
-
-When a proof fixes an element, proves a pointwise claim, and then changes to a
-set-level or universally quantified conclusion, an explicit discharge can make
-the scope clear:
-
-```tex
-Suppose $x \in A$.
-% Derive P(x).
-Since $x \in A$ was arbitrary,
-\[
-  \forall x \in A, P(x).
-\]
-```
-
-State the domain when introducing or discharging an arbitrary variable. These
-are editorial preferences, not mechanically checked rules. Omit the discharge
-when scope is clear: a preceding `\forall` or a label such as `Surjectivity` or
-`($\subseteq$)` may already identify the obligation. Existential witnesses
-and variables that remain local need no arbitrary-variable discharge.
-
-An arbitrary-element argument is valid even when its domain is empty, but it
-does not prove that the domain is nonempty. Establish nonemptiness separately
-before choosing an element or taking a minimum or maximum.
+When necessary, state the domain of an arbitrary element and say when you pass
+from its pointwise property to a universal conclusion. An arbitrary-element
+argument also works for an empty domain. Establish nonemptiness before choosing
+an element or taking a minimum or maximum.
 
 ### Definitions and equalities
 
@@ -242,13 +180,9 @@ spelling out the phrase is equally acceptable.
 
 ### Proof organization
 
-Organize proofs around mathematical deductions, with enough prose to connect
-each step to its purpose. For formalized results, use the paired format above.
-Bold labels such as `Injectivity`, `Surjectivity`, `Base case`, and `Inductive
-step` are optional aids for repeated obligations. Displayed implication chains
-in an `array` with `\Downarrow` are also optional within an explanation. These
-devices supplement the explanation and do not replace the required
-explanation/code pairing.
+Connect each deduction to its purpose. Optional labels such as `Injectivity`
+or `Inductive step` can make repeated obligations easier to scan. Formalized
+proofs use the [paired format](#paired-mathematical-exposition-and-lean-code).
 
 ## LaTeX source conventions
 
@@ -261,33 +195,43 @@ See [LaTeX macros](macros.md) for argument signatures and generated packages.
 
 ### Paired mathematical prose and Lean code
 
-Write mathematical prose as ordinary LaTeX immediately before the shared `lean`
-environment. The environment takes no arguments and contains only literal Lean
-code, printed in a monospaced, bordered box. Do not nest a `verbatim` environment
-inside it.
+Place each literal code fragment in an argument-free `lean` environment
+immediately after its mathematical explanation. Close with `\end{lean}` on its
+own line. The formatter preserves relative Lean indentation and the whitespace
+of blocks containing multiline strings. Review page breaks for detached
+explanations, overflow, and awkward transitions.
 
-This layout example uses a hypothetical topic file
+This example uses a hypothetical topic file
 `lean/Textbooks/LinearAlgebra/Chapters/VectorSpaces/Equality.lean`:
 
 ```lean
+module
+
+public section
+
 namespace LinearAlgebra.VectorSpaces
 
 universe u
 
 /-- Lemma: equality is symmetric. -/
-theorem symmetry_of_eq {α : Type u} {x y : α} (h : x = y) : y = x := by
+-- textbook:begin equality-symmetry
+theorem symmetry_of_eq {α : Type u} {x y : α} (h : x = y) : y = x
+-- textbook:end equality-symmetry
+    := by
+  -- textbook:begin equality-symmetry-proof
   exact h.symm
+  -- textbook:end equality-symmetry-proof
 
 end LinearAlgebra.VectorSpaces
 ```
 
-The corresponding section source contains the signature and proof body;
-`u` is the universe declared in the module above:
+The TeX source pairs the statement and proof with those fragments:
 
 ```tex
 \begin{lemma}\label{la:lem:symmetry-of-eq}
   Suppose $x$ and $y$ are elements of the same type and $x=y$.
   Then $y=x$.
+  % lean-source: lean/Textbooks/LinearAlgebra/Chapters/VectorSpaces/Equality.lean#equality-symmetry
   \begin{lean}
 theorem symmetry_of_eq {α : Type u} {x y : α} (h : x = y) : y = x
   \end{lean}
@@ -295,72 +239,31 @@ theorem symmetry_of_eq {α : Type u} {x y : α} (h : x = y) : y = x
 
 \begin{proof}
   Symmetry of equality reverses the given equality.
+  % lean-source: lean/Textbooks/LinearAlgebra/Chapters/VectorSpaces/Equality.lean#equality-symmetry-proof
   \begin{lean}
-  exact h.symm
+exact h.symm
   \end{lean}
 \end{proof}
 ```
 
-For an actual result, register and check the topic under
-[source layout](formalization.md#source-layout) before writing its exposition.
-Then [link the label to the checked declaration](formalization.md#linking-a-verified-proof)
-in the chapter's `proofs.yml` and run the applicable
-[validation](CONTRIBUTING.md#validation-by-change-category).
-
-Keep the closing `\end{lean}` on its own line. The formatter preserves
-relative Lean indentation, but aligns the block to the surrounding environment
-and condenses consecutive blank lines. Blocks containing multiline string
-literals are preserved as a whole because their whitespace is part of the value.
-Format prose with normal LaTeX indentation, independently of the code. Use the
-[Lean readability conventions](formalization.md#lean-readability) inside each
-block and the [paired exposition format](#paired-mathematical-exposition-and-lean-code)
-to divide the proof into explanation/code pairs.
-
-Prose and display math follow normal LaTeX page flow independently of the code.
-Code boxes can split across pages, requiring room for six lines before splitting
-so short boxes normally stay together.
-Long boxes continue with side borders and an open edge at the page break. Keep
-explanations short and organize arguments into mathematical reasoning units with
-their corresponding code; do not reduce font size or omit reasoning to fit a
-page. Review page breaks for detached explanations, overflow, and awkward
-transitions.
+For an actual result, [register the topic](formalization.md#source-layout) and
+[link the label to the checked declaration](formalization.md#linking-a-verified-proof).
+Review the [displayed-code correspondence](formalization.md#displayed-code-correspondence).
 
 ### Fonts and Unicode
 
-Store text sources as UTF-8 with LF line endings. Choose characters for their
-mathematical or linguistic meaning; font coverage must not determine the
-statement or the checked Lean source. Do not introduce invisible format
-characters, nonbreaking spaces, or look-alike characters merely to adjust
-layout. Use LaTeX spacing commands in prose. When a language or a checked
-identifier needs combining characters, preserve them deliberately rather than
-applying a blanket Unicode normalization or ASCII conversion.
+Store source as UTF-8 with LF line endings. Use math mode and existing macros
+for LaTeX mathematics. Preserve the checked Unicode identifiers and notation
+in Lean code, alongside language-appropriate Unicode in prose and bookmarks.
+Use LaTeX spacing commands for layout and preserve necessary combining
+characters and existing `\texorpdfstring` alternatives.
 
-| Context | Source convention |
-|---|---|
-| LaTeX mathematical prose | Use math mode and the existing macros, such as `$\N$`, `$\N^{+}$`, and `$\bigcup_{i} E_{i}$`; do not paste a bare mathematical Unicode glyph into ordinary text as a font workaround. |
-| Ordinary prose and PDF bookmark strings | Unicode appropriate to the language and supported by the selected text font is allowed; preserve existing `\texorpdfstring` alternatives. |
-| Checked Lean and displayed Lean | Keep the actual identifiers and notation, including `ℕ`, `ℕ+`, `⋃`, and `⋂`. Displayed fragments must follow the [checked-source correspondence policy](formalization.md#displayed-code-correspondence). |
-| Typesetting fixtures | Literal glyph inventories are allowed and must be identified as rendering specimens, not checked mathematical proofs. |
-
-`common/styles/code.sty` owns code fonts and fallback for all books. Use fonts
-from the supported TeX Live environment; do not duplicate font setup in books,
-substitute look-alike symbols, or suppress missing-character diagnostics.
-Font fallback can change symbol metrics, so visual review remains necessary.
-
-For new notation, extend
-[`tests/fixtures/lean-glyphs.tex`](../tests/fixtures/lean-glyphs.tex). The
-[`lean-fonts.tex`](../tests/fixtures/lean-fonts.tex) specimen exercises the real
-code environment's font shapes and syntax styling. Run:
-
-```sh
-python3 -m unittest discover -t . -s tests/latex -p 'test_code_fonts.py' -v
-```
-
-Review `build/font-check/lean-fonts.pdf` and affected pages for symbols, baselines,
-wrapping, and clipping. The test checks compilation and strict logs; see
-[tool-dependent tests](../tests/README.md) for skips. Missing-character diagnostics
-always fail log checks; strict mode also rejects overfull boxes. Shared font
-changes require the [complete validation suites](CONTRIBUTING.md#validation-by-change-category).
+`common/styles/code.sty` owns code fonts and fallback. For new glyphs, update
+[the Lean glyph fixture](../tests/fixtures/lean-glyphs.tex) and test with
+`python3 -m unittest discover -t . -s tests/latex -p 'test_code_fonts.py' -v`.
+Review `build/font-check/lean-fonts.pdf` and the affected pages for wrapping
+and clipping. Shared font changes require the
+[complete validation suites](CONTRIBUTING.md#validation-by-change-category).
 
 ### Braces in command arguments and scripts
 

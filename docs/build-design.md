@@ -19,10 +19,9 @@ This guide records decisions and the evidence needed to reconsider them.
 | Conservative dependency analysis | Unknown and newly present optional inputs remain safe | A more precise model covers absence and fallback semantics |
 | Separate incremental caches and verified artifacts | Input/cache identity is not proof of successful validation | A remote result cache has complete input, environment and provenance contracts |
 
-An event bus or factory hierarchy has no current consumer requirement. A new
-compiled launcher adds a toolchain to maintain; earlier measurements found no
-material test-suite gain. Keep shared configuration small and let consumers
-project their required formats rather than introduce a general configuration DSL.
+Keep adapters small and let consumers project their own formats. Reconsider a
+compiled launcher or distributed execution when measurements show a material
+gain that offsets the added toolchain and lifecycle requirements.
 
 ## Content-addressed builds and atomicity
 
@@ -33,12 +32,13 @@ do not describe uncommitted inputs. Verified reuse separately binds the full
 source tree, immutable image, environment, run/attempt and output checksums.
 Unknown TeX inputs select conservatively; old recorder traces are supplementary.
 
-Source updates use read-plan-write advisory locking, observed-byte comparisons,
-same-filesystem replacement and exception rollback. External editors do not join
-the lock. Individual replacements are atomic; multiple replacements are not a
-crash transaction. Regenerate after abrupt termination. If readers later require
-whole-directory coherence, compare immutable generations plus one reference
-switch, with each reader pinning a generation.
+PDF jobs use their own image so Lean and browser updates can leave the TeX
+runtime unchanged. The PDF tag projects the declared PDF stages and inputs.
+Unknown stage dependencies use the full input transcript.
+
+Source updates use [observed-byte checks, file-level replacement, and rollback](architecture.md#configuration-consumer-boundaries).
+If readers require whole-directory coherence, compare immutable generations
+and an atomic reference switch, with each reader pinning one generation.
 
 ## Reproducible measurements
 
@@ -63,11 +63,9 @@ comparisons from their source revision; historical local-only experiments are
 supporting evidence, not a current performance contract.
 
 Use [workflow measurements](maintainer-guide.md#workflow-cost-and-dependency-reports)
-for checkout/provisioning, image transport, artifact sizes and cache usage.
-Separate typical edits from image candidates and compare repeated runs. A local
-image's installed size, directory usage and compressed archive size are distinct.
-Current PDF/dev image separation and minimal TeX closure avoid shipping Lean and
-browser tools to PDF-only jobs. Package inventories record actual resolved tools.
+for provisioning, image transport, artifact sizes, and cache usage. Compare
+repeated runs by change category. Installed image, directory, and compressed
+archive sizes measure different things.
 
 ## Scaling CI from measurements
 
@@ -97,13 +95,11 @@ signatures. Add chapter/section scaffolding only after recurring authoring error
 justify it; preserve one source per logical section, stable labels and absent
 local-only presentation assets. Do not create empty Lean topics automatically.
 
-Displayed-code source links are an opt-in pilot under the
-[formalization policy](formalization.md#displayed-code-correspondence).
-They catch fragment drift, not mathematical meaning or proof completeness.
-Website search/filtering is conditional on a larger catalog. PDF tagging is a
-separate rendering experiment; strict compilation and visual quality alone do
-not establish accessible reading order, usable mathematical semantics or a
-PDF/UA conformance claim.
+[Displayed-code source links](formalization.md#displayed-code-correspondence)
+can catch fragment drift. Reconsider site search or filtering as the catalog
+grows. Treat PDF tagging as a separate experiment and review reading order,
+mathematical semantics, and assistive-technology behavior before making
+accessibility claims.
 
 Run the optional structural tagging experiment with:
 
@@ -111,11 +107,8 @@ Run the optional structural tagging experiment with:
 python3 scripts/latex/tagging_probe.py --install-missing
 ```
 
-Additional packages come from the pinned TeX archive into ignored
-`build/tagging-texmf/`, leaving the image and ordinary book builds unchanged.
-The specimen, PDF, strict-log result and tagging warnings are recorded under
-`build/tagging-probe/`. The current style can produce a tagged PDF, but tagpdf
-reports that MathML generation is unavailable without unicode-math or
-lua-unicode-math. This is an explicit boundary of the pilot, not a reason to
-suppress the warning or claim mathematical accessibility. A typography change
-requires a separate compatibility/assistive-technology study and shared checks.
+The probe installs additional packages under `build/tagging-texmf/` from the
+pinned TeX archive. Inspect the specimen, strict log, and tagging warnings
+under `build/tagging-probe/`, including any reported MathML limitations.
+Evaluate typography changes with the shared checks and an assistive-technology
+review.

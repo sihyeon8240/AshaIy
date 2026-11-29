@@ -13,6 +13,7 @@ and recovery.
 | Build and strictly check one book | `ashaiy book build --book <slug> --check --strict` |
 | Check repository structure | `ashaiy check source` |
 | Run automation tests | `ashaiy test` |
+| Check formatting | `ashaiy format all --check` |
 | Check Lean proofs and linked displays | `ashaiy lean check` |
 | Refresh shared theorem declarations and policies | `ashaiy theorems generate` |
 | Refresh generated sources | `ashaiy generated generate` |
@@ -24,19 +25,13 @@ Use the [editor guide](editors.md) for VS Code and terminal-based editing.
 
 ## Development environment
 
-Follow the [container quick start](../README.md#quick-start). Development uses
-the pinned image through VS Code Dev Containers or the Docker terminal runner.
-The host needs Git and Docker. The terminal runner also needs Python 3.10 or newer
-and the Dev Container CLI. Builds use LuaLaTeX through `latexmk`.
-`config/toolchain.env` pins tool versions and
-`config/container-image.txt` pins the reviewed development image.
+Start with the [container quick start](../README.md#quick-start).
+`config/toolchain.env` pins tool versions and `config/container-image.txt` pins
+the development image. The environment check verifies the pinned tools and
+native executable architectures.
 
-Inside the container, `ashaiy doctor env` checks the complete pinned toolchain,
-repository files, and native executable architectures. It takes no profile options.
-See [architecture troubleshooting](#switching-container-architectures) when moving
-a checkout between AMD64 and ARM64.
-
-Before the first Lean check in a new cache volume:
+Before the first Lean check in a new cache volume, and after dependency updates
+or cache cleanup, run:
 
 ```sh
 ashaiy lean prepare
@@ -44,27 +39,15 @@ ashaiy doctor env
 ashaiy lean check
 ```
 
-Preparation follows `Textbooks` imports and downloads only their direct Mathlib
-imports and transitive dependencies. It uses the pinned Lake manifest without
-updating dependency versions, then rebuilds supported native cache tools for the
-current architecture. Rerun it after dependency updates or cache cleanup.
-`ashaiy lean prepare --prefer-existing` first asks Lake to check imported artifact
-traces without building or downloading. It falls back to normal preparation when
-outputs are missing or stale. Native executable checks still run; preparation
-does not replace `ashaiy lean check`.
+Preparation downloads the reachable Mathlib import closure using the pinned
+Lake manifest. `--prefer-existing` first checks local artifact traces and
+downloads missing or stale inputs. See
+[switching container architectures](#switching-container-architectures).
 
 After editing canonical configuration, run `ashaiy config generate` and
-`ashaiy config check`, then commit the synchronized consumers.
+`ashaiy config check` and commit the synchronized consumers.
 
 ## Daily development workflow
-
-```sh
-ashaiy doctor env
-ashaiy book build --book linear-algebra --check --strict
-```
-
-Replace `linear-algebra` with the registered book slug. Before review, run the
-checks required by [change category](CONTRIBUTING.md#validation-by-change-category).
 
 ### Working branches
 
@@ -110,7 +93,7 @@ Shell escape is opt-in through `--shell-escape` or the corresponding Workshop re
 ### Inspecting change impact
 
 ```sh
-python3 scripts/cli/repository_cli.py plan \
+ashaiy plan \
   --source-base <event-base-sha> \
   --pdf-base <snapshot-source-sha>
 ```
@@ -127,54 +110,39 @@ release eligibility. See [automation ownership](architecture.md#repository-autom
 
 ## CLI command interface
 
-Use `ashaiy --help` and subcommand `--help` for options. The container launcher
-runs `scripts/ashaiy` from the mounted checkout, so CLI edits need no image rebuild.
-Run the CLI inside the container. The Docker runner
-`./scripts/toolchain/run_container.sh` uses only the host Python standard library
-and the Dev Container CLI; repository Python packages stay inside the container.
+Run `ashaiy` from any checkout subdirectory inside the container. The image
+launcher runs the code in the mounted checkout. Use `ashaiy --help` and
+subcommand `--help` for options.
 
-Commands work from any checkout subdirectory. `--book` accepts a slug, its
-`label_prefix`, or a unique slug prefix; exact slugs take precedence. Unknown or
-ambiguous selectors fail before execution. Without `--book`:
+`--book` accepts a slug, `label_prefix`, or unique slug prefix. Exact slugs
+take precedence. With no `--book`, selection depends on the command.
 
-| Operation | Selection |
+| Operation | Book selection |
 |---|---|
-| `book build` | `build: true` books |
-| `book build --check` | `check: true` books |
+| `book build` | `build: true` |
+| `book build --check` and `check all` | `check: true` |
 | Contents and Lean aggregation generation | All registered books |
-| Site generation | `site: true` books |
+| Site generation | `site: true` |
 
-`generated generate` runs theorems, macros, Lean aggregation, contents, then site
-generation; `generated check` checks those outputs without writing. `--book` selects
-a book but still refreshes shared macros, theorems, and the Lean root. A site-disabled
-book skips the site step; explicit `site generate --book` requires a site-enabled book.
-Generation stops at the first failure; earlier generation stages may already
-have written files. Full checks overlap source/format checks with Lean, group
-their output in that order, and build PDFs only after both succeed. The first
-reported failure cancels the other check group and preserves its exit status.
-`ashaiy check all --strict --jobs 1` runs stages serially. The default worker
-budget is at most four, bounded by CPU availability; TeX formatting reserves
-one worker while Lean is active. Lake retains its own internal scheduling.
-`--jobs N` also overrides bulk PDF workers, which run after the check groups.
-Generation and writing format commands retain their ordered execution.
-See [theorem declarations](theorems.md#generation-and-validation),
-[macro declarations](macros.md#generation-and-formatting), and
-[contents assembly](writing-guide.md#contents-manifests-and-metadata) for focused commands.
+`generated generate` updates theorems, macros, Lean aggregation, contents, and
+site data in that order. A failure can leave earlier outputs updated.
+`generated check` checks outputs in the same order. `--book` still includes shared
+theorems and macros and the Lean root. For a site-disabled book it skips the site
+step. Explicit `site generate --book` requires a site-enabled book.
 
-Bulk builds accept `--jobs`, overriding `BOOK_BUILD_JOBS`; the default is at most
-four workers, bounded by CPU and book counts. Output is grouped by book and all
-workers finish before failures are reported.
-Before building multiple books concurrently, bulk builds initialize Biber's
-shared cache once to avoid first-run extraction races. Initialization failures
-stop the build before any books start.
+`check all` runs source and format checks alongside Lean, prints those groups
+in order, and builds PDFs after both pass. `--jobs 1` runs serially. The
+default worker budget is at most four, bounded by available CPU count. Lean
+retains Lake's own scheduling. For bulk PDF builds `--jobs` overrides
+`BOOK_BUILD_JOBS`. Parallel book builds prepare Biber's shared cache first
+and report output by book.
 
 ## Terminal containers
 
-Run these commands from the host with Docker, Python 3.10 or newer, and the Dev
-Container CLI available. Install the CLI with **Dev Containers: Install
-devcontainer CLI** in VS Code, or `npm install -g @devcontainers/cli` with a supported
-Node.js installation. CLI 0.88.0 is verified; its npm installation requires Node.js
-20 or newer. `DEVCONTAINER=/path/to/devcontainer` selects a CLI outside `PATH`.
+On the host, install the Dev Container CLI through **Dev Containers: Install
+devcontainer CLI** or `npm install -g @devcontainers/cli` with a supported Node.js
+installation. Use `DEVCONTAINER=/path/to/devcontainer` for an executable outside
+`PATH`. Then run:
 
 ```sh
 ./scripts/toolchain/run_container.sh
@@ -185,184 +153,79 @@ IMAGE=ashaiy-toolchain:local CMD='ashaiy test' \
   ./scripts/toolchain/run_container.sh
 ```
 
-The runner uses `.devcontainer/devcontainer.json`, including its image, users,
-mounts, environment, and lifecycle commands. The image remains synchronized with
-`config/container-image.txt`. With the current image, both VS Code and terminal
-sessions use root, `/root`, the installed Oh My Zsh theme, and `/usr/local/elan`.
-The workspace normally mounts at `/workspaces/<checkout-name>`; consumers use
-`ASHAIY_ROOT` rather than assuming `/workspace`. On Linux this also adopts VS Code's
-root ownership of newly created files; a future non-root configuration must apply
-to both entry points.
+The runner uses the shared Dev Container configuration and reuses matching
+containers, including stopped ones. New containers run `ashaiy doctor env`.
+The checkout normally mounts at `/workspaces/<checkout-name>` and tools use
+`ASHAIY_ROOT`. The current image uses root, with Git and editor files written
+as root on a Linux host. Exiting a shell leaves the container available. Use the
+printed `docker stop <id>` command when it is unused.
 
-`lean/.lake/`, `.cache/`, and `.hypothesis/` each use a persistent named volume.
-Their Dev Container ID separates checkouts and image profiles; rebuilding the
-same configuration reuses its volumes. The Lake volume additionally follows the
-pinned Lean version. Git branches in one checkout reuse the same caches.
-Sources, PDFs, CLI build output, and Workshop output remain visible on the host.
-Normal temporary files stay inside the container; source-replacement temporary
-files stay beside their targets for atomic writes.
+Keep `CMD` quoted for Bash execution inside the container. Preparation logs go
+to stderr, and the command returns its exit status. `ashaiy image run --command
+'...'` provides the same interface.
 
-New volumes start empty. Existing host caches are preserved beneath the mounts
-and are not copied automatically. After validating the new environment, remove
-old host caches separately if their disk space is needed. Removing a container
-does not remove its named cache volumes.
+`IMAGE` or `ashaiy image run --image <ref>` selects an isolated persistent profile.
+The runner distinguishes rebuilt local tags by image identity. The reviewed pin
+and default profile remain available. See the [storage policy](architecture.md#generated-files-and-local-outputs)
+for caches and host paths. New named volumes start empty, with any old host
+caches preserved under the mounts. If the runner reports an outdated image or
+mount, save needed home files and rebuild or use an isolated profile. Migrate
+only needed files from the legacy terminal home.
 
-Existing VS Code containers for this checkout and configuration are reused,
-including stopped containers. New containers run `ashaiy doctor env` before the
-shell opens. Exiting a shell leaves the container available to other sessions;
-use the printed `docker stop <id>` command when it is unused. Settings that affect
-container creation require **Dev Containers: Rebuild Container** after preserving
-home changes. Ambiguous containers, stale images, and outdated cache mounts fail
-without deleting data. If an older container still uses host caches, rebuild it
-after saving needed home changes, or use `IMAGE` for an isolated profile.
+Docker needs local access to the checkout. Check Git author and credentials in
+a standalone terminal. Use `gh auth login` inside the container for independent
+HTTPS access. Using the host SSH agent requires a host-specific mount.
 
-Set `CMD` to execute a command with Bash and return its status; quote the value to
-prevent host-shell expansion. Preparation logs go to stderr, leaving command
-stdout available for pipes. `ashaiy image run --command '...'` provides the same
-interface through the public CLI.
+The container's preview port 4000 is published on host loopback. The runner
+prints the host URL. `ashaiy site serve` uses `ASHAIY_SITE_HOST=0.0.0.0` inside
+the container and defaults to `127.0.0.1` on the host. `--host` overrides the bind
+address. Set `ASHAIY_PREVIEW_PORT=4001` before container creation to choose a
+host port, or use `0` to let Docker allocate one. Port bindings are fixed when
+a container is created.
 
-`IMAGE` or `ashaiy image run --image <ref>` creates an isolated persistent profile
-with the shared configuration and the selected image. The actual image identity
-distinguishes rebuilt local tags. Profiles never rewrite the reviewed image pin
-or replace the default VS Code container. Their effective configurations and
-preparation lock live in the [host cache](architecture.md#generated-files-and-local-outputs).
-Docker must have local access to the checkout.
-
-Container homes survive stops and restarts, but rebuilding a container discards
-unmounted home changes. The previous terminal home under
-`${XDG_CACHE_HOME:-$HOME/.cache}/ashaiy-container/<repository-id>` is retained and
-no longer mounted. Copy only needed custom files or additional toolchains after
-checking compatibility; copying the entire home would hide the image's shell
-configuration again. Cache cleanup preserves this legacy home and runner state.
-
-Host credentials and the Docker socket are not mounted automatically. Check
-`git status` and Git author settings in a standalone session. VS Code's credential
-helper and forwarded SSH socket can depend on a running editor session; the CLI
-does not reproduce those bridges. For independent HTTPS access, authenticate
-inside the container with `gh auth login`. SSH agent sharing requires an explicit
-mount appropriate to the host; macOS Docker Desktop and Linux use different
-socket paths. The host terminal also needs a suitable font to render theme glyphs.
-
-`build_image.sh` builds the host architecture as `ashaiy-toolchain:local` unless
-`IMAGE` selects another tag; it does not change the reviewed pin. Follow the
-[image publication procedure](maintainer-guide.md#multi-platform-toolchain-images)
-for pin changes.
-
-The site preview's container port 4000 is published only on host loopback.
-`ashaiy site serve` listens on all container interfaces through the shared
-`ASHAIY_SITE_HOST=0.0.0.0` setting; ordinary host execution still defaults to
-`127.0.0.1`. `ashaiy site serve --host <address>` overrides the bind address.
-The runner prints the actual host preview URL. VS Code's `forwardPorts` remains
-available for containers created before port publication was configured.
-
-Choose a host port before creating a container with `ASHAIY_PREVIEW_PORT=4001`.
-Use `ASHAIY_PREVIEW_PORT=0` to let Docker allocate a free port, which is useful for
-an isolated image profile alongside the default container:
-
-```sh
-ASHAIY_PREVIEW_PORT=0 IMAGE=ashaiy-toolchain:local \
-  ./scripts/toolchain/run_container.sh
-```
-
-Published ports are creation-time settings. Changing the environment variable
-does not change an existing default container's bindings; preserve home changes
-and rebuild it when needed. A different port selects a separate image profile.
+`build_image.sh` builds the host architecture and tags it
+`ashaiy-toolchain:local` by default. Follow the
+[publication procedure](maintainer-guide.md#multi-platform-toolchain-images)
+to update the reviewed pin.
 
 ### Switching container architectures
 
-Run `ashaiy doctor env` after moving a checkout between AMD64 and ARM64. It reads
-the ELF architecture of Python, the selected Lean toolchain, and cached Lake
-executables, and leaves caches unchanged.
+After moving between AMD64 and ARM64, run `ashaiy doctor env` to report foreign
+Python, Lean, or Lake executables. Run `ashaiy lean prepare` to repair the
+supported Mathlib `cache`, Batteries `runLinter`, and ImportGraph `graph` targets,
+including binaries restored from downloaded dependencies.
 
-Downloaded dependency artifacts can also restore a foreign native executable in
-an otherwise fresh volume. Run `ashaiy lean prepare` to repair the supported
-Mathlib `cache`, Batteries `runLinter`, and ImportGraph `graph` targets. It keeps
-downloaded archives and unrelated artifacts. Unknown foreign executables and
-external symlinks are preserved and require manual rebuilding.
-
-Rebuild a reported Lake executable inside `lean/` with
-`lake --no-cache build @<package>/<executable>`. For example, dependency tools use
-`@batteries/runLinter` and `@importGraph/graph`; for Mathlib's `cache`, use
-`lake --no-cache build @mathlib/cache`. If a stale trace prevents rebuilding, remove only the
-reported executable and its adjacent `.trace` file, then retry.
-
-If Elan selected a downloaded toolchain for the previous architecture, reinstall
-only the pinned toolchain for the current platform. The terminal container's
-container home preserves Elan settings and downloaded toolchains across restarts;
-preserve custom installations before recreating the container.
-
-Keep `.cache/mathlib/`: its pinned download format contains Lean artifacts and
-generated C sources, which are distinct from locally compiled executables.
-Python bytecode and text formatter caches also need no blanket deletion.
-
-## VS Code tasks and authoring support
-
-Use **Run Build Task** for a selected book, **Run Test Task** for Python tests,
-and **Run Task** for strict builds, Lean, generation, formatting, and inspection.
-Tasks run the public CLI from the checkout. The Dev Container defaults to
-`/usr/local/bin/python3` for the optional Python extension and Test Explorer.
-LaTeX Workshop previews PDFs. Use the strict build task for repository log checks.
-Diagnostics with file locations appear in Problems; other output stays in the
-terminal. Test Explorer discovers `unittest` cases under `tests/`.
-See the [test guide](../tests/README.md) for focused runs, coverage, and tool-dependent skips.
-
-Workshop formatting and strict log checks use the container's Python.
-Repository schemas provide manifest completion. Reopen the Dev
-Container after changing its synchronized configuration.
+For another reported Lake executable, rebuild just that target inside `lean/`
+with `lake --no-cache build @<package>/<executable>`. If a stale trace prevents
+rebuilding, remove the reported executable and its adjacent `.trace` and retry.
+If Elan selects a foreign toolchain, reinstall the pinned version for the
+current architecture. Retain `.cache/mathlib/` and unrelated caches.
 
 ## Cleaning outputs and caches
 
 | Command | Removes |
 |---|---|
-| `ashaiy clean source` | Disposable source-tree auxiliary files, formatter logs, editor/patch backups, and interrupted manifest-write files |
-| `ashaiy clean build` | CLI and VS Code build output |
-| `ashaiy clean cache --scope <scope>` | The selected repository-local cache below |
-| `ashaiy clean cache --scope py --stale` | Bytecode for vanished temporary directories, retaining live and shared caches |
+| `ashaiy clean source` | Source-tree auxiliary files, formatter logs, editor backups, and interrupted writes |
+| `ashaiy clean build` | CLI and Workshop build output |
+| `ashaiy clean cache --scope <scope>` | The selected repository-local cache |
+| `ashaiy clean cache --scope py --stale` | Bytecode for vanished temporary directories |
 
-| Scope | Default location |
-|---|---|
-| `tex` | `.cache/latexindent/` |
-| `ruff` | `.cache/ruff/` |
-| `py` | `.cache/python/` |
-| `mathlib` | `.cache/mathlib/` |
-| `lake` | `lean/.lake/` |
-| `coverage` | `.cache/coverage/` |
-| `hypothesis` | `.cache/hypothesis/` and `.hypothesis/` |
-| `all` | All seven categories |
+Cache scopes are `tex` (`.cache/latexindent/`), `ruff`, `py` (`.cache/python/`),
+`mathlib`, `lake` (`lean/.lake/`), `coverage`, `hypothesis`, and `all`. The names
+`ruff`, `mathlib`, `coverage`, and `hypothesis` match subdirectories of `.cache/`.
+`hypothesis` also includes `.hypothesis/`.
 
-Source cleanup includes interrupted LaTeX Workshop temporary sources and reports
-traversal or removal failures. It preserves build output and caches. Cache cleanup preserves unknown
-`.cache/` directories, override paths, shared user caches, and the persistent
-container home. It rejects symlinks at cache roots or their immediate parents.
-Mounted cache roots are retained after their contents are removed; ordinary
-cache directories are removed. Cleanup does not delete Docker volumes or old
-host caches hidden underneath their mounts.
-Avoid cleanup while tools are running.
+Run cleanup after the affected tools stop. Cache cleanup preserves overrides,
+unknown cache directories, container homes, and mounted cache roots. It rejects
+symlinks at cache roots and their immediate parents. Use `--dry-run` with
+`--stale` to inspect the default Python cache before pruning stale bytecode.
 
-Use `ashaiy clean cache --scope py --stale --dry-run` to inspect stale temporary
-bytecode first. This only examines the default repository Python cache under the
-current temporary-directory path; it preserves override paths and symlinks to
-other directories. Test workers use an invocation-owned temporary directory and
-remove its bytecode when they finish, including interrupted runs.
-
-The CLI and containers set Python and Mathlib cache paths. For direct commands
-in a host shell, set these before starting Python or Lake:
-
-```sh
-export PYTHONPYCACHEPREFIX="$PWD/.cache/python"
-export MATHLIB_CACHE_DIR="$PWD/.cache/mathlib"
-```
-
-Explicit overrides are respected; `FORMAT_TEX_CACHE_DIR` and `RUFF_CACHE_DIR`
-override formatter defaults. Container runs use container paths.
+The CLI and container set cache paths. For direct host commands, set
+`PYTHONPYCACHEPREFIX="$PWD/.cache/python"` and
+`MATHLIB_CACHE_DIR="$PWD/.cache/mathlib"` before starting Python or Lake.
+`FORMAT_TEX_CACHE_DIR` and `RUFF_CACHE_DIR` override formatter defaults.
 
 ## Formatting
-
-Python, LaTeX, and shell files format on save with the configured tools.
-Python explicit saves also apply safe Ruff fixes and organize imports. The
-container provides the versions pinned in `config/toolchain.env`.
-Python and LaTeX editors show a 120-column guide; Markdown wraps to the viewport
-without changing source line breaks.
 
 ```sh
 ashaiy format tex
@@ -371,51 +234,26 @@ ashaiy format sh --file scripts/latex/build_book.sh
 ashaiy format all --check
 ```
 
-TeX formatting uses at most four workers for cache misses; `--jobs N` overrides
-the limit for `format tex` and `format all`. Macro validation finishes before
-formatting starts, output stays ordered by source, and a changed source is
-preserved instead of being overwritten. Invocations sharing a formatter cache
-serialize cache pruning and formatting.
-Writing also uses the shared source-update lock and guarded replacements, so
-concurrent macro edits stop installation before success entries are cached.
+Use `--check` to report drift. `all` runs TeX, Python, shell, and tracked text
+newline checks in order and stops at the first failure. Review formatter diffs
+before committing. `--file <path>` takes one existing, nonignored checkout source
+of the selected language, including an untracked draft. Paths are relative to
+the caller. Save editor buffers first.
 
-Omit `--check` to update files; include it to report drift without writing.
-`all` runs TeX, Python, shell, then repository-wide newline normalization and
-stops at the first failure. Review formatter diffs before committing.
-
-| Scope | Targets and policy |
+| Scope | Policy |
 |---|---|
-| `tex` | Tracked `.tex`/`.sty` files; `latexindent`, `config/latexindent.yaml`, two-space indentation, 120-column prose wrapping |
-| `py` | `scripts/` and `tests/`; Ruff also removes redundant parentheses, flags consecutive nested context managers, and formats Python examples in docstrings |
-| `sh` | Shell files throughout `scripts/`; shfmt's Bash variant, two-space indentation, indented case clauses, and spaces after redirection operators |
+| `tex` | Tracked `.tex` and `.sty` files, `config/latexindent.yaml`, two-space indentation, and 120-column prose wrapping |
+| `py` | `scripts/` and `tests/` with `config/pyproject.toml` |
+| `sh` | Bash formatting for scripts using `.editorconfig` |
 
-The CLI passes `config/pyproject.toml` to Ruff. For direct Ruff calls from the
-repository root, use `--config config/pyproject.toml`. shfmt reads the shell
-section of `.editorconfig`.
+TeX formatting accepts `--jobs N` for cache misses. Generate changed macro
+and theorem manifests first. The formatter preserves manual breaks, relative
+Lean indentation, and literal code. Long tokens may exceed the wrapping target.
+Review TeX parsing and normalization in the [writing guide](writing-guide.md#braces-in-command-arguments-and-scripts).
+See [editor support](editors.md) for format-on-save settings.
 
-`--file <path>` selects one existing, nonignored source inside the checkout,
-including an untracked draft. It requires one language scope and the matching
-extension. Relative paths resolve from the caller's directory. Save editor
-buffers first; CLI formatting reads disk files. Edit generated assembly through
-its manifests and generators.
-
-LaTeX formatting preserves manual breaks, relative Lean indentation, and literal
-code; long tokens may exceed the wrapping target. TeX parsing is heuristic, so
-inspect the result. The [writing guide](writing-guide.md#braces-in-command-arguments-and-scripts)
-owns brace normalization and preservation rules; [LaTeX macros](macros.md#generation-and-formatting)
-owns manifest signatures and editor behavior. Generate changed macro and theorem manifests before formatting.
-
-Every target requires one final LF. `format all` normalizes all nonempty tracked
-text files; binary and untracked files are excluded. EditorConfig preserves
-Markdown hard-break spaces.
-
-Formatting does not replace source or mathematical checks. Choose the required
-checks from the [validation matrix](CONTRIBUTING.md#validation-by-change-category).
-
-## Review
-
-Follow the [contribution requirements](CONTRIBUTING.md#pull-requests) and
-[maintainer checklist](maintainer-guide.md#pull-request-checklist).
+Keep one final LF in text files and preserve intentional Markdown hard breaks.
+Choose review checks from the [validation matrix](CONTRIBUTING.md#validation-by-change-category).
 
 ## Project logo
 
@@ -436,21 +274,11 @@ Review the covers and site header.
 
 ## CI and publication
 
-### Continuous integration
-
-`build.yml` checks sources, formatting, tests, Lean, affected PDFs, and site output.
-Required checks are **Check sources** and **Verify textbook builds**. Shared or
-ambiguous PDF inputs select all build-enabled books. Changes without Lean impact
-may skip Lean compilation while retaining source and proof-link checks. See
-[image operations](maintainer-guide.md#multi-platform-toolchain-images) and
-[verified PDF reuse](maintainer-guide.md#ci-caches-and-verified-pdf-reuse) for CI details.
-
-### Development PDF snapshots
-
-Successful main builds maintain the `generated-pdfs` snapshot used by Pages;
-PRs do not publish. **Build textbooks** refreshes PDFs; **Deploy static site**
-retries the existing snapshot. Follow the
-[publication checklist](maintainer-guide.md#site-publication-checklist) for setup and recovery.
+The required CI gates are **Check sources** and **Verify textbook builds**.
+Changes without Lean impact can skip Lean compilation while retaining proof-link
+checks. Successful main runs maintain the PDF snapshot, and PRs validate the
+affected books. See the [maintainer guide](maintainer-guide.md#site-publication-checklist)
+for publication and recovery.
 
 ### Releases
 

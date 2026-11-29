@@ -51,42 +51,22 @@ participation is controlled separately by the boolean flags.
 
 ## Generated site pages
 
-`ashaiy site generate` writes ignored `site/_data/books.json` and thin
-`site/books/<slug>.html` pages for `site: true` books. JSON holds projected registry
-metadata, coverage, content counts, URLs, and source/snapshot revisions. Pages
-contain only layout settings and a book slug; they are Jekyll routing adapters,
-not additional metadata sources.
+`ashaiy site generate` writes ignored `site/_data/books.json` and
+`site/books/<slug>.html` pages. JSON owns the projected metadata and the HTML
+files route each slug to its Jekyll layout. The index and detail pages use the
+same data. Lean [coverage](formalization.md#scope-and-coverage) is rounded to one
+decimal place, with zero coverage when the book has no theorem-like environments.
 
-`ashaiy site check` compares both outputs without writing and rejects missing,
-stale, or orphaned pages. Generate first in a clean checkout. Both accept
-`--book <slug>` for one site-enabled page; the shared JSON always covers all
-site-enabled books so other pages retain their data.
+`ashaiy site check` rejects missing and stale outputs without writing. With
+`--book <slug>`, both commands select one site-enabled page and retain all
+site-enabled books in the shared JSON. An unscoped check also rejects orphaned
+pages. Generate before checking in a fresh checkout.
 
-Site publication requires `build: true` and `site: true`; manifest validation
-rejects `site: true` with `build: false`. Enabling `site` builds the book even
-if PDF sources are unchanged; disabling it removes its snapshot PDF without rebuilding.
-After edits, follow [Refreshing local pages](#refreshing-local-pages) and the
-[validation matrix](CONTRIBUTING.md#validation-by-change-category).
-
-Published pages stage only `site: true` PDFs as `pdf/<slug>.pdf` from the
-`generated-pdfs` snapshot. Its README comes from `.github/generated-pdfs-README.md`.
-
-The shared document layout and header/footer includes live under
-`site/_layouts/` and `site/_includes/`. Site identity lives in `site/_config.yml`.
-Shared component and accessibility rules live in `site/assets/common.css`;
-`index.css` and `book.css` own page-specific presentation and responsive behavior.
-
-The index reads `site.data.books.books` in manifest order; detail pages look up
-the same data by `book_slug`. Cards, accessible link names, HTML titles, and the
-deployment checker consume that shared data.
-
-Lean [coverage](formalization.md#scope-and-coverage) is displayed as a percentage
-rounded to one decimal place. When no theorem-like environments exist, both the
-linked count and percentage are zero.
-
-Release links open GitHub Releases. Site links use the repository URL from
-`site/_config.yml`. See [architecture](architecture.md#metadata-and-automation)
-for metadata ownership.
+A site-enabled book must also have `build: true`. Enabling `site` schedules a
+PDF build even if its sources are unchanged. Disabling it removes the snapshot
+PDF without rebuilding it. Published pages use `pdf/<slug>.pdf` from the
+`generated-pdfs` snapshot. See the
+[publication checklist](maintainer-guide.md#site-publication-checklist).
 
 ## PDF snapshot URLs
 
@@ -104,53 +84,32 @@ when previewing such changes locally.
 
 ## Refreshing local pages
 
-After changing metadata, theorem sources, proof indexes, or the checkout commit,
-run `ashaiy site generate` and `ashaiy site check` before a local Jekyll build.
-This refreshes status, coverage, and snapshot revision. Keep pages untracked.
-CI generates them afresh; `ashaiy check source` validates rendering in a temporary
-directory, independently of local pages.
+For a generated-data check after editing metadata, theorem sources, or proof
+indexes, run `ashaiy site generate` and `ashaiy site check`. `ashaiy check source`
+generates and checks the site data and page files in a temporary directory.
+Use `ashaiy site test` for Jekyll rendering and browser validation.
 
 ### Local preview
 
-Use the development image with Jekyll, Chromium, and Playwright installed.
-From the repository root:
+Run inside the development container:
 
 ```sh
 ashaiy book build
 ashaiy site serve
 ```
 
-`site serve` builds first, then serves at `http://localhost:4000` until Ctrl+C.
-Use `ashaiy site build` to build without starting a server. Both regenerate site
-pages, render Jekyll into `build/site-preview/`, and copy site-enabled books from
-`build/<slug>/book.pdf`. Rendering, PDF staging, and validation finish in a
-temporary directory before replacing the preview; ordinary failures preserve
-the last complete preview. Build changed textbooks first. Missing or empty PDFs
-cause an error with the required build commands.
+`ashaiy site serve` renders the site from existing site-enabled PDFs and serves
+it at `http://localhost:4000`. `ashaiy site build` only renders it. Both regenerate
+the site data and validate the preview before replacing `build/site-preview/`.
+Build missing or changed PDFs first. Rerun the preview after edits.
 
-Override the port with `ashaiy site serve --port <port>`. Rerun after changes;
-there is no automatic rebuild. Generated pages and output remain ignored, and
-Jekyll's disk cache is disabled.
-
-In VS Code, use **Tasks: Run Task** and select `ashaiy site build`,
-`ashaiy site serve`, or `ashaiy site test`. The development container forwards port
-4000 and labels it in the Ports panel; open that address in a browser or use
-VS Code's **Simple Browser: Show** command. For another port, forward it in the
-Ports panel. Stop the background preview with **Tasks: Terminate Task**.
+In VS Code, use **Tasks: Run Task** → **ashaiy site serve** and open the preview
+from the Ports panel. Stop it with **Tasks: Terminate Task**. For a different
+port, use `ashaiy site serve --port <port>` in the terminal and forward that port.
 
 ## Rendered validation
 
-```sh
-ashaiy site test
-```
-
-This requires Jekyll, Chromium, and Playwright and runs generation, rendered HTML,
-and responsive browser fixtures without local PDFs or a preview server. Missing
-tools fail this command; `ashaiy test` permits skips for missing Jekyll or Chromium.
-See the [test guide](../tests/README.md) for fixture coverage and failure traces. Review
-the actual preview and its PDF links manually.
-
-Local preview uses installed Jekyll; deployment uses GitHub's build action and
-validates rendered links, anchors, and PDF bytes against the snapshot before
-upload. See [publication](maintainer-guide.md#site-publication-checklist) for
-deployment guards. Recreate the container after changing its image pin.
+Run `ashaiy site test` with Jekyll, Chromium, and Playwright installed. The
+fixtures supply their own inputs. See the [test guide](../tests/README.md) for
+tool-dependent skips and failure traces. Review changed pages and PDF links in
+the actual preview when they are affected.

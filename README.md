@@ -44,28 +44,14 @@ Before the first Lean check in a new environment, run `ashaiy lean prepare`,
 then `ashaiy lean check`. Dependency and tool caches use persistent Docker
 volumes; source files and PDFs remain in the host checkout.
 
-Development uses the pinned container environment, shared with CI and releases.
-The host needs Git and Docker. The terminal runner additionally uses host Python
-and the Dev Container CLI; VS Code is optional when the CLI is installed separately.
-
-Use `ashaiy --help` for commands and the
-[developer workflow](docs/developer-workflow.md) for builds, formatting, generation,
-and releases. Choose required checks by
-[change category](docs/CONTRIBUTING.md#validation-by-change-category).
+For more commands, use `ashaiy --help` or the
+[developer workflow](docs/developer-workflow.md).
 
 ## Repository layout
 
-- `books/<slug>/`: independently assembled textbooks, each entered through `book.tex`
-- `common/`: shared LaTeX styles, assets, and book templates
-- `config/`: canonical container image and development toolchain versions
-- `lean/`: formalizations; chapter and appendix `proofs.yml` files link them to textbook statements
-- `scripts/` and `tests/`: repository automation and its tests
-- `site/`: website source; generated book pages are ignored
-- `docs/`: architecture, contribution, authoring, and maintenance guides
-
-CLI build output belongs under ignored `build/`; LaTeX Workshop uses
-ignored `vscode-build/`. See the [repository architecture](docs/architecture.md)
-for file ownership, assembly rules, metadata, and generated files.
+`books/` contains the textbooks, `common/` the shared LaTeX files, and `lean/`
+the formalizations. See the [repository architecture](docs/architecture.md)
+for file ownership and generated outputs.
 
 ## Formal verification
 

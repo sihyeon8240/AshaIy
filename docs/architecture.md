@@ -1,29 +1,23 @@
 # Repository architecture
 
-## Philosophy
-
 Each directory under `books/` owns an independently readable and buildable
-mathematics textbook. Do not merge books or share their LaTeX mathematical
-sections. Styles, templates, automation, and the pinned Lean project are shared.
-Book-specific Lean modules use Mathlib and their own book's sources under the
-[formalization dependency policy](formalization.md#dependency-policy).
-
-This guide owns structure and file boundaries. Use the
+textbook. Keep mathematical sections book-local. Books share styles, templates,
+automation, and one pinned Lean project. Use the
 [developer workflow](developer-workflow.md) for commands and the
 [maintainer guide](maintainer-guide.md) for publication and recovery.
 
 ## Top-level directories
 
-- `books/` contains each textbook's entry point, metadata, frontmatter customizations, chapters, optional appendices, and bibliography.
-- `common/` contains shared publishing infrastructure: styles, assets, and reusable templates. It does not contain book-specific mathematical sections.
-- `config/` contains shared tool settings, automation policy, and validation schemas.
-- `scripts/` contains repository automation for discovering, building, checking, packaging, and maintaining books.
-- `docs/` contains the [documentation map](README.md) and task-specific guides.
-- `tests/` contains the Python unit-test suite for repository automation.
-- `lean/` is one pinned Lake project containing book-owned formalization namespaces.
-- `site/` contains website source and data.
-- `.devcontainer/` defines the supported development container, while `.github/` contains CI, release, issue, and pull-request configuration.
-- `build/` contains ignored, disposable CLI output organized by book slug. The editor-only `vscode-build/` directory is also ignored and disposable.
+| Directory | Responsibility |
+|---|---|
+| `books/` | Textbook assembly, content, frontmatter, and bibliography |
+| `common/` | Shared LaTeX styles, assets, and templates |
+| `config/` | Book registry, toolchain pins, shared policy, and validation schemas |
+| `scripts/` and `tests/` | Repository automation and its tests |
+| `lean/` | Pinned Lake project and book-owned formalizations |
+| `site/` | Website source and generated book data |
+| `.devcontainer/` and `.github/` | Development container, CI, release, and contributor templates |
+| `docs/` | Guides indexed by the [documentation map](README.md) |
 
 ## Book assembly and file responsibilities
 
@@ -41,343 +35,211 @@ books/<slug>/
         └── section-name.tex
 ```
 
-`config/books.yml` registers textbooks and owns repository-level automation policy.
-Each book's `chapters/chapters.yml` contains its ordered `chapters` list.
-A book with appendices also keeps its ordered `appendices` list in
-`appendices/appendices.yml`. Both lists give slugs and LaTeX titles.
-Each chapter or appendix `sections.yml` is the canonical ordered list of logical
-section slugs and LaTeX titles. Each logical section has exactly one source
-file. List position determines printed numbering; paths contain stable slugs
-without numeric prefixes. Chapter and appendix entries may specify a stable
-`lean_namespace` in UpperCamelCase to connect their Lean sources.
+`config/books.yml` registers books. Each book has an ordered `chapters` list
+in `chapters/chapters.yml` and, when needed, an ordered `appendices` list in
+`appendices/appendices.yml`. Each chapter or appendix has an ordered
+`sections.yml`. List position determines printed numbering. Stable slugs
+name paths, and an optional UpperCamelCase `lean_namespace` identifies the
+corresponding Lean source.
 
-The contents generator renders complete `book.tex` files from
-`common/templates/book.tex`, the registry, and the chapter and appendix manifests. It renders
-`generated-indexes/chapters/<slug>.tex` and `generated-indexes/appendices/<slug>.tex`
-relative to the book root. Each index is rendered from `sections.yml` and includes
-`\chapter`, `\section`, and literal `\input` commands. Nonempty appendices begin with
-`\appendix` before `\backmatter` and use independent A, B, ... numbering.
-Commit generated assembly so ordinary LaTeX tools can build directly; never
-edit it by hand.
+The contents generator renders `book.tex` from `common/templates/book.tex`,
+the registry, and the chapter and appendix manifests. It also renders
+`generated-indexes/{chapters,appendices}/<slug>.tex` from `sections.yml` with the
+chapter, section, and input commands. Nonempty appendices use `\appendix`
+before `\backmatter`. Each logical section occupies one `section-name.tex` with
+content and labels. Chapter and section commands and package loads belong in
+assembly or shared styles. See the [authoring procedure](writing-guide.md#book-structure-and-manifests).
 
-Each section body occupies one `section-name.tex`, containing content and labels
-without chapter/section declarations or package loads. The same rule applies
-to appendices. `resources/references.bib`, macro manifests, and frontmatter
-files are maintained by the book's authors. See the [authoring procedure](writing-guide.md#book-structure-and-manifests).
-
-Book-local `cover.tex` and `preface.tex` may replace the corresponding shared
-presentation templates. These are version-controlled book sources, not
-machine-local files. The supported TeX search path checks the book directory
-before `common/templates/`, so absent local files retain the shared defaults.
-Keep optional presentation files beside the book entry point; no override
-directory or placeholder files are needed.
-
-The book's bibliography, optional macro manifest, and generated macro package
-live in `resources/`. The build entry point `book.tex` lives at the book root.
+The book owns `resources/references.bib` and any local `resources/macros.yml`.
+Optional `cover.tex` and `preface.tex` belong beside `book.tex`. TeX finds them
+before the shared templates and uses the shared defaults when local files are
+absent. Commit book-owned overrides when provided. Preserve the fallback for
+intentionally absent local-only assets.
 
 ### Declarative contents contract
 
-All contents manifests use `schema_version: 1`. Slugs are nonempty lowercase
-hyphenated identifiers; section slugs may also contain internal ASCII apostrophes
-such as `wilson's-theorem`. Titles are nonempty, brace-balanced, single-line
-LaTeX strings. Lists must be nonempty and ordered. Unknown fields, duplicate
-slugs, missing manifests, missing content files, orphan files, and stale generated
-assembly are errors.
-The section slug `index` is reserved.
+Contents manifests use `schema_version: 1` and nonempty ordered lists. Chapter
+and appendix slugs begin with a letter and use lowercase letters and digits
+separated by single hyphens. Section slugs may also contain internal ASCII
+apostrophes, as in `wilson's-theorem`. The section slug `index` is reserved.
+Titles are nonempty, brace-balanced, single-line LaTeX strings.
 
-Chapter slug `name` owns `chapters/name/`, appendix slug `name` owns
-`appendices/name/`, and section slug `topic` owns `topic.tex`. Reorder through
-YAML alone; rename slugs and their content paths together, then regenerate.
-`scripts/books/contents_manifest.py` owns loading, validation, and rendering;
-`contents_generation.py` coordinates generation. Source checks reject stale assembly.
+Rename a slug with its source path, reorder via YAML, and regenerate. Source
+checks reject unknown fields, duplicate slugs, missing manifests or sources,
+orphan files, and stale assembly. `scripts/books/contents_manifest.py` owns
+validation and rendering.
 
 ## Macro declarations
 
-`common/styles/macros.yml` and optional `books/<slug>/resources/macros.yml` own shared
-and book-local mathematical declarations. Their committed `generated-common-macros.sty`
-and `generated-book-macros.sty` packages, respectively, and formatter signatures
-derive from the same manifests.
-
-`common/styles/textbook.sty` loads mathematical packages and shared generated
-macros. Generated `book.tex` conditionally loads its book-local package.
-`common/styles/core.sty` owns typography and the display-style math hooks.
-The loader, supported declaration kinds, scopes, and validation contract are
-documented in [LaTeX macros](macros.md).
+`common/styles/macros.yml` and optional `books/<slug>/resources/macros.yml` own
+the shared and book-local packages and formatter signatures. `textbook.sty`
+loads mathematical packages and shared generated macros. `book.tex` conditionally
+loads the book-local package. `core.sty` owns typography and display-style math
+hooks. See the [macro guide](macros.md).
 
 ## Theorem declarations
 
-`common/styles/theorems.yml` owns shared theorem declarations, counters, reference
-names, and per-environment spacing policies. `ashaiy theorems generate` renders
-`common/styles/generated-theorems.sty`; commit both together. The hand-maintained
-`theorems.sty` loads dependencies and implements the conditional list-heading
-behavior before loading that generated package. Environment inventories in
-formatting and documentation checks read the same manifest. Lean proof coverage
-uses its independent mathematical policy. See [theorem environments](theorems.md).
+`common/styles/theorems.yml` owns environments, counters, reference names, and
+layout. `theorems.sty` loads dependencies and implements conditional list
+headings before loading the generated declarations. The formatter and
+documentation check use this manifest. Lean coverage follows its own policy.
+See the [theorem guide](theorems.md).
 
 ## Shared runtime configuration
 
-```text
-config/toolchain.env       -> Docker, CI Python, Lean, and Python tooling consumers
-config/python-dependencies.txt -> reviewed Python closure and CI requirements
-config/Gemfile.lock        -> frozen Ruby dependency resolution
-config/container-image.txt -> local and devcontainer image consumers
-config/ignore-patterns.yml -> Git, Docker, and VS Code exclusion consumers
-config/image-build.json    -> image input detection, tag hashing, build matrix, and index checks
-config/texlive.profile     -> minimal TeX Live installation policy
-config/texlive-packages.txt -> TeX runtime packages and resolved dependencies
-.editorconfig             -> source whitespace and shell formatting
-config/schema-associations.json -> CLI schema targets and generated editor associations
-config/validation-patterns.json -> Python validation and synchronized shell/schema expressions
-config/books.yml           -> VS Code task and GitHub issue-form book choices
-.vscode/extensions.json   -> optional workspace extension recommendations
-```
+| Canonical input | Uses |
+|---|---|
+| `config/toolchain.env` | Docker, CI Python, Lean, and Python tooling versions |
+| `config/python-dependencies.txt` and `config/Gemfile.lock` | Reviewed Python dependency versions and frozen Ruby resolution |
+| `config/container-image.txt` | Local and Dev Container image pin |
+| `config/image-build.json` | Image inputs, content tags, platform matrix, and index checks |
+| `config/texlive.profile` and `config/texlive-packages.txt` | TeX Live installation and package set |
+| `config/ignore-patterns.yml` | Git, Docker, and VS Code exclusions |
+| `.editorconfig` | Source whitespace and shell formatting |
+| `config/schema-associations.json` | CLI schema targets and VS Code associations |
+| `config/validation-patterns.json` | Shared Python, schema, and shell validation patterns |
+| `config/books.yml` | Book metadata, automation flags, and editor and issue-form book choices |
+| `.vscode/extensions.json` | Optional workspace extension recommendations |
 
-These files are the canonical repository configuration. Run `ashaiy config generate` after
-editing them to synchronize format-specific consumers, including
-`lean/lean-toolchain`, `lean/lakefile.toml`, `.github/requirements-ci.txt`,
-`config/pyproject.toml`, `config/ty.toml`, and `.devcontainer/devcontainer.json`. `ashaiy config check`
-fails on drift.
+Run `ashaiy config generate` after editing synchronized inputs and commit the
+updated consumers, including `config/generated/`. Use `ashaiy config check` to
+verify them. The shared preface's `common/templates/formalization-versions.tex`
+takes Lean from `config/toolchain.env` and Mathlib's tag and exact commit from
+`lean/lake-manifest.json`. Commit that output with changes to either source.
 
-Commit synchronized consumers, including `config/generated/`, with their sources.
-Cleanup profiles govern deletion separately from display and tracking exclusions;
-tracked-artifact checks are independent. `config/schemas/` supplies editor
-validation; Python parsers own full semantics.
-
-Shared lexical rules belong in `config/validation-patterns.json`. Its loader in
-`scripts/repository/config/validation_patterns.py` resolves `${name}` references
-and rejects unknown or cyclic references. Python uses unanchored fragments;
-schema and shell consumers receive anchored forms. Semantic checks remain with
-their callers, including version rules and distinct image-reference grammars.
-
-Configuration synchronization updates schema values marked with
-`$comment: "validation-pattern: <name>"` and Bash expressions following
-`# validation-pattern: <name>`. Shell conversion accepts only its supported ERE
-subset, keeping bootstrap consumers independent of Python. Keep parser,
-replacement, diagnostic, and formatter expressions with their owning code;
-glob exclusions belong in `config/ignore-patterns.yml`.
+The shared pattern loader resolves `${name}` references. Python uses unanchored
+fragments, and synchronization writes anchored patterns to schemas marked with
+`$comment: "validation-pattern: <name>"` and Bash assignments marked with
+`# validation-pattern: <name>`. Keep semantic validation and local parser or
+formatter expressions with their callers.
 
 ### Configuration consumer boundaries
 
-| Consumer type | Ownership and reason |
+| Consumer | Synchronization scope |
 |---|---|
-| Runtime readers | Shell/Python tools and image jobs read canonical configuration directly when execution can supply the value. |
-| Complete generated files | Toolchain pins, CI requirements, exclusion lists, and publication version macros remain committed outputs for tools that consume those file formats directly. |
-| Mixed editor/container files | Synchronization owns the image, cache volume mounts, book choices, and configured editor fields; remaining user-maintained settings and unrelated mounts are preserved. |
-| Mixed TOML files | Synchronization owns the Lean dependency revision and Python versions for Ruff and ty; Lean options and check policy remain hand-maintained. |
+| Runtime readers | Read the canonical input directly when the runtime can supply it |
+| Fully generated files | Own the whole output, including `lean/lean-toolchain`, `.github/requirements-ci.txt`, and generated exclusion files |
+| Editor and container files | Own the image, cache mounts, book choices, schema associations, and configured exclusions. Preserve other settings and mounts. |
+| TOML files | Own the Mathlib revision in `lean/lakefile.toml` and the Python versions in `config/pyproject.toml` and `config/ty.toml`. Preserve Lean options and check policy. |
 
-VS Code search and Explorer use Git ignore files. The `vscode-cache` exclusion
-profile owns watcher, Pylance exclusion, and Workshop root-search globs; these
-are VS Code settings, not a portable exclusion format. Book metadata owns the
-Workshop root candidates. The Dev Container configuration owns automatic extension installation.
-Editors retain the shared CLI formatter policy through their own adapters.
+VS Code uses Git ignore rules for search and Explorer. Its `vscode-cache`
+profile controls watchers, Pylance exclusions, and Workshop root discovery.
+The book registry supplies the Workshop root candidates. The Dev Container
+configuration supplies automatic extension installation.
 
-Preserve hand-maintained fields in mixed consumers; do not replace these files
-with complete generated templates. Synchronization validates the full update set
-before writing. Source mutations hold an invocation-scoped, reentrant lock under
-`build/locks/` from reading through installation. Readers record source bytes so
-edits observed after planning stop the update. This advisory lock coordinates
-repository commands; external editors do not participate in it.
-
-The shared writer installs complete same-directory temporary files with atomic
-replacement, retaining existing permissions and symlinks. Exceptions, including
-Python cancellation, restore installed files without overwriting later edits.
-An unsuccessful rollback retains originals and a path index under `build/recovery/`
-and reports their location. Registry and image-pin updates also synchronize writes
-to disk. Each replacement is atomic; a multi-file update is not a crash transaction.
-Check mode neither writes sources nor creates locks. Interrupted `.ashaiy-*.tmp`
-files are ignored and belong to source cleanup.
-
-The shared preface's `common/templates/formalization-versions.tex` is also
-synchronized: Lean comes from `config/toolchain.env`, and Mathlib's tag and exact
-commit come from `lean/lake-manifest.json`. Commit it with changes to either
-source. These are publication pins, independent of locally installed tools.
-
-Image publication and development pinning follow the
-[maintainer procedure](maintainer-guide.md#toolchain-image-operations).
+Source mutations coordinate through an advisory lock in `build/locks/` and
+compare observed bytes before installation. The shared writer replaces each
+file atomically, preserving permissions and symlinks. It rolls back on
+exceptions while preserving later edits.
+Multiple replacements can be interrupted between files. If rollback fails,
+the error reports originals and a path index under `build/recovery/`. Check
+mode leaves sources and locks untouched.
+See [atomicity](build-design.md#content-addressed-builds-and-atomicity).
 
 ## Metadata and automation
 
-```text
-config/books.yml
-    -> scripts/books/book_manifest.py
-    -> build / check / site / release
-```
-
-`config/books.yml` owns book metadata and automation flags. Consumers use
-`scripts/books/book_manifest.py`; `books.py` provides the CLI. Do not infer policy
-from README or LaTeX prose. Field semantics live in
-[Book registry and site](site-metadata.md#registry-fields).
-
-A book with `site: true` must also have `build: true`. Affected-book planning
-combines manifest state, Git changes, and TeX dependencies; ambiguous build inputs
-safely select all build-enabled books. Site publication selects only site-enabled
-PDFs. Workflow files own the implementation details.
-
-Ignored site pages derive from the registry and proof coverage.
+Readers use `scripts/books/book_manifest.py` to load `config/books.yml`.
+`books.py` supplies the registry CLI. The [registry guide](site-metadata.md#registry-fields)
+defines field semantics, including the requirement that a site-enabled book
+also be build-enabled. PDF planning combines registry state, Git changes, and
+TeX dependencies. Ambiguous inputs select all build-enabled books. The site
+publishes the site-enabled subset. Workflows own execution gates and permissions.
 
 ## Generated files and local outputs
 
-| Files | Owner and location | Git policy |
+Edit the canonical input, regenerate, and commit synchronized files together.
+
+| Output | Canonical input or producer | Git policy |
 |---|---|---|
-| Project logo | `common/styles/logo.sty` and `common/templates/artwork.tex`; website export at `site/assets/ashaiy-logo.svg` | Commit sources and synchronized SVG; keep intermediate output under `build/logo/` |
-| Complete `books/<slug>/book.tex` and `generated-indexes/{chapters,appendices}/<slug>.tex` | Contents generator, from manifests and shared templates | Commit; never edit by hand |
-| Lean project, book, chapter, and appendix aggregation modules | Lean generator, from the book registry, contents, and topic manifests | Commit; never edit by hand |
-| `common/styles/generated-common-macros.sty` and book-local `resources/generated-book-macros.sty` | `ashaiy macros generate`, from shared and book-local `macros.yml` | Commit with manifests; never edit by hand |
-| `common/styles/generated-theorems.sty` | `ashaiy theorems generate`, from shared `theorems.yml` | Commit with its manifest |
-| Synchronized toolchain, image, and exclusion consumers | `ashaiy config generate`, from `config/` | Commit with the canonical configuration |
-| `site/_data/books.json` and `site/books/*.html` | `ashaiy site generate`, from the registry and proof coverage; JSON owns projected data and HTML files own routing | Ignored; regenerate before local site builds |
-| PDFs, LaTeX logs, proof-link probes, verified-build metadata | `build/` | Ignored; never commit |
-| LaTeX Workshop output | `vscode-build/` | Ignored; never commit |
-| Python, Ruff, LaTeX formatter, Mathlib, Coverage, and Hypothesis caches | `.cache/{python,ruff,latexindent,mathlib,coverage,hypothesis}/` and `.hypothesis/` by default | Ignored; never commit |
-| Lake dependencies, configuration cache, and build results | `lean/.lake/` | Ignored; never commit |
-| Development container home | Container writable layer, currently `/root` | Preserved across stops; save unmounted changes before rebuilding |
-| Terminal runner profiles and preparation lock | Host `${XDG_CACHE_HOME:-$HOME/.cache}/ashaiy-devcontainers/<repository-id>` | Outside the checkout; preserved by cache cleanup |
-| Legacy terminal home | Host `${XDG_CACHE_HOME:-$HOME/.cache}/ashaiy-container/<repository-id>` | Retained for selective migration; no longer mounted automatically |
-| Release staging and source-check site rendering | Automatically cleaned temporary directories | Never commit |
+| `book.tex` and `generated-indexes/` | `ashaiy contents generate` and contents manifests | Commit |
+| Lean project, book, and contents aggregations | Lean generation via `ashaiy generated generate` | Commit |
+| `generated-common-macros.sty` and `generated-book-macros.sty` | `ashaiy macros generate` and macro manifests | Commit |
+| `generated-theorems.sty` | `ashaiy theorems generate` and `theorems.yml` | Commit |
+| Synchronized configuration | `ashaiy config generate` | Commit |
+| `site/assets/ashaiy-logo.svg` | `common/styles/logo.sty` and `common/templates/artwork.tex` | Commit |
+| `site/_data/books.json` and `site/books/*.html` | `ashaiy site generate` and proof coverage | Ignored |
+| CLI output and Workshop previews | `build/` and `vscode-build/`, respectively | Ignored |
+| Tool caches and Lake dependencies | `.cache/`, `.hypothesis/`, and `lean/.lake/` | Ignored |
 
-In Dev Containers, `lean/.lake/`, `.cache/`, and `.hypothesis/` retain those
-workspace paths but each mounts a Docker named volume. The Dev Container ID
-separates checkouts and image profiles and remains stable across container
-rebuilds. The Lake volume also includes the pinned Lean version, synchronized
-from `config/toolchain.env`. Unrelated custom mounts are preserved.
-`volume-nocopy` starts new volumes empty instead of importing host cache contents.
-Existing host caches remain hidden beneath the mounts until explicitly removed
-from the host. Cache cleanup empties mounted roots without removing the mount.
+The Dev Container mounts the cache roots as named volumes. Checkout and image
+profiles have separate volumes, and the Lake volume also follows the Lean
+version. Sources and build output stay on the checkout bind mount. Home
+changes survive container stops and need to be saved before a rebuild.
+The terminal runner stores profiles and its preparation lock under
+`${XDG_CACHE_HOME:-$HOME/.cache}/ashaiy-devcontainers/<repository-id>`. Cache
+cleanup preserves that directory and the legacy terminal home under
+`${XDG_CACHE_HOME:-$HOME/.cache}/ashaiy-container/<repository-id>`.
 
-Source files, committed generated files, `build/`, and `vscode-build/` remain on
-the host bind mount. Ordinary temporary files use the container's temporary
-directory and disappear when the container is recreated. Source-replacement
-temporary files stay beside their targets so atomic replacement stays on one
-filesystem. The container home and installed Elan directory belong to the image
-and container writable layer, not workspace cache volumes.
-
-Intentionally absent local-only assets remain absent; preserve their fallback
-behavior. The `generated-pdfs` publication branch is maintained by CI and owns
-its PDF snapshot separately from task branches and `main`.
-
-Snapshot preparation and Git publication remain separate under `scripts/release/`.
-See [publication and recovery](maintainer-guide.md#site-publication-checklist).
+CI maintains the `generated-pdfs` snapshot branch separately from source
+branches. See [publication and recovery](maintainer-guide.md#site-publication-checklist).
 
 ## Naming conventions
 
-Python and shell source filenames use `snake_case.py` and `snake_case.sh`.
-Public commands such as `ashaiy` and hyphenated CLI options retain their names.
-
-Book paths identify subjects and stay stable when reordered. Chapter and
-appendix directories begin with a letter and use lowercase letters and digits
-separated by single hyphens, such as `chapters/vector-spaces/`. Section names
-follow the [contents contract](#declarative-contents-contract).
+Use `snake_case.py` and `snake_case.sh` for source files. Public names such as
+`ashaiy` and hyphenated CLI options retain their names. Keep book and contents
+slugs stable when reordering. See the [contents contract](#declarative-contents-contract).
 
 ### Labels
 
-Labels are repository-global. Use the owning book's `label_prefix` from
-`config/books.yml`; do not infer it from the subject name. Preserve this convention for
-chapters, sections, equations, theorems, and other labeled objects: it prevents
-collisions in repository-wide checks and makes diagnostics unambiguous. The
-descriptive component is hyphen-separated and may contain ASCII uppercase and
-lowercase letters and digits; capitalization may preserve mathematical
-identifiers such as `R`, `Q`, or `N`.
+Labels are repository-global. Take the prefix from the owning book's
+`label_prefix` in `config/books.yml`. Use a hyphen-separated descriptive
+component with ASCII letters and digits. Capitalization can preserve notation
+such as `R`, `Q`, or `N`.
 
 ## Formal verification boundary
 
-The [formalization guide](formalization.md) owns the Lean-first workflow,
-prerequisite boundaries, proof safety, naming, and source layout. The
-[writing guide](writing-guide.md#paired-mathematical-exposition-and-lean-code)
-owns paired exposition and the placement of displayed code.
-
-`lean/Textbooks.lean`, book `All.lean`, and the chapter and appendix aggregation
-modules are generated from the registry, contents, and topic manifests under the
-[source layout contract](formalization.md#source-layout). The chapter and appendix
-aggregations live under each Lean book's `GeneratedModules/`. Book prerequisite
-policies live at `lean/Textbooks/<Book>/formalization.md`. Chapter and appendix `proofs.yml`
-files live beside their `modules.yml` and link labeled results to Lean declarations.
-Create an index when registering a chapter's first linked result. Coverage counts
-links registered in these indexes.
+The [formalization guide](formalization.md) owns dependency rules, source layout,
+prerequisites, and proof links. Book prerequisite policies live at
+`lean/Textbooks/<Book>/formalization.md`. Topic sources and `modules.yml` live in
+each book's chapter or appendix directory, alongside `proofs.yml` when it has
+registered results. Generated chapter and appendix aggregations live under
+`GeneratedModules/`. The [writing guide](writing-guide.md#paired-mathematical-exposition-and-lean-code)
+owns the printed explanation and code layout.
 
 ## Stability policy
 
-The directory layout, configuration schemas, metadata loading, chapter/index
-pattern, Lean dependency boundary, build scripts, automation, and CI are reviewed
-interfaces. Keep consumers, tests, and documentation aligned with their current
-contracts. Preserve independent book ownership and review interface changes explicitly.
-
-Repository JSON rejects duplicate keys and nonstandard numeric constants.
-`config/schema-associations.json` owns CLI schema targets and the synchronized
-VS Code JSON/YAML associations. Domain parsers retain full semantic validation.
-
-Repository YAML requires unique mapping keys and integer schema versions.
-Book, contents, and proof metadata field names must be strings. Anchors
-and aliases are accepted; merge keys (`<<`) are rejected. Write fields explicitly
-so validation and source-preserving edits share an unambiguous field owner.
+Treat schemas, file placement, generated assembly, and automation entry points
+as reviewed interfaces. Repository JSON rejects duplicate keys and nonstandard
+numeric constants. YAML requires unique keys and integer schema versions.
+Book, contents, and proof metadata require string field names. YAML anchors and
+aliases are accepted. Write each field explicitly in place of merge keys.
 
 ### Multi-platform toolchain images
 
-`config/toolchain.env` owns tool versions. `ashaiy config generate` derives
-`.devcontainer/generated/*.env` for the Python, Lean, binary-tool, and
-TeX Live installation steps. These committed inputs isolate Docker cache
-invalidation; the independent TeX Live stage is reused across other tool updates.
-Register generated image inputs in `config/image-build.json`.
-
-The development image installs its Python closure before copying Lean, Ruby,
-and binary tools. The complete runtime toolchain configuration is copied before
-the final checks and inventory, preserving Python layers across unrelated pins.
-
-`config/container-image.txt` owns the local container pin. CI image selection,
-publication, and pinning follow [image operations](maintainer-guide.md#multi-platform-toolchain-images).
+`config/toolchain.env` supplies generated installation inputs under
+`.devcontainer/generated/`. Register image inputs in `config/image-build.json`.
+The separate TeX Live stage can be reused across unrelated tool updates. Follow
+[image operations](maintainer-guide.md#multi-platform-toolchain-images) for
+publication and pinning.
 
 ### CI reuse ownership
 
-`build.yml` owns source and affected-book CI.
-`scripts/ci/verified_build.py` owns conservative verified-PDF reuse, while
-`scripts/ci/github_artifacts.py` owns shared artifact transport and provenance.
-Cache hits alone never establish validation. See
-[reuse and rebuild procedures](maintainer-guide.md#ci-caches-and-verified-pdf-reuse).
+`build.yml` owns source and affected-book CI. `scripts/ci/verified_build.py` owns
+verified PDF reuse, and `scripts/ci/github_artifacts.py` owns artifact transport
+and provenance. See the [reuse procedure](maintainer-guide.md#ci-caches-and-verified-pdf-reuse).
 
 ## Repository automation modules
 
-`scripts/ashaiy` is the public command interface; argparse validates subcommands and options.
-Python domain modules use absolute `scripts.*` imports. Entry-point adapters add
-the checkout root to the import path when executed directly; internal readers,
-caches, and invocation snapshots retain one package identity. Tests import the
-same package rather than loading separate module copies.
-Strict YAML parsing uses PyYAML's C implementation when available, with the same
-mapping validation on its Python fallback. Macro generation reuses registered
-books and common declarations only while constructing one invocation's update
-plan; it discards read reuse before installing files.
-Automation and tests use matching functional packages:
+`scripts/ashaiy` is the public CLI. Python modules use absolute `scripts.*`
+imports, and entry-point adapters add the checkout to the import path when
+needed. Keep entry points with their implementation. Keep the top-level
+`scripts/ashaiy` and image-installed `scripts/ashaiy_launcher.sh` paths stable.
 
 | Package | Responsibility |
 |---|---|
-| `cli/` | Public argument parsing, command dispatch, and ordered task execution. |
-| `books/` | Book metadata, contents manifests, assembly, scaffolding, and diagnostics. |
-| `latex/` | TeX parsing, formatting, PDF builds, and label/log validation. |
-| `lean/` | Lean aggregation, source analysis, proof indexes, and declaration audits. |
-| `site/` | Site generation, previews, rendered output, and PDF staging. |
-| `release/` | Release preparation, packaging, publication, and PDF snapshots. |
-| `ci/` | Change impact, build fingerprints, verified reuse, and artifact transport. |
-| `toolchain/` | Environment setup, containers, and toolchain image operations. |
-| `repository/` | Shared configuration, source checks, code formatting, and cleanup. |
+| `cli/` | Argument parsing and stage ordering |
+| `books/` | Registry, contents, assembly, and scaffolding |
+| `latex/` | TeX parsing, formatting, builds, labels, and logs |
+| `lean/` | Aggregation, proof links, and declaration audits |
+| `site/` | Site generation, rendering, and PDF staging |
+| `release/` | Release preparation, packaging, and snapshot publication |
+| `ci/` | Change impact, build fingerprints, and verified artifacts |
+| `toolchain/` | Environment, containers, and image operations |
+| `repository/` | Configuration, source checks, formatting, and cleanup |
 
-The larger areas use a second level: `repository/checks/`, `repository/config/`,
-and `repository/formatting/` separate validation, canonical configuration consumers,
-and formatters; `toolchain/images/` owns image policy, preparation, and publication.
-Tests mirror these boundaries. Keep smaller functional areas at one level.
-
-Keep entry points with the functionality they invoke. `scripts/ashaiy` and the
-image-installed `scripts/ashaiy_launcher.sh` retain stable top-level paths.
-Implementation modules expose `main()` when standalone execution is needed;
-internal callers invoke these modules directly instead of adding pass-through
-Python or shell files. Keep adapters that configure the environment or provide
-editor, container, and publication interfaces.
-
-`scripts/cli/repository_tasks.py` owns generation and full-check ordering; stage
-results and read snapshots last only for one invocation. Writing generation
-reads preceding stages' output directly. `scripts/ci/impact_plan.py` keeps source
-and PDF baselines separate, while `scripts/repository/path_policy.py` owns shared
-file roles. Unknown PDF inputs and missing comparisons select conservatively.
-
-Snapshot preparation belongs to `scripts/release/snapshot_state.py`; Git worktrees,
-current-main guards, and publication belong to `publish_snapshot.sh`. Workflow
-files own execution gates and permissions. See [tests](../tests/README.md) for
-fixture ownership and discovery, and [formatting](developer-workflow.md#formatting)
-for the formatter interface.
+Tests mirror these packages. Use a second level where it identifies an
+established responsibility, such as `repository/checks/` and
+`toolchain/images/`. Keep both source and PDF baselines in `ci/impact_plan.py`
+and file roles in `repository/path_policy.py`. Snapshot preparation and Git
+publication live separately in `release/snapshot_state.py` and
+`release/publish_snapshot.sh`. See the [test guide](../tests/README.md).
