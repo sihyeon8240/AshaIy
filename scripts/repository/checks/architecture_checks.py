@@ -145,11 +145,12 @@ def check_chapter_index(
 
 def check_content_targets(entry: Path, book_dir: Path, kind: str, targets: list[str], out: Findings) -> set[Path]:
     label = "chapter" if kind == "chapters" else "appendix"
+    index_root = book_dir / INDEX_DIRECTORY / kind
     referenced_dirs: set[Path] = set()
     for target in targets:
         index = tex_path(book_dir, target)
-        if index.parent != book_dir / kind / INDEX_DIRECTORY:
-            out.error(f"{entry}: {label} target is outside {kind}/{INDEX_DIRECTORY}/: {target}")
+        if index.parent != index_root:
+            out.error(f"{entry}: {label} target is outside {INDEX_DIRECTORY}/{kind}/: {target}")
             continue
         directory = book_dir / kind / index.stem
         referenced_dirs.add(directory)
@@ -171,12 +172,10 @@ def check_content_directories(book_dir: Path, kind: str, referenced_dirs: set[Pa
     content_root = book_dir / kind
     directories = sorted(path for path in content_root.iterdir() if path.is_dir()) if content_root.is_dir() else []
     expected_indexes = {book_dir / contents_index(kind, directory.name) for directory in referenced_dirs}
-    actual_indexes = set((content_root / INDEX_DIRECTORY).glob("*.tex"))
+    actual_indexes = set((book_dir / INDEX_DIRECTORY / kind).glob("*.tex"))
     for index in sorted(actual_indexes - expected_indexes):
         out.error(f"{index}: orphan {label} index")
     for directory in directories:
-        if directory.name == INDEX_DIRECTORY:
-            continue
         index = book_dir / contents_index(kind, directory.name)
         if not index.is_file():
             out.error(f"{index}: {label} index is missing")
@@ -213,22 +212,15 @@ def check_book(book: dict, root: Path, out: Findings) -> None:
         if not tex_path(book_dir, target).is_file():
             out.error(f"{entry}: target does not exist: {target}")
 
-    chapter_targets = [target for target in entry_targets if target.startswith("chapters/")]
-    appendix_targets = [target for target in entry_targets if target.startswith("appendices/")]
-    expected_chapter_targets = [
-        contents_index("chapters", item["slug"]).with_suffix("").as_posix() for item in canonical_chapters
-    ]
-    expected_appendix_targets = [
-        contents_index("appendices", item["slug"]).with_suffix("").as_posix() for item in canonical_appendices
-    ]
-    if chapter_targets != expected_chapter_targets:
-        out.error(f"{entry}: chapter includes do not match canonical chapters.yml")
-    if appendix_targets != expected_appendix_targets:
-        out.error(f"{entry}: appendix includes do not match canonical chapters.yml")
-    for kind, targets in (
-        ("chapters", chapter_targets),
-        ("appendices", appendix_targets),
+    for kind, label, entries in (
+        ("chapters", "chapter", canonical_chapters),
+        ("appendices", "appendix", canonical_appendices),
     ):
+        prefixes = (f"{INDEX_DIRECTORY}/{kind}/", f"{kind}/")
+        targets = [target for target in entry_targets if target.startswith(prefixes)]
+        expected_targets = [contents_index(kind, item["slug"]).with_suffix("").as_posix() for item in entries]
+        if targets != expected_targets:
+            out.error(f"{entry}: {label} includes do not match canonical chapters.yml")
         referenced_dirs = check_content_targets(entry, book_dir, kind, targets, out)
         check_content_directories(book_dir, kind, referenced_dirs, out)
     bibliography_checks(book_dir, entry_text, out)

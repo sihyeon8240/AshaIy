@@ -49,7 +49,7 @@ class ProofLinkTests(unittest.TestCase):
                 "chapters": [{"slug": "start", "title": "Start", "lean_namespace": "Start"}],
             },
         )
-        self.write_yaml("books/sample/chapters/start/proofs.yml", {"proofs": []})
+        self.write_yaml("lean/Textbooks/Sample/Chapters/Start/proofs.yml", {"proofs": []})
         self.entry = {
             "id": "sa:thm:result",
             "declaration": "Sample.Start.result",
@@ -63,7 +63,7 @@ class ProofLinkTests(unittest.TestCase):
             encoding="utf-8",
         )
         self.write_yaml(
-            "books/sample/chapters/start/proofs.yml",
+            "lean/Textbooks/Sample/Chapters/Start/proofs.yml",
             {
                 "proofs": [
                     self.entry,
@@ -90,7 +90,7 @@ class ProofLinkTests(unittest.TestCase):
 
     def errors(self, entries: list[object]) -> list[str]:
         self.write_yaml(
-            "books/sample/chapters/start/proofs.yml",
+            "lean/Textbooks/Sample/Chapters/Start/proofs.yml",
             {"proofs": entries},
         )
         return MODULE.validate_index(self.root)[0]
@@ -98,7 +98,7 @@ class ProofLinkTests(unittest.TestCase):
     def test_non_string_proof_fields_are_reported_without_tracebacks(self) -> None:
         for data in ({7: True, "proofs": []}, {"proofs": [{7: True}]}):
             with self.subTest(data=data):
-                self.write_yaml("books/sample/chapters/start/proofs.yml", data)
+                self.write_yaml("lean/Textbooks/Sample/Chapters/Start/proofs.yml", data)
                 errors, _ = MODULE.validate_index(self.root)
                 self.assertTrue(
                     any("field names must be strings" in error for error in errors),
@@ -108,9 +108,16 @@ class ProofLinkTests(unittest.TestCase):
     def test_valid_entry(self) -> None:
         self.assertEqual(self.errors([self.entry]), [])
 
+    def test_proof_in_chapter_named_generated_indexes(self) -> None:
+        chapters = self.root / "books/sample/chapters"
+        manifest = chapters / "chapters.yml"
+        manifest.write_text(manifest.read_text().replace("slug: start", "slug: generated-indexes"))
+        (chapters / "start").rename(chapters / "generated-indexes")
+        self.assertEqual(self.errors([self.entry]), [])
+
     def test_shard_identity_is_derived_from_path(self) -> None:
         self.write_yaml(
-            "books/sample/chapters/start/proofs.yml",
+            "lean/Textbooks/Sample/Chapters/Start/proofs.yml",
             {
                 "book": "sample",
                 "chapter": "start",
@@ -121,14 +128,14 @@ class ProofLinkTests(unittest.TestCase):
         self.assertTrue(any("unknown fields: book, chapter" in error for error in errors))
 
     def test_missing_index_is_optional(self) -> None:
-        path = self.root / "books/sample/chapters/start/proofs.yml"
+        path = self.root / "lean/Textbooks/Sample/Chapters/Start/proofs.yml"
         path.unlink()
         errors, proofs = MODULE.load_proof_index(self.root)
         self.assertEqual(proofs, [])
         self.assertEqual(errors, [])
 
     def test_comparison_rejects_removing_a_populated_index(self) -> None:
-        name = "books/sample/chapters/start/proofs.yml"
+        name = "lean/Textbooks/Sample/Chapters/Start/proofs.yml"
         path = self.root / name
 
         def git(*arguments: str) -> None:
@@ -150,10 +157,11 @@ class ProofLinkTests(unittest.TestCase):
     def test_unregistered_index_is_rejected(self) -> None:
         for path in (
             "books/unknown/chapters/start/proofs.yml",
-            "books/sample/chapters/other/proofs.yml",
-            "books/sample/appendices/tables/proofs.yml",
+            "lean/Textbooks/Sample/Chapters/Other/proofs.yml",
+            "lean/Textbooks/Sample/Appendices/Tables/proofs.yml",
             "books/sample/proofs.yml",
-            "books/sample/chapters/start/nested/proofs.yml",
+            "lean/Textbooks/Sample/Chapters/Start/nested/proofs.yml",
+            "books/sample/chapters/start/proofs.yml",
         ):
             with self.subTest(path=path):
                 self.write_yaml(path, {"proofs": []})
@@ -169,25 +177,25 @@ class ProofLinkTests(unittest.TestCase):
             ({"proofs": [None]}, "must be a mapping"),
         ):
             with self.subTest(data=data):
-                self.write_yaml("books/sample/chapters/start/proofs.yml", data)
+                self.write_yaml("lean/Textbooks/Sample/Chapters/Start/proofs.yml", data)
                 errors, _ = MODULE.load_proof_index(self.root)
                 self.assertTrue(any(message in error for error in errors))
 
     def test_indexes_follow_book_and_contents_order(self) -> None:
         self.write_yaml(
             "config/books.yml",
-            self.books({"slug": "zulu"}, {"slug": "alpha"}),
+            self.books({"slug": "zulu", "lean_module": "Zulu"}, {"slug": "alpha", "lean_module": "Alpha"}),
         )
-        (self.root / "books/sample/chapters/start/proofs.yml").unlink()
+        (self.root / "lean/Textbooks/Sample/Chapters/Start/proofs.yml").unlink()
         expected = []
-        for slug in ("zulu", "alpha"):
+        for slug, module in (("zulu", "Zulu"), ("alpha", "Alpha")):
             self.write_yaml(
                 f"books/{slug}/chapters/chapters.yml",
                 {
                     "schema_version": 1,
                     "chapters": [
                         {"slug": "start", "title": "Start", "lean_namespace": "Start"},
-                        {"slug": "next", "title": "Next"},
+                        {"slug": "next", "title": "Next", "lean_namespace": "NextChapter"},
                     ],
                     "appendices": [
                         {
@@ -199,17 +207,18 @@ class ProofLinkTests(unittest.TestCase):
                 },
             )
             for directory in (
-                "chapters/start",
-                "chapters/next",
-                "appendices/tables",
+                "Chapters/Start",
+                "Chapters/NextChapter",
+                "Appendices/Tables",
             ):
-                path = f"books/{slug}/{directory}/proofs.yml"
+                path = f"lean/Textbooks/{module}/{directory}/proofs.yml"
                 self.write_yaml(path, {"proofs": [self.entry]})
                 expected.append(path)
         errors, proofs = MODULE.load_proof_index(self.root)
         self.assertEqual(errors, [])
         self.assertEqual([entry["source"] for entry in proofs], expected)
         self.assertEqual(proofs[-1]["kind"], "appendices")
+        self.assertEqual((proofs[1]["book"], proofs[1]["chapter"]), ("zulu", "next"))
 
     def test_duplicate_latex_label_is_rejected(self) -> None:
         duplicate = self.root / "books/sample/chapters/start/duplicate.tex"
@@ -266,7 +275,7 @@ class ProofLinkTests(unittest.TestCase):
                 "appendices": [{"slug": "tables", "title": "Tables", "lean_namespace": "Tables"}],
             },
         )
-        shard = "books/sample/appendices/tables/proofs.yml"
+        shard = "lean/Textbooks/Sample/Appendices/Tables/proofs.yml"
         self.write_yaml(shard, {"proofs": [entry]})
         self.assertEqual(MODULE.validate_index(self.root)[0], [])
         self.write_yaml(shard, {"proofs": [dict(entry, declaration="Sample.Start.extra")]})
@@ -316,18 +325,26 @@ class ProofLinkTests(unittest.TestCase):
     def test_topic_layout(self) -> None:
         lean = self.root / "lean"
         module = lean / "Textbooks/Sample"
-        module.mkdir(parents=True)
+        module.mkdir(parents=True, exist_ok=True)
         (lean / "Textbooks.lean").write_text("module\n\npublic import Textbooks.Sample.All\n")
         entry = module / "All.lean"
         for path, valid in (
-            ("Start/WellOrdering.lean", True),
+            ("GeneratedModules/Chapters/Start.lean", True),
+            ("GeneratedModules/Appendices/Tables.lean", True),
+            ("GeneratedModules/Other/Tables.lean", False),
+            ("Chapters/Start.lean", False),
+            ("Chapters/Generated/Start/Topic.lean", False),
+            ("Chapters/Generated/Topic.lean", True),
+            ("Chapters/GeneratedModules/Topic.lean", True),
+            ("Chapters/Start/WellOrdering.lean", True),
+            ("Start/WellOrdering.lean", False),
             ("Appendices/Tables/WellOrdering.lean", True),
             ("Appendix1/WellOrdering.lean", False),
             ("Chapter01.lean", False),
             ("WellOrdering.lean", False),
-            ("Chapter1/WellOrdering.lean", False),
-            ("Chapter01/All.lean", False),
-            ("Chapter01/well_ordering.lean", False),
+            ("Chapters/Chapter1/WellOrdering.lean", False),
+            ("Chapters/Start/All.lean", False),
+            ("Chapters/Start/well_ordering.lean", False),
         ):
             with self.subTest(path=path):
                 source = module / path
@@ -349,11 +366,10 @@ class ProofLinkTests(unittest.TestCase):
         )
         lean = self.root / "lean"
         module = lean / "Textbooks/Sample"
-        module.mkdir(parents=True)
+        module.mkdir(parents=True, exist_ok=True)
         (lean / "Textbooks.lean").write_text("module\n\npublic import Textbooks.Sample.All\n", encoding="utf-8")
         (module / "All.lean").write_text("", encoding="utf-8")
-        (module / "Chapter01").mkdir()
-        (module / "Chapter01/Orphan.lean").write_text("", encoding="utf-8")
+        (module / "Chapters/Start/Orphan.lean").write_text("", encoding="utf-8")
         errors = MODULE.validate_import_boundaries(self.root)
         self.assertTrue(any("not reachable from Textbooks" in error for error in errors))
 
@@ -363,7 +379,6 @@ class ProofLinkTests(unittest.TestCase):
             self.books({"slug": "sample", "label_prefix": "sa", "lean_module": "Sample"}),
         )
         foundation = self.root / "lean/Textbooks/Foundation.lean"
-        foundation.parent.mkdir(parents=True)
         foundation.write_text("", encoding="utf-8")
         errors = MODULE.validate_import_boundaries(self.root)
         self.assertTrue(any("outside a registered textbook namespace" in error for error in errors))
@@ -387,7 +402,7 @@ class ProofLinkTests(unittest.TestCase):
         textbooks = self.root / "lean/Textbooks"
         for module in ("MathematicalAnalysis", "LinearAlgebra"):
             (textbooks / module).mkdir(parents=True)
-        source = textbooks / "MathematicalAnalysis/BasicTopology/WellOrdering.lean"
+        source = textbooks / "MathematicalAnalysis/Chapters/BasicTopology/WellOrdering.lean"
         source.parent.mkdir(parents=True)
         imports = [
             f"import{separator}Textbooks.LinearAlgebra.All\n"

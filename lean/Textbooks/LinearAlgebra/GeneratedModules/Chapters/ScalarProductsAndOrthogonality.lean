@@ -1,0 +1,19 @@
+-- Generated from Lean module manifests; do not edit.
+
+module
+
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.ScalarProducts
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.BilinearMatrices
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.HermitianProducts
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.NormConstruction
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.PositiveDefinite
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.CoordinateProducts
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.IntegralProducts
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.FourierCoefficients
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.GramSchmidt
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.OrthogonalComplements
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.OrthogonalBases
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.QuadraticForms
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.Sylvester
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.DualSpaces
+public import Textbooks.LinearAlgebra.Chapters.ScalarProductsAndOrthogonality.MatrixRank

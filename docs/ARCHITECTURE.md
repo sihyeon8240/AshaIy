@@ -45,9 +45,9 @@ without numeric prefixes. Chapter and appendix entries may specify a stable
 
 The contents generator renders complete `book.tex` files from
 `common/templates/book.tex`, the registry, and `chapters/chapters.yml`. It renders
-`chapters/indexes/<slug>.tex` and `appendices/indexes/<slug>.tex` from
-`sections.yml`, including `\chapter`,
-`\section`, and literal `\input` commands. Nonempty appendices begin with
+`generated-indexes/chapters/<slug>.tex` and `generated-indexes/appendices/<slug>.tex`
+relative to the book root. Each index is rendered from `sections.yml` and includes
+`\chapter`, `\section`, and literal `\input` commands. Nonempty appendices begin with
 `\appendix` before `\backmatter` and use independent A, B, ... numbering.
 Commit generated assembly so ordinary LaTeX tools can build directly; never
 edit it by hand.
@@ -65,7 +65,7 @@ Keep optional presentation files beside the book entry point; no override
 directory or placeholder files are needed.
 
 Macro manifests and their generated packages live in `styles/`; the book entry
-point, prerequisite policy, and bibliography stay at the root.
+point and bibliography stay at the root.
 
 ### Declarative contents contract
 
@@ -75,8 +75,7 @@ such as `wilson's-theorem`. Titles are nonempty, brace-balanced, single-line
 LaTeX strings. Lists must be nonempty and ordered. Unknown fields, duplicate
 slugs, missing manifests, missing content files, orphan files, and stale generated
 assembly are errors.
-The chapter and appendix slug `indexes` is reserved for generated assembly.
-The section slug `index` is also reserved.
+The section slug `index` is reserved.
 
 Chapter slug `name` owns `chapters/name/`, appendix slug `name` owns
 `appendices/name/`, and section slug `topic` owns `topic.tex`. Reorder through
@@ -213,8 +212,8 @@ Ignored site pages derive from the registry and proof coverage.
 | Files | Owner and location | Git policy |
 |---|---|---|
 | Project logo | `common/styles/logo.sty` and `common/templates/artwork.tex`; website export at `site/assets/ashaiy-logo.svg` | Commit sources and synchronized SVG; keep intermediate output under `build/logo/` |
-| Complete `books/<slug>/book.tex` and `{chapters,appendices}/indexes/<slug>.tex` | Contents generator, from manifests and shared templates | Commit; never edit by hand |
-| Lean root and book aggregation modules | Lean generator, from the book registry, contents, and topic manifests | Commit; never edit by hand |
+| Complete `books/<slug>/book.tex` and `generated-indexes/{chapters,appendices}/<slug>.tex` | Contents generator, from manifests and shared templates | Commit; never edit by hand |
+| Lean project, book, chapter, and appendix aggregation modules | Lean generator, from the book registry, contents, and topic manifests | Commit; never edit by hand |
 | `common/styles/generated-common-macros.sty` and book-local `styles/generated-book-macros.sty` | `ashaiy macros generate`, from shared and book-local `macros.yml` | Commit with manifests; never edit by hand |
 | `common/styles/generated-theorems.sty` | `ashaiy theorems generate`, from shared `theorems.yml` | Commit with its manifest |
 | Synchronized toolchain, image, and exclusion consumers | `ashaiy config generate`, from `config/` | Commit with the canonical configuration |
@@ -278,11 +277,14 @@ prerequisite boundaries, proof safety, naming, and source layout. The
 [writing guide](writing-guide.md#paired-mathematical-exposition-and-lean-code)
 owns paired exposition and the placement of displayed code.
 
-`lean/Textbooks.lean` and book `All.lean` entry points are generated from contents
-and topic manifests under the [source layout contract](formalization.md#source-layout).
-Chapter and appendix `proofs.yml` files are hand-maintained links from labeled
-results to Lean declarations. Create an index when registering a chapter's first
-linked result. Coverage counts links registered in these indexes.
+`lean/Textbooks.lean`, book `All.lean`, and the chapter and appendix aggregation
+modules are generated from the registry, contents, and topic manifests under the
+[source layout contract](formalization.md#source-layout). The chapter and appendix
+aggregations live under each Lean book's `GeneratedModules/`. Book prerequisite
+policies live at `lean/Textbooks/<Book>/formalization.md`. Chapter and appendix `proofs.yml`
+files live beside their `modules.yml` and link labeled results to Lean declarations.
+Create an index when registering a chapter's first linked result. Coverage counts
+links registered in these indexes.
 
 ## Stability policy
 

@@ -30,16 +30,16 @@ Review and commit the new sources, `config/books.yml`, and all synchronized
 consumers together. Complete the applicable
 [validation checks](CONTRIBUTING.md#validation-by-change-category) before review.
 
-Complete the scaffold's `formalization.md` before adding formalized results,
-following [book-owned prerequisite boundaries](formalization.md#book-owned-prerequisite-boundaries).
+Create and complete `lean/Textbooks/<Book>/formalization.md` when registering a
+book's Lean module, following [book-owned prerequisite boundaries](formalization.md#book-owned-prerequisite-boundaries).
 Its [template](../common/templates/formalization.md) supplies no mathematical prerequisites.
 
 ### Generated assembly and section files
 
 Write each logical section's body in one `section-name.tex`, without `\chapter`,
 `\section`, or package loads. Generate `book.tex` and the files in
-`chapters/indexes/` and `appendices/indexes/` from manifests. Edit the
-manifests to change the assembly.
+the book's `generated-indexes/chapters/` and `generated-indexes/appendices/` from
+manifests. Edit the manifests to change the assembly.
 
 Keep slugs stable when changing titles or reading order. Set a stable
 UpperCamelCase `lean_namespace` before adding a chapter or appendix's Lean
@@ -52,8 +52,8 @@ Edit the `chapters` and optional `appendices` lists in `chapters/chapters.yml` a
 their `sections.yml` files, then run `ashaiy contents generate --book <slug>`.
 Titles may contain LaTeX, including `\texorpdfstring` for PDF-safe alternatives.
 
-Create a chapter or appendix `proofs.yml` when registering its first
-[proof link](formalization.md#linking-a-verified-proof). Maintain entries by hand.
+Create `proofs.yml` beside the Lean chapter or appendix's `modules.yml` when
+registering its first [proof link](formalization.md#linking-a-verified-proof). Maintain entries by hand.
 
 Use meaningful ASCII slugs: preserve mathematical identifiers
 and exponents (for example, `functions-of-class-l2` and `the-number-e`) instead
@@ -265,7 +265,7 @@ code, printed in a monospaced, bordered box. Do not nest a `verbatim` environmen
 inside it.
 
 This layout example uses a hypothetical topic file
-`lean/Textbooks/LinearAlgebra/VectorSpaces/Equality.lean`:
+`lean/Textbooks/LinearAlgebra/Chapters/VectorSpaces/Equality.lean`:
 
 ```lean
 namespace LinearAlgebra.VectorSpaces

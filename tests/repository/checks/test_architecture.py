@@ -25,7 +25,7 @@ class ArchitectureTests(unittest.TestCase):
         front = self.book / "overrides"
         chapter.mkdir(parents=True)
         front.mkdir()
-        (self.book / "chapters/indexes").mkdir()
+        (self.book / "generated-indexes/chapters").mkdir(parents=True)
         (self.root / "docs").mkdir()
         (self.root / "docs" / "ARCHITECTURE.md").write_text("contract\n", encoding="utf-8")
         self.write_manifest()
@@ -36,12 +36,12 @@ class ArchitectureTests(unittest.TestCase):
             "\n"
             r"\include{overrides/preface}"
             "\n"
-            r"\include{chapters/indexes/start}"
+            r"\include{generated-indexes/chapters/start}"
             "\n"
             r"\nocite{*}"
             "\n"
         )
-        (self.book / "chapters/indexes/start.tex").write_text(
+        (self.book / "generated-indexes/chapters/start.tex").write_text(
             r"\chapter{Start}" "\n" r"\input{chapters/start/section}" "\n",
             encoding="utf-8",
         )
@@ -84,7 +84,7 @@ class ArchitectureTests(unittest.TestCase):
     def add_chapter(self, name: str, title: str = "Next") -> None:
         chapter = self.book / "chapters" / name
         chapter.mkdir()
-        (self.book / f"chapters/indexes/{name}.tex").write_text(
+        (self.book / f"generated-indexes/chapters/{name}.tex").write_text(
             rf"\chapter{{{title}}}" + "\n" + rf"\input{{chapters/{name}/placeholder}}" + "\n",
             encoding="utf-8",
         )
@@ -102,13 +102,13 @@ class ArchitectureTests(unittest.TestCase):
         old = self.book / "chapters/start"
         old.rename(self.book / "chapters" / name)
         entry = (self.book / "book.tex").read_text(encoding="utf-8")
-        self.entry(entry.replace("chapters/indexes/start", f"chapters/indexes/{name}"))
+        self.entry(entry.replace("generated-indexes/chapters/start", f"generated-indexes/chapters/{name}"))
 
     def restore_first_chapter(self, name: str) -> None:
         current = self.book / "chapters" / name
         current.rename(self.book / "chapters/start")
         entry = (self.book / "book.tex").read_text(encoding="utf-8")
-        self.entry(entry.replace(f"chapters/indexes/{name}", "chapters/indexes/start"))
+        self.entry(entry.replace(f"generated-indexes/chapters/{name}", "generated-indexes/chapters/start"))
 
     def test_minimal_fixture_complies(self) -> None:
         self.assertEqual(self.findings().errors, [])
@@ -136,9 +136,9 @@ class ArchitectureTests(unittest.TestCase):
         self.entry(
             r"\addbibresource{references.bib}"
             "\n"
-            r"\include{chapters/indexes/next}"
+            r"\include{generated-indexes/chapters/next}"
             "\n"
-            r"\include{chapters/indexes/start}"
+            r"\include{generated-indexes/chapters/start}"
             "\n"
             r"\nocite{*}"
             "\n"
@@ -158,7 +158,7 @@ class ArchitectureTests(unittest.TestCase):
         self.assert_error("orphan chapter directory")
 
     def test_orphan_index_is_error(self) -> None:
-        (self.book / "chapters/indexes/old.tex").write_text("\\chapter{Old}\n")
+        (self.book / "generated-indexes/chapters/old.tex").write_text("\\chapter{Old}\n")
         self.assert_error("orphan chapter index")
 
     def test_chapter_target_must_be_index(self) -> None:
@@ -168,10 +168,10 @@ class ArchitectureTests(unittest.TestCase):
             r"\include{chapters/start/section}"
             "\n"
         )
-        self.assert_error("chapter target is outside chapters/indexes/")
+        self.assert_error("chapter target is outside generated-indexes/chapters/")
 
     def test_chapter_requires_exactly_one_declaration(self) -> None:
-        (self.book / "chapters/indexes/start.tex").write_text(
+        (self.book / "generated-indexes/chapters/start.tex").write_text(
             r"\chapter{One}"
             "\n"
             r"\chapter{Two}"
@@ -190,7 +190,7 @@ class ArchitectureTests(unittest.TestCase):
         self.entry(
             r"\addbibresource{missing.bib}"
             "\n"
-            r"\include{chapters/indexes/start}"
+            r"\include{generated-indexes/chapters/start}"
             "\n"
         )
         self.assert_error("configured bibliography does not exist")
@@ -202,7 +202,7 @@ class ArchitectureTests(unittest.TestCase):
             "\n"
             r"\addbibresource{second.bib}"
             "\n"
-            r"\include{chapters/indexes/start}"
+            r"\include{generated-indexes/chapters/start}"
             "\n"
         )
         self.assert_error("duplicate bibliography key 'one'")
@@ -215,7 +215,7 @@ class ArchitectureTests(unittest.TestCase):
             (chapter / filename).write_text("body\n", encoding="utf-8")
         targets = inputs if inputs is not None else filenames
         lines = [r"\chapter{Start}"] + [rf"\input{{chapters/start/{target}}}" for target in targets]
-        (self.book / "chapters/indexes/start.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (self.book / "generated-indexes/chapters/start.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
         findings = MODULE.Findings()
         MODULE.parse_section_sources([chapter / filename for filename in filenames], chapter.name, findings)
         if not findings.errors:
@@ -238,9 +238,9 @@ class ArchitectureTests(unittest.TestCase):
         source = appendix / "values.tex"
         source.write_text("Body.\n")
         entry = self.book / "book.tex"
-        entry.write_text(entry.read_text() + "\\appendix\n\\include{appendices/indexes/tables}\n")
-        (self.book / "appendices/indexes").mkdir()
-        (self.book / "appendices/indexes/tables.tex").write_text(
+        entry.write_text(entry.read_text() + "\\appendix\n\\include{generated-indexes/appendices/tables}\n")
+        (self.book / "generated-indexes/appendices").mkdir(parents=True)
+        (self.book / "generated-indexes/appendices/tables.tex").write_text(
             "\\chapter{Tables}\n\\section{Values}\n\\input{appendices/tables/values.tex}\n"
         )
         self.assertEqual(self.findings().errors, [])

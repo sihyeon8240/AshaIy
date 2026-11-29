@@ -1,0 +1,10 @@
+-- Generated from Lean module manifests; do not edit.
+
+module
+
+public import Textbooks.LinearAlgebra.Chapters.SymmetricHermitianAndUnitaryOperators.Transpose
+public import Textbooks.LinearAlgebra.Chapters.SymmetricHermitianAndUnitaryOperators.Adjoint
+public import Textbooks.LinearAlgebra.Chapters.SymmetricHermitianAndUnitaryOperators.Hermitian
+public import Textbooks.LinearAlgebra.Chapters.SymmetricHermitianAndUnitaryOperators.Unitary
+public import Textbooks.LinearAlgebra.Chapters.SymmetricHermitianAndUnitaryOperators.RealTranspose
+public import Textbooks.LinearAlgebra.Chapters.SymmetricHermitianAndUnitaryOperators.OrthogonalMatrices

@@ -21,7 +21,7 @@ walkthroughs in commits and code.
 | [Maintainer guide](maintainer-guide.md) | Review, publication, recovery, CI reuse, and image operations. |
 | [Book registry and site](site-metadata.md) | Registry field semantics, generated pages, previews, and site validation. |
 
-Each book owns its mathematical prerequisites in `books/<slug>/formalization.md`;
+Each book owns its mathematical prerequisites in `lean/Textbooks/<Book>/formalization.md`;
 the [Lean formalization guide](formalization.md#book-owned-prerequisite-boundaries)
 links the current policies. There is no common mathematical prerequisite baseline.
 

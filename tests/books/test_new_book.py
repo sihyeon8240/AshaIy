@@ -77,15 +77,12 @@ class NewBookTests(unittest.TestCase):
         result = self.run_new()
         target = self.root / "books/new-book"
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((target / "chapters/indexes/introduction.tex").is_file())
+        self.assertTrue((target / "generated-indexes/chapters/introduction.tex").is_file())
         self.assertFalse((target / "overrides").exists())
         self.assertFalse((target / "metadata.tex").exists())
         self.assertFalse((target / "overrides/style.sty").exists())
         self.assertTrue((target / "references.bib").is_file())
-        self.assertEqual(
-            (target / "formalization.md").read_text(),
-            (ROOT / "common/templates/formalization.md").read_text(),
-        )
+        self.assertFalse((target / "formalization.md").exists())
         self.assertIn(
             "nb:sec:first-section",
             (target / "chapters/introduction/first-section.tex").read_text(),
@@ -93,9 +90,9 @@ class NewBookTests(unittest.TestCase):
         self.assertIn("New Book", (target / "book.tex").read_text())
         self.assertIn(
             r"\input{chapters/introduction/first-section.tex}",
-            (target / "chapters/indexes/introduction.tex").read_text(),
+            (target / "generated-indexes/chapters/introduction.tex").read_text(),
         )
-        self.assertFalse((target / "chapters/introduction/proofs.yml").exists())
+        self.assertFalse((self.root / "lean/Textbooks").exists())
         self.assertFalse((target / "README.md").exists())
         self.assertIn("ashaiy config generate", result.stdout)
         self.assertIn("ashaiy config check", result.stdout)

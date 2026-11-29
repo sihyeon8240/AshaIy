@@ -16,13 +16,13 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.books.book_manifest import load_manifest
-from scripts.books.contents_manifest import INDEX_DIRECTORY, load_book_contents
+from scripts.books.contents_manifest import load_book_contents, valid_lean_namespace
 from scripts.latex.latex_scan import command_arguments, theorem_label_groups
 from scripts.lean.displayed_code import validate_displayed_code
+from scripts.lean.lean_manifest import CONTENT_MODULE_DIRECTORIES, GENERATED_MODULE_DIRECTORY, TOPIC
 from scripts.lean.lean_source import escape_hatch_lines
 from scripts.lean.lean_source import imports as module_imports
 from scripts.lean.proof_index import load_proof_index
-from scripts.repository.config.validation_patterns import validation_pattern
 from scripts.repository.source_reads import read_text, reuse_source_reads
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,8 +47,6 @@ def index_latex_labels(
         book = root / "books" / slug
         paths = sorted(path for kind in ("chapters", "appendices") for path in (book / kind).rglob("*.tex"))
         for path in paths:
-            if path.relative_to(book).parts[1] == INDEX_DIRECTORY:
-                continue
             text = read_text(path, errors="replace")
             result_labels[path] = theorem_labels(text)
             for label in command_arguments(text, {"label"}):
@@ -234,6 +232,24 @@ def check_root_imports(root: Path, modules: set[str], source_texts: dict[Path, s
     return errors
 
 
+def valid_book_source(relative: Path) -> bool:
+    if relative == Path("All.lean"):
+        return True
+    parts = relative.parts
+    if len(parts) != 3:
+        return False
+    directory, namespace, _ = parts
+    content_directories = CONTENT_MODULE_DIRECTORIES.values()
+    if directory == GENERATED_MODULE_DIRECTORY:
+        return namespace in content_directories and valid_lean_namespace(relative.stem)
+    return (
+        directory in content_directories
+        and valid_lean_namespace(namespace)
+        and TOPIC.fullmatch(relative.stem) is not None
+        and relative.stem != "All"
+    )
+
+
 def check_book_sources(root: Path, modules: set[str], sources: dict[Path, str]) -> list[str]:
     errors: list[str] = []
     textbooks = root / "lean/Textbooks"
@@ -250,17 +266,10 @@ def check_book_sources(root: Path, modules: set[str], sources: dict[Path, str]) 
             continue
         for source in sorted(path for path in sources if path.is_relative_to(directory)):
             relative = source.relative_to(directory)
-            if relative.as_posix() != "All.lean" and not (
-                (len(relative.parts) == 2 or (len(relative.parts) == 3 and relative.parts[0] == "Appendices"))
-                and re.fullmatch(validation_pattern("lean_name"), relative.parts[-2])
-                and not re.fullmatch(validation_pattern("reserved_lean_namespace"), relative.parts[-2])
-                and re.fullmatch(validation_pattern("lean_name") + r"\.lean", relative.name)
-                and relative.name != "All.lean"
-            ):
+            if not valid_book_source(relative):
                 errors.append(
-                    f"{source.relative_to(root)} must use ChapterName/Topic.lean "
-                    "or Appendices/AppendixName/Topic.lean layout "
-                    "(only the book All.lean entry point is exempt)"
+                    f"{source.relative_to(root)} must use Chapters/ChapterName/Topic.lean, "
+                    "Appendices/AppendixName/Topic.lean, or a GeneratedModules aggregation path"
                 )
             for imported, number in module_imports(sources[source]):
                 parts = imported.split(".")

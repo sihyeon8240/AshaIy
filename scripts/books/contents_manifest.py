@@ -30,7 +30,7 @@ BEGIN_METADATA = "% BEGIN GENERATED METADATA"
 END_METADATA = "% END GENERATED METADATA"
 GENERATED_NOTICE = "% Generated from contents manifests; do not edit."
 CONTENTS_MANIFEST = Path("chapters/chapters.yml")
-INDEX_DIRECTORY = "indexes"
+INDEX_DIRECTORY = "generated-indexes"
 
 
 def _mapping(path: Path) -> dict:
@@ -71,8 +71,6 @@ def _validate_entries(path: Path, field: str, values: list[dict], allowed: set[s
             raise ValueError(f"{prefix}.slug must be lowercase hyphenated text")
         if field == "sections" and slug == "index":
             raise ValueError(f"{prefix}.slug 'index' is reserved for generated assembly")
-        if field != "sections" and slug == INDEX_DIRECTORY:
-            raise ValueError(f"{prefix}.slug {slug!r} is reserved for generated assembly")
         if slug in seen:
             raise ValueError(f"{path}: duplicate {field[:-1]} slug {slug!r}")
         seen.add(slug)
@@ -86,6 +84,14 @@ def _validate_entries(path: Path, field: str, values: list[dict], allowed: set[s
             or not has_balanced_braces(title)
         ):
             raise ValueError(f"{prefix}.title must be a non-empty, balanced single-line string")
+
+
+def valid_lean_namespace(namespace: str) -> bool:
+    return (
+        LEAN_NAMESPACE.fullmatch(namespace) is not None
+        and namespace not in {"All", "Appendices"}
+        and re.fullmatch(validation_pattern("reserved_lean_namespace"), namespace) is None
+    )
 
 
 def load_book_contents(book_dir: Path) -> tuple[list[dict], list[dict]]:
@@ -111,12 +117,7 @@ def load_book_contents(book_dir: Path) -> tuple[list[dict], list[dict]]:
             if "lean_namespace" not in item:
                 continue
             namespace = item["lean_namespace"]
-            if (
-                not isinstance(namespace, str)
-                or not LEAN_NAMESPACE.fullmatch(namespace)
-                or namespace in {"All", "Appendices"}
-                or re.fullmatch(validation_pattern("reserved_lean_namespace"), namespace)
-            ):
+            if not isinstance(namespace, str) or not valid_lean_namespace(namespace):
                 raise ValueError(f"{path}: invalid lean_namespace: {namespace!r}")
             if namespace in namespaces:
                 raise ValueError(f"{path}: duplicate lean_namespace: {namespace}")
@@ -141,25 +142,12 @@ def appendix_directory(book_dir: Path, appendix: dict) -> Path:
     return book_dir / "appendices" / appendix["slug"]
 
 
-def proof_index_paths(book_dir: Path) -> list[Path]:
-    """Return chapter and appendix proof indexes in contents order."""
-    chapters, appendices = load_book_contents(book_dir)
-    return [
-        directory_for(book_dir, entry) / "proofs.yml"
-        for entries, directory_for in (
-            (chapters, chapter_directory),
-            (appendices, appendix_directory),
-        )
-        for entry in entries
-    ]
-
-
 def section_filenames(section: dict) -> list[str]:
     return [f"{section['slug']}.tex"]
 
 
 def contents_index(kind: str, slug: str) -> Path:
-    return Path(kind) / INDEX_DIRECTORY / f"{slug}.tex"
+    return Path(INDEX_DIRECTORY) / kind / f"{slug}.tex"
 
 
 def render_include_block(entries: list[dict], kind: str) -> str:

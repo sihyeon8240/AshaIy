@@ -26,9 +26,15 @@ class SchemaQualityTests(unittest.TestCase):
             schema = Path("config/schemas/proofs.schema.json")
             copy_file(ROOT / schema, root / schema)
             (root / "config/schema-associations.json").write_text(
-                json.dumps({"schema_version": 1, "yaml": {str(schema): ["/books/*/chapters/*/proofs.yml"]}, "json": {}})
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "yaml": {str(schema): ["/lean/Textbooks/*/Chapters/*/proofs.yml"]},
+                        "json": {},
+                    }
+                )
             )
-            shard = Path("books/sample/chapters/topic/proofs.yml")
+            shard = Path("lean/Textbooks/Sample/Chapters/Topic/proofs.yml")
             (root / shard).parent.mkdir(parents=True)
             (root / shard).write_text("proofs: [{id: 's:thm:x', declaration: Sample.Topic.x, book: sample}]\n")
             self.assertNotEqual(check_schemas(root, {schema, shard}), 0)

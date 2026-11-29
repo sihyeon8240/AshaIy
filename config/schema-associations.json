@@ -19,8 +19,8 @@
       "/lean/Textbooks/**/modules.yml"
     ],
     "config/schemas/proofs.schema.json": [
-      "/books/*/chapters/*/proofs.yml",
-      "/books/*/appendices/*/proofs.yml"
+      "/lean/Textbooks/*/Chapters/*/proofs.yml",
+      "/lean/Textbooks/*/Appendices/*/proofs.yml"
     ],
     "config/schemas/theorems.schema.json": [
       "/common/styles/theorems.yml"

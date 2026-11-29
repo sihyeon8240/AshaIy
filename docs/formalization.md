@@ -57,7 +57,7 @@ Rendering specimens remain unannotated unless backed by a checked source.
 ## Lean readability
 
 Use
-[`DivisionAlgorithm.lean`](../lean/Textbooks/ElementaryNumberTheory/DivisibilityTheoryInTheIntegers/DivisionAlgorithm.lean)
+[`DivisionAlgorithm.lean`](../lean/Textbooks/ElementaryNumberTheory/Chapters/DivisibilityTheoryInTheIntegers/DivisionAlgorithm.lean)
 as a layout reference. Separate mathematical reasoning units with one blank line:
 setup, witness selection, local claims, cases, and conclusion. Keep tactics for
 one local goal or short calculation together, including related `have`/`obtain`
@@ -99,8 +99,9 @@ name. Keep them in the owning namespace as stable proof-index declarations.
 
 ## Book-owned prerequisite boundaries
 
-Each book owns its starting assumptions in `books/<slug>/formalization.md`,
-including its logic and foundational principles. There is no common mathematical
+Each book owns its starting assumptions in `lean/Textbooks/<Book>/formalization.md`,
+where `<Book>` is the book's registered `lean_module`. The policy includes its
+logic and foundational principles. There is no common mathematical
 prerequisite baseline. Books on foundations, including set theory, logic, and
 model theory, specify the object theory they study separately from Lean's
 metatheory. Implement accepted mathematical premises through checked results
@@ -108,15 +109,15 @@ or explicit hypotheses. Every book follows the repository's kernel trust boundar
 and prohibition on unchecked axioms.
 
 Start new book policies from the
-[formalization boundary template](../common/templates/formalization.md), also
-copied by `ashaiy book new`. Complete its prompts before formalization; the template
-does not authorize any mathematical prerequisites.
+[formalization boundary template](../common/templates/formalization.md) when
+registering the book's Lean module. Complete its prompts before formalization.
+The template supplies no mathematical prerequisites.
 
 Current book policies are:
 
-- [Elementary Number Theory](../books/elementary-number-theory/formalization.md).
-- [Linear Algebra](../books/linear-algebra/formalization.md).
-- [Mathematical Analysis](../books/mathematical-analysis/formalization.md).
+- [Elementary Number Theory](../lean/Textbooks/ElementaryNumberTheory/formalization.md).
+- [Linear Algebra](../lean/Textbooks/LinearAlgebra/formalization.md).
+- [Mathematical Analysis](../lean/Textbooks/MathematicalAnalysis/formalization.md).
 
 Policies contain starting structures, accepted results, core developments, and
 scoped exceptions. Group routine facts by topic, naming individual results when
@@ -246,7 +247,7 @@ types and structures use `UpperCamelCase`, subject to Mathlib's detailed rules
 such as retaining the spelling of a definition embedded in a theorem name.
 Keep declarations under `<Book>.ChapterName`, where `<Book>` is the registered
 `lean_module` and `ChapterName` is the entry's stable `lean_namespace` in
-`chapters.yml`. Appendices use `<Book>.Appendices.AppendixName`, with the same
+`chapters/chapters.yml`. Appendices use `<Book>.Appendices.AppendixName`, with the same
 manifest field supplying `AppendixName`. Reading order does not affect names. Do not
 include `Textbooks` in declaration namespaces. Definitions and reusable lemmas
 belong to their owning chapter too; use `private lemma` for helpers needed only
@@ -266,7 +267,7 @@ Before adding a book's first Lean source, complete its
 [prerequisite policy](#book-owned-prerequisite-boundaries), then:
 
 1. Set a unique UpperCamelCase `lean_module` in its `config/books.yml` record.
-2. Set the chapter or appendix's stable `lean_namespace` in `chapters.yml`.
+2. Set the chapter or appendix's stable `lean_namespace` in `chapters/chapters.yml`.
 3. Create topic sources and a `modules.yml` in the matching directory below.
 4. Run `ashaiy generated generate --book <slug>`, then `ashaiy lean check`.
 
@@ -274,7 +275,9 @@ Before adding a book's first Lean source, complete its
 |---|---|
 | `Textbooks.lean` | Generated project aggregation |
 | `Textbooks/<Book>/All.lean` | Generated book aggregation |
-| `Textbooks/<Book>/ChapterName/<Topic>.lean` | Chapter mathematics, including its first result |
+| `Textbooks/<Book>/GeneratedModules/Chapters/ChapterName.lean` | Generated chapter aggregation |
+| `Textbooks/<Book>/Chapters/ChapterName/<Topic>.lean` | Chapter mathematics, including its first result |
+| `Textbooks/<Book>/GeneratedModules/Appendices/AppendixName.lean` | Generated appendix aggregation |
 | `Textbooks/<Book>/Appendices/AppendixName/<Topic>.lean` | Appendix mathematics |
 
 Use descriptive UpperCamelCase ASCII topic filenames with letters and digits.
@@ -295,19 +298,22 @@ modules:
 ```
 
 Regenerate after adding, removing, or reordering topics. Chapter and appendix
-order comes from `chapters.yml`; each formalized entry declares its stable
-`lean_namespace` there. Names must be unique within each list
-and use UpperCamelCase ASCII letters and digits. `All`, `Appendices`, and the
-numbered forms `ChapterNN` and `AppendixNN` are reserved. Keep filenames stable
-when changing reading order. No manifest is needed for a chapter without
-a Lean directory; an existing empty directory may use `modules: []`.
+order comes from `chapters/chapters.yml`. Generated `All.lean` imports the
+chapter and appendix aggregations in that order. Each aggregation imports the
+topics listed in the corresponding `modules.yml`. Each formalized entry declares
+its stable `lean_namespace` in the contents manifest. Names must be unique
+within each list and use UpperCamelCase ASCII letters and digits. `All`,
+`Appendices`, and the numbered forms `ChapterNN` and `AppendixNN` are reserved.
+Keep filenames stable when changing reading order. No manifest is needed for a
+chapter without a Lean directory. An existing empty directory may use `modules: []`.
+When removing the last topic, also remove its generated aggregation file.
 Import required results explicitly inside topic sources; these imports determine
 dependencies and must remain acyclic. Do not create empty topic placeholders.
 See the [architecture contract](ARCHITECTURE.md) for
 manifest validation and generated-file ownership.
 
 Module paths and declaration namespaces are separate. For example,
-`import Textbooks.ElementaryNumberTheory.DivisibilityTheoryInTheIntegers.DivisionAlgorithm` loads
+`import Textbooks.ElementaryNumberTheory.Chapters.DivisibilityTheoryInTheIntegers.DivisionAlgorithm` loads
 results declared in `namespace ElementaryNumberTheory.DivisibilityTheoryInTheIntegers`. Retain
 `Textbooks` in filesystem paths and imports, but not in declaration names.
 Moving a declaration between topic files within a chapter must preserve its
@@ -342,8 +348,8 @@ Each shard is owned by one registered book and one chapter or appendix:
 
 | LaTeX source directory | Proof-index shard | Lean namespace |
 |---|---|---|
-| `books/<book>/chapters/topic/` | `books/<book>/chapters/topic/proofs.yml` | `<Book>.Topic` |
-| `books/<book>/appendices/topic/` | `books/<book>/appendices/topic/proofs.yml` | `<Book>.Appendices.Topic` |
+| `books/<book>/chapters/topic/` | `lean/Textbooks/<Book>/Chapters/Topic/proofs.yml` | `<Book>.Topic` |
+| `books/<book>/appendices/topic/` | `lean/Textbooks/<Book>/Appendices/Topic/proofs.yml` | `<Book>.Appendices.Topic` |
 
 Create `proofs.yml` when registering the first result in a chapter or appendix.
 The loader reads existing indexes in book and contents order and rejects indexes
@@ -360,8 +366,9 @@ proofs:
 ```
 
 Use the actual checked declaration and label. Entries contain only `id` and
-`declaration`; the shard path supplies ownership. Do not repeat `book`, `chapter`,
-`kind`, or `tex` paths.
+`declaration`. The book registry and the entry's `lean_namespace` map the shard
+path to its owning TeX chapter or appendix. The shard supplies `book`,
+`chapter`, and `kind`, and the label identifies the TeX source.
 Labels must belong to a `theorem`, `lemma`, `proposition`, or `corollary`
 environment within that shard's source directory. A theorem-like label on a
 section, definition, equation, or literal code sample is not a verified result.

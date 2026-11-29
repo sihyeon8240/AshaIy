@@ -21,7 +21,7 @@ class FrontmatterTests(unittest.TestCase):
             root = Path(temporary)
             book = root / "book"
             templates = root / "common/templates"
-            chapter = book / "chapters/indexes"
+            chapter = book / "generated-indexes/chapters"
             chapter.mkdir(parents=True)
             templates.mkdir(parents=True)
             (chapter / "introduction.tex").write_text("Body.\n")
