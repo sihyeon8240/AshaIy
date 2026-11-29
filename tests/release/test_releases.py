@@ -266,7 +266,7 @@ class ReleasePlanTests(unittest.TestCase):
             path.write_text(source)
             book = root / "books/alpha"
             write_yaml(
-                book / "chapters.yml",
+                book / "chapters/chapters.yml",
                 {
                     "schema_version": 1,
                     "chapters": [{"slug": "start", "title": "Start"}],

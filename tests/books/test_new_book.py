@@ -77,7 +77,7 @@ class NewBookTests(unittest.TestCase):
         result = self.run_new()
         target = self.root / "books/new-book"
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((target / "chapters/introduction/index.tex").is_file())
+        self.assertTrue((target / "chapters/indexes/introduction.tex").is_file())
         self.assertFalse((target / "overrides").exists())
         self.assertFalse((target / "metadata.tex").exists())
         self.assertFalse((target / "overrides/style.sty").exists())
@@ -93,7 +93,7 @@ class NewBookTests(unittest.TestCase):
         self.assertIn("New Book", (target / "book.tex").read_text())
         self.assertIn(
             r"\input{chapters/introduction/first-section.tex}",
-            (target / "chapters/introduction/index.tex").read_text(),
+            (target / "chapters/indexes/introduction.tex").read_text(),
         )
         self.assertFalse((target / "chapters/introduction/proofs.yml").exists())
         self.assertFalse((target / "README.md").exists())

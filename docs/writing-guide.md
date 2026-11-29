@@ -37,8 +37,9 @@ Its [template](../common/templates/formalization.md) supplies no mathematical pr
 ### Generated assembly and section files
 
 Write each logical section's body in one `section-name.tex`, without `\chapter`,
-`\section`, or package loads. Generate `book.tex` and chapter/appendix `index.tex`
-from manifests; do not edit assembly by hand.
+`\section`, or package loads. Generate `book.tex` and the files in
+`chapters/indexes/` and `appendices/indexes/` from manifests. Edit the
+manifests to change the assembly.
 
 Keep slugs stable when changing titles or reading order. Set a stable
 UpperCamelCase `lean_namespace` before adding a chapter or appendix's Lean
@@ -47,7 +48,7 @@ and [naming](ARCHITECTURE.md#naming-conventions).
 
 ### Contents manifests and metadata
 
-Edit the `chapters` and optional `appendices` lists in `chapters.yml` and
+Edit the `chapters` and optional `appendices` lists in `chapters/chapters.yml` and
 their `sections.yml` files, then run `ashaiy contents generate --book <slug>`.
 Titles may contain LaTeX, including `\texorpdfstring` for PDF-safe alternatives.
 
@@ -67,7 +68,7 @@ configuration and assembly generation. Optional frontmatter overrides follow
 [architecture](ARCHITECTURE.md#book-assembly-and-file-responsibilities).
 
 For example, to add a chapter to an existing book, append this entry to its
-`chapters.yml` under `chapters`:
+`chapters/chapters.yml` under the `chapters` key:
 
 ```yaml
   - slug: vector-spaces

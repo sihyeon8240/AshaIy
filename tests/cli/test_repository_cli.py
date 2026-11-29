@@ -42,7 +42,7 @@ class ContentsCommandTests(unittest.TestCase):
         for slug in ("first", "second"):
             book = self.root / "books" / slug
             write_yaml(
-                book / "chapters.yml",
+                book / "chapters/chapters.yml",
                 {
                     "schema_version": 1,
                     "chapters": [{"slug": "start", "title": "Start"}],
@@ -99,7 +99,7 @@ class ContentsCommandTests(unittest.TestCase):
                 self.assertEqual(before, self.book_sources())
                 generated = self.run_command(entry, "all", *options)
                 self.assertEqual(generated.returncode, 0, generated.stderr)
-                self.assertIn("\\include{chapters/start/index}", assembly.read_text())
+                self.assertIn("\\include{chapters/indexes/start}", assembly.read_text())
                 self.assertEqual(
                     (self.root / "books/second/book.tex").read_text(),
                     "stale assembly\n",
@@ -125,7 +125,7 @@ class ContentsCommandTests(unittest.TestCase):
                 options = ["--book", "first"]
                 book = self.root / "books/first"
                 assembly = book / "book.tex"
-                index = book / "chapters/start/index.tex"
+                index = book / "chapters/indexes/start.tex"
                 assembly.write_text("preserve book\n")
                 result = self.run_command(entry, "sec", *options)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -135,7 +135,7 @@ class ContentsCommandTests(unittest.TestCase):
                 result = self.run_command(entry, "chap", *options)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(index.read_text(), "preserve index\n")
-                self.assertIn("\\include{chapters/start/index}", assembly.read_text())
+                self.assertIn("\\include{chapters/indexes/start}", assembly.read_text())
 
     def test_no_book_selection_generates_both_books(self) -> None:
         for entry in ("books/contents_generation.py", "cli/repository_cli.py"):
@@ -146,7 +146,7 @@ class ContentsCommandTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 for slug in ("first", "second"):
                     self.assertIn(
-                        "\\include{chapters/start/index}",
+                        "\\include{chapters/indexes/start}",
                         (self.root / "books" / slug / "book.tex").read_text(),
                     )
 

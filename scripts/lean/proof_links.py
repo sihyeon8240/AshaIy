@@ -16,7 +16,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.books.book_manifest import load_manifest
-from scripts.books.contents_manifest import load_book_contents
+from scripts.books.contents_manifest import INDEX_DIRECTORY, load_book_contents
 from scripts.latex.latex_scan import command_arguments, theorem_label_groups
 from scripts.lean.displayed_code import validate_displayed_code
 from scripts.lean.lean_source import escape_hatch_lines
@@ -47,7 +47,7 @@ def index_latex_labels(
         book = root / "books" / slug
         paths = sorted(path for kind in ("chapters", "appendices") for path in (book / kind).rglob("*.tex"))
         for path in paths:
-            if path.name == "index.tex":
+            if path.relative_to(book).parts[1] == INDEX_DIRECTORY:
                 continue
             text = read_text(path, errors="replace")
             result_labels[path] = theorem_labels(text)

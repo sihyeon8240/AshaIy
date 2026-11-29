@@ -64,21 +64,19 @@ def inspect(book: dict, registered: dict[str, set[str]] | None = None) -> dict:
     source_lines = {path: len(text.splitlines()) for path, text in source_texts.items()}
 
     chapter_data, appendix_data = load_book_contents(directory)
-    chapter_paths = [chapter_directory(directory, chapter) / "index.tex" for chapter in chapter_data]
-    appendix_paths = [appendix_directory(directory, appendix) / "index.tex" for appendix in appendix_data]
+    chapter_paths = [chapter_directory(directory, chapter) for chapter in chapter_data]
+    appendix_paths = [appendix_directory(directory, appendix) for appendix in appendix_data]
     sections: list[Path] = []
     chapter_sizes: dict[str, int] = {}
     logical_sections = 0
 
     for chapter in chapter_paths + appendix_paths:
-        section_data = load_sections(chapter.parent)
+        section_data = load_sections(chapter)
         logical_sections += len(section_data)
-        chapter_sections = [
-            chapter.parent / filename for section in section_data for filename in section_filenames(section)
-        ]
+        chapter_sections = [chapter / filename for section in section_data for filename in section_filenames(section)]
 
         sections.extend(chapter_sections)
-        chapter_sizes[chapter.parent.name] = sum(source_lines.get(path, 0) for path in chapter_sections)
+        chapter_sizes[chapter.name] = sum(source_lines.get(path, 0) for path in chapter_sections)
 
     content = "\n".join(source_texts.get(path, "") for path in sections)
     lines = len(content.splitlines())

@@ -39,7 +39,7 @@ class LeanManifestTests(unittest.TestCase):
         )
         for slug in ("sample", "empty"):
             self.write_yaml(
-                f"books/{slug}/chapters.yml",
+                f"books/{slug}/chapters/chapters.yml",
                 {
                     "schema_version": 1,
                     "chapters": [
@@ -124,7 +124,7 @@ class LeanManifestTests(unittest.TestCase):
         self.manifest("Second", ["Matrices"])
         target = self.root / "lean/Textbooks/Sample/All.lean"
         before = expected_files(self.root)[target]
-        path = self.root / "books/sample/chapters.yml"
+        path = self.root / "books/sample/chapters/chapters.yml"
         data = yaml.safe_load(path.read_text())
         data["chapters"].reverse()
         write_yaml(path, data)
@@ -133,7 +133,7 @@ class LeanManifestTests(unittest.TestCase):
         self.assertLess(after.index("Sample.Second."), after.index("Sample.First."))
 
     def test_invalid_and_duplicate_namespaces(self) -> None:
-        path = self.root / "books/sample/chapters.yml"
+        path = self.root / "books/sample/chapters/chapters.yml"
         original = path.read_text()
         for namespace in (
             None,
@@ -152,7 +152,7 @@ class LeanManifestTests(unittest.TestCase):
                     expected_files(self.root)
 
     def test_missing_namespace_leaves_sources_unregistered(self) -> None:
-        path = self.root / "books/sample/chapters.yml"
+        path = self.root / "books/sample/chapters/chapters.yml"
         data = yaml.safe_load(path.read_text())
         del data["chapters"][0]["lean_namespace"]
         write_yaml(path, data)

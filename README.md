@@ -11,7 +11,7 @@ errors.
 ## Books
 
 [`config/books.yml`](config/books.yml) is the canonical textbook registry. Book-local
-`chapters.yml` and `sections.yml` files are the canonical contents hierarchy and
+`chapters/chapters.yml` and `sections.yml` files are the canonical contents hierarchy and
 generate LaTeX assembly.
 
 ## Quick start

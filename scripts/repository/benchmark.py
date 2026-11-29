@@ -93,7 +93,7 @@ def synthetic_repository(root: Path, books: int, sections: int) -> None:
         (directory / "book.tex").touch()
         (directory / "references.bib").touch()
         records.append({"slug": slug, "title": f"Book {index}", "label_prefix": f"b{index}", "order": index})
-        (directory / "chapters.yml").write_text(
+        (directory / "chapters/chapters.yml").write_text(
             yaml.safe_dump(
                 {
                     "schema_version": 1,

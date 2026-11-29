@@ -29,6 +29,8 @@ END_APPENDICES = "% END GENERATED APPENDICES"
 BEGIN_METADATA = "% BEGIN GENERATED METADATA"
 END_METADATA = "% END GENERATED METADATA"
 GENERATED_NOTICE = "% Generated from contents manifests; do not edit."
+CONTENTS_MANIFEST = Path("chapters/chapters.yml")
+INDEX_DIRECTORY = "indexes"
 
 
 def _mapping(path: Path) -> dict:
@@ -69,6 +71,8 @@ def _validate_entries(path: Path, field: str, values: list[dict], allowed: set[s
             raise ValueError(f"{prefix}.slug must be lowercase hyphenated text")
         if field == "sections" and slug == "index":
             raise ValueError(f"{prefix}.slug 'index' is reserved for generated assembly")
+        if field != "sections" and slug == INDEX_DIRECTORY:
+            raise ValueError(f"{prefix}.slug {slug!r} is reserved for generated assembly")
         if slug in seen:
             raise ValueError(f"{path}: duplicate {field[:-1]} slug {slug!r}")
         seen.add(slug)
@@ -85,7 +89,7 @@ def _validate_entries(path: Path, field: str, values: list[dict], allowed: set[s
 
 
 def load_book_contents(book_dir: Path) -> tuple[list[dict], list[dict]]:
-    path = book_dir / "chapters.yml"
+    path = book_dir / CONTENTS_MANIFEST
     data = _mapping(path)
     unknown_root = set(data) - {"schema_version", "chapters", "appendices"}
     if unknown_root:
@@ -154,12 +158,16 @@ def section_filenames(section: dict) -> list[str]:
     return [f"{section['slug']}.tex"]
 
 
+def contents_index(kind: str, slug: str) -> Path:
+    return Path(kind) / INDEX_DIRECTORY / f"{slug}.tex"
+
+
 def render_include_block(entries: list[dict], kind: str) -> str:
     begin, end = (BEGIN_CHAPTERS, END_CHAPTERS) if kind == "chapters" else (BEGIN_APPENDICES, END_APPENDICES)
     lines = [begin]
     if kind == "appendices" and entries:
         lines.append(r"\appendix")
-    lines.extend(f"\\include{{{kind}/{entry['slug']}/index}}" for entry in entries)
+    lines.extend(f"\\include{{{contents_index(kind, entry['slug']).with_suffix('').as_posix()}}}" for entry in entries)
     lines.append(end)
     return "\n".join(lines)
 
@@ -232,16 +240,17 @@ def expected_files(book_dir: Path, scope: str = "all", book: dict | None = None)
             END_APPENDICES,
         )
     if scope in {"sec", "all"}:
-        groups = ((chapters, chapter_directory), (appendices, appendix_directory))
-        for entries, directory_for in groups:
+        groups = (("chapters", chapters, chapter_directory), ("appendices", appendices, appendix_directory))
+        for kind, entries, directory_for in groups:
             for entry in entries:
                 directory = directory_for(book_dir, entry)
                 sections = load_sections(directory)
-                expected[directory / "index.tex"] = render_contents_index(book_dir, directory, entry, sections)
+                index = book_dir / contents_index(kind, entry["slug"])
+                expected[index] = render_contents_index(book_dir, directory, entry, sections)
                 expected_sources = {
                     directory / filename for section in sections for filename in section_filenames(section)
                 }
-                actual_sources = {path for path in directory.glob("*.tex") if path.name != "index.tex"}
+                actual_sources = set(directory.glob("*.tex"))
                 missing = sorted(expected_sources - actual_sources)
                 orphaned = sorted(actual_sources - expected_sources)
                 if missing:

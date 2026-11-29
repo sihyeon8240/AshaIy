@@ -14,8 +14,10 @@ if __package__ in (None, ""):
 
 from scripts.books.book_manifest import load_manifest
 from scripts.books.contents_manifest import (
+    INDEX_DIRECTORY,
     appendix_directory,
     chapter_directory,
+    contents_index,
     load_book_contents,
     load_sections,
     section_filenames,
@@ -113,7 +115,9 @@ def bibliography_checks(book_dir: Path, text: str, out: Findings) -> None:
         out.warn(f"{book_dir / 'book.tex'}: \\nocite{{*}} is absent")
 
 
-def check_chapter_index(chapter: Path, book_dir: Path, expected_sources: list[Path], out: Findings) -> None:
+def check_chapter_index(
+    chapter: Path, directory: Path, book_dir: Path, expected_sources: list[Path], out: Findings
+) -> None:
     text = read_text(chapter)
     if len(extract_chapter_titles(text)) != 1:
         out.error(f"{chapter}: expected one chapter declaration")
@@ -121,7 +125,7 @@ def check_chapter_index(chapter: Path, book_dir: Path, expected_sources: list[Pa
     referenced: set[Path] = set()
     ordered_paths: list[Path] = []
     for section in includes(text, chapter, out):
-        base = book_dir if section.startswith(("chapters/", "appendices/")) else chapter.parent
+        base = book_dir if section.startswith(("chapters/", "appendices/")) else directory
         path = tex_path(base, section)
         ordered_paths.append(path)
         referenced.add(path)
@@ -133,8 +137,8 @@ def check_chapter_index(chapter: Path, book_dir: Path, expected_sources: list[Pa
     if resolved_order != expected_order:
         out.error(f"{chapter}: section inputs do not match the canonical sections.yml order")
 
-    section_files = {path for path in chapter.parent.glob("*.tex") if path.name != "index.tex"}
-    parse_section_sources(list(section_files), chapter.parent.name, out)
+    section_files = set(directory.glob("*.tex"))
+    parse_section_sources(list(section_files), directory.name, out)
     for orphan in sorted(section_files - referenced):
         out.error(f"{orphan}: orphan section file")
 
@@ -144,20 +148,20 @@ def check_content_targets(entry: Path, book_dir: Path, kind: str, targets: list[
     referenced_dirs: set[Path] = set()
     for target in targets:
         index = tex_path(book_dir, target)
-        referenced_dirs.add(index.parent)
-        if index.name != "index.tex":
-            out.error(f"{entry}: {label} target is not index.tex: {target}")
+        if index.parent != book_dir / kind / INDEX_DIRECTORY:
+            out.error(f"{entry}: {label} target is outside {kind}/{INDEX_DIRECTORY}/: {target}")
+            continue
+        directory = book_dir / kind / index.stem
+        referenced_dirs.add(directory)
         if not index.is_file():
             continue
         try:
-            sections = load_sections(index.parent)
-            expected_sources = [
-                index.parent / filename for section in sections for filename in section_filenames(section)
-            ]
+            sections = load_sections(directory)
+            expected_sources = [directory / filename for section in sections for filename in section_filenames(section)]
         except ValueError:
             # Manifest errors are reported before inspecting generated indexes.
             expected_sources = []
-        check_chapter_index(index, book_dir, expected_sources, out)
+        check_chapter_index(index, directory, book_dir, expected_sources, out)
 
     return referenced_dirs
 
@@ -166,9 +170,16 @@ def check_content_directories(book_dir: Path, kind: str, referenced_dirs: set[Pa
     label = "chapter" if kind == "chapters" else "appendix"
     content_root = book_dir / kind
     directories = sorted(path for path in content_root.iterdir() if path.is_dir()) if content_root.is_dir() else []
+    expected_indexes = {book_dir / contents_index(kind, directory.name) for directory in referenced_dirs}
+    actual_indexes = set((content_root / INDEX_DIRECTORY).glob("*.tex"))
+    for index in sorted(actual_indexes - expected_indexes):
+        out.error(f"{index}: orphan {label} index")
     for directory in directories:
-        if not (directory / "index.tex").is_file():
-            out.error(f"{directory}: index.tex is missing")
+        if directory.name == INDEX_DIRECTORY:
+            continue
+        index = book_dir / contents_index(kind, directory.name)
+        if not index.is_file():
+            out.error(f"{index}: {label} index is missing")
         if directory not in referenced_dirs:
             out.error(f"{directory}: orphan {label} directory")
         if not CHAPTER_DIRECTORY.fullmatch(directory.name):
@@ -204,18 +215,21 @@ def check_book(book: dict, root: Path, out: Findings) -> None:
 
     chapter_targets = [target for target in entry_targets if target.startswith("chapters/")]
     appendix_targets = [target for target in entry_targets if target.startswith("appendices/")]
-    expected_chapter_targets = [f"chapters/{item['slug']}/index" for item in canonical_chapters]
-    expected_appendix_targets = [f"appendices/{item['slug']}/index" for item in canonical_appendices]
+    expected_chapter_targets = [
+        contents_index("chapters", item["slug"]).with_suffix("").as_posix() for item in canonical_chapters
+    ]
+    expected_appendix_targets = [
+        contents_index("appendices", item["slug"]).with_suffix("").as_posix() for item in canonical_appendices
+    ]
     if chapter_targets != expected_chapter_targets:
         out.error(f"{entry}: chapter includes do not match canonical chapters.yml")
     if appendix_targets != expected_appendix_targets:
         out.error(f"{entry}: appendix includes do not match canonical chapters.yml")
-    referenced_dirs = check_content_targets(entry, book_dir, "chapters", chapter_targets, out)
-    referenced_dirs.update(check_content_targets(entry, book_dir, "appendices", appendix_targets, out))
     for kind, targets in (
         ("chapters", chapter_targets),
         ("appendices", appendix_targets),
     ):
+        referenced_dirs = check_content_targets(entry, book_dir, kind, targets, out)
         check_content_directories(book_dir, kind, referenced_dirs, out)
     bibliography_checks(book_dir, entry_text, out)
 

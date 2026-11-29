@@ -43,7 +43,7 @@ class ProofLinkTests(unittest.TestCase):
             self.books({"slug": "sample", "label_prefix": "sa", "lean_module": "Sample"}),
         )
         self.write_yaml(
-            "books/sample/chapters.yml",
+            "books/sample/chapters/chapters.yml",
             {
                 "schema_version": 1,
                 "chapters": [{"slug": "start", "title": "Start", "lean_namespace": "Start"}],
@@ -182,7 +182,7 @@ class ProofLinkTests(unittest.TestCase):
         expected = []
         for slug in ("zulu", "alpha"):
             self.write_yaml(
-                f"books/{slug}/chapters.yml",
+                f"books/{slug}/chapters/chapters.yml",
                 {
                     "schema_version": 1,
                     "chapters": [
@@ -259,7 +259,7 @@ class ProofLinkTests(unittest.TestCase):
         source.write_text(r"\begin{lemma}\label{sa:lem:extra}Extra.\end{lemma}" + "\n")
         entry = {"id": "sa:lem:extra", "declaration": "Sample.Appendices.Tables.extra"}
         self.write_yaml(
-            "books/sample/chapters.yml",
+            "books/sample/chapters/chapters.yml",
             {
                 "schema_version": 1,
                 "chapters": [{"slug": "start", "title": "Start", "lean_namespace": "Start"}],

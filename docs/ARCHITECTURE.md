@@ -28,14 +28,14 @@ This guide owns structure and file boundaries. Use the
 
 ```text
 config/books.yml
-    -> books/<slug>/chapters.yml
+    -> books/<slug>/chapters/chapters.yml
         -> chapters/<name>/sections.yml
         -> appendices/<name>/sections.yml
             -> section-name.tex
 ```
 
 `config/books.yml` registers textbooks and owns repository-level automation policy.
-Each book's `chapters.yml` contains the canonical ordered `chapters` list and an
+Each book's `chapters/chapters.yml` contains the canonical ordered `chapters` list and an
 optional ordered `appendices` list; both entries have slugs and LaTeX titles.
 Each chapter or appendix `sections.yml` is the canonical ordered list of logical
 section slugs and LaTeX titles. Each logical section has exactly one source
@@ -44,8 +44,9 @@ without numeric prefixes. Chapter and appendix entries may specify a stable
 `lean_namespace` in UpperCamelCase to connect their Lean sources.
 
 The contents generator renders complete `book.tex` files from
-`common/templates/book.tex`, the registry, and `chapters.yml`. It renders chapter
-and appendix `index.tex` files from `sections.yml`, including `\chapter`,
+`common/templates/book.tex`, the registry, and `chapters/chapters.yml`. It renders
+`chapters/indexes/<slug>.tex` and `appendices/indexes/<slug>.tex` from
+`sections.yml`, including `\chapter`,
 `\section`, and literal `\input` commands. Nonempty appendices begin with
 `\appendix` before `\backmatter` and use independent A, B, ... numbering.
 Commit generated assembly so ordinary LaTeX tools can build directly; never
@@ -64,7 +65,7 @@ Keep optional presentation files beside the book entry point; no override
 directory or placeholder files are needed.
 
 Macro manifests and their generated packages live in `styles/`; the book entry
-point, contents manifest, prerequisite policy, and bibliography stay at the root.
+point, prerequisite policy, and bibliography stay at the root.
 
 ### Declarative contents contract
 
@@ -74,7 +75,8 @@ such as `wilson's-theorem`. Titles are nonempty, brace-balanced, single-line
 LaTeX strings. Lists must be nonempty and ordered. Unknown fields, duplicate
 slugs, missing manifests, missing content files, orphan files, and stale generated
 assembly are errors.
-The section slug `index` is reserved for generated assembly.
+The chapter and appendix slug `indexes` is reserved for generated assembly.
+The section slug `index` is also reserved.
 
 Chapter slug `name` owns `chapters/name/`, appendix slug `name` owns
 `appendices/name/`, and section slug `topic` owns `topic.tex`. Reorder through
@@ -211,7 +213,7 @@ Ignored site pages derive from the registry and proof coverage.
 | Files | Owner and location | Git policy |
 |---|---|---|
 | Project logo | `common/styles/logo.sty` and `common/templates/artwork.tex`; website export at `site/assets/ashaiy-logo.svg` | Commit sources and synchronized SVG; keep intermediate output under `build/logo/` |
-| Complete `books/<slug>/book.tex` and chapter/appendix `index.tex` | Contents generator, from manifests and shared templates | Commit; never edit by hand |
+| Complete `books/<slug>/book.tex` and `{chapters,appendices}/indexes/<slug>.tex` | Contents generator, from manifests and shared templates | Commit; never edit by hand |
 | Lean root and book aggregation modules | Lean generator, from the book registry, contents, and topic manifests | Commit; never edit by hand |
 | `common/styles/generated-common-macros.sty` and book-local `styles/generated-book-macros.sty` | `ashaiy macros generate`, from shared and book-local `macros.yml` | Commit with manifests; never edit by hand |
 | `common/styles/generated-theorems.sty` | `ashaiy theorems generate`, from shared `theorems.yml` | Commit with its manifest |
