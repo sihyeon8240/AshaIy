@@ -55,7 +55,7 @@ def main() -> int:
         checks = {
             "Manifest metadata": bool(record),
             "Book structure": bool(entry),
-            "Bibliography": (directory / "references.bib").is_file(),
+            "Bibliography": (directory / "resources/references.bib").is_file(),
         }
 
         chapters, appendices = load_book_contents(directory)

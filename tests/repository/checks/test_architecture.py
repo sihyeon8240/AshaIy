@@ -25,12 +25,13 @@ class ArchitectureTests(unittest.TestCase):
         front = self.book / "overrides"
         chapter.mkdir(parents=True)
         front.mkdir()
+        (self.book / "resources").mkdir()
         (self.book / "generated-indexes/chapters").mkdir(parents=True)
         (self.root / "docs").mkdir()
         (self.root / "docs" / "ARCHITECTURE.md").write_text("contract\n", encoding="utf-8")
         self.write_manifest()
         self.entry(
-            r"\addbibresource{references.bib}"
+            r"\addbibresource{resources/references.bib}"
             "\n"
             r"\include{overrides/cover}"
             "\n"
@@ -54,7 +55,7 @@ class ArchitectureTests(unittest.TestCase):
             "schema_version: 1\nsections:\n  - slug: section\n    title: One\n",
             encoding="utf-8",
         )
-        (self.book / "references.bib").write_text("@book{one, title={One}}\n", encoding="utf-8")
+        (self.book / "resources/references.bib").write_text("@book{one, title={One}}\n", encoding="utf-8")
         (front / "cover.tex").write_text(
             r"\input{cover}" "\n",
             encoding="utf-8",
@@ -134,7 +135,7 @@ class ArchitectureTests(unittest.TestCase):
     def test_reversed_chapter_include_order_is_error(self) -> None:
         self.add_chapter("next")
         self.entry(
-            r"\addbibresource{references.bib}"
+            r"\addbibresource{resources/references.bib}"
             "\n"
             r"\include{generated-indexes/chapters/next}"
             "\n"
@@ -163,7 +164,7 @@ class ArchitectureTests(unittest.TestCase):
 
     def test_chapter_target_must_be_index(self) -> None:
         self.entry(
-            r"\addbibresource{references.bib}"
+            r"\addbibresource{resources/references.bib}"
             "\n"
             r"\include{chapters/start/section}"
             "\n"
@@ -183,7 +184,7 @@ class ArchitectureTests(unittest.TestCase):
         self.assert_error("expected one chapter declaration")
 
     def test_missing_required_bibliography_is_error(self) -> None:
-        (self.book / "references.bib").unlink()
+        (self.book / "resources/references.bib").unlink()
         self.assert_error("required bibliography is missing")
 
     def test_missing_configured_bibliography_is_error(self) -> None:
@@ -198,7 +199,7 @@ class ArchitectureTests(unittest.TestCase):
     def test_duplicate_bibliography_key_is_error(self) -> None:
         (self.book / "second.bib").write_text("@book{one, title={Again}}\n", encoding="utf-8")
         self.entry(
-            r"\addbibresource{references.bib}"
+            r"\addbibresource{resources/references.bib}"
             "\n"
             r"\addbibresource{second.bib}"
             "\n"

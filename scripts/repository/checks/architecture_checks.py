@@ -91,7 +91,7 @@ def includes(text: str, source: Path, out: Findings) -> list[str]:
 
 
 def bibliography_checks(book_dir: Path, text: str, out: Findings) -> None:
-    required = book_dir / "references.bib"
+    required = book_dir / "resources/references.bib"
     if not required.is_file():
         out.error(f"{required}: required bibliography is missing")
         return

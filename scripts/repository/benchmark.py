@@ -91,7 +91,8 @@ def synthetic_repository(root: Path, books: int, sections: int) -> None:
         topic = directory / "chapters/topic"
         topic.mkdir(parents=True)
         (directory / "book.tex").touch()
-        (directory / "references.bib").touch()
+        (directory / "resources").mkdir()
+        (directory / "resources/references.bib").touch()
         records.append({"slug": slug, "title": f"Book {index}", "label_prefix": f"b{index}", "order": index})
         (directory / "chapters/chapters.yml").write_text(
             yaml.safe_dump(

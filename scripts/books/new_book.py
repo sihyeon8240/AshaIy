@@ -63,7 +63,7 @@ def _create_book(slug: str, title: str, *, label_prefix: str | None) -> None:
             "section.tex": introduction / "first-section.tex",
             "chapters.yml": target / CONTENTS_MANIFEST,
             "sections.yml": introduction / "sections.yml",
-            "references.bib": target / "references.bib",
+            "references.bib": target / "resources/references.bib",
         }
         for name, destination in sources.items():
             destination.parent.mkdir(parents=True, exist_ok=True)

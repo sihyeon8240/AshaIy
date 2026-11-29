@@ -80,7 +80,7 @@ def inspect(book: dict, registered: dict[str, set[str]] | None = None) -> dict:
 
     content = "\n".join(source_texts.get(path, "") for path in sections)
     lines = len(content.splitlines())
-    bibliography = len(entry_keys(read(directory / "references.bib")))
+    bibliography = len(entry_keys(read(directory / "resources/references.bib")))
     largest_section = max(
         (
             (

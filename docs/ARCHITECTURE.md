@@ -54,8 +54,8 @@ edit it by hand.
 
 Each section body occupies one `section-name.tex`, containing content and labels
 without chapter/section declarations or package loads. The same rule applies
-to appendices. `references.bib`, macro manifests, and frontmatter overrides
-remain hand-maintained. See the [authoring procedure](writing-guide.md#book-structure-and-manifests).
+to appendices. `resources/references.bib`, macro manifests, and frontmatter
+files are maintained by the book's authors. See the [authoring procedure](writing-guide.md#book-structure-and-manifests).
 
 Book-local `cover.tex` and `preface.tex` may replace the corresponding shared
 presentation templates. These are version-controlled book sources, not
@@ -64,8 +64,8 @@ before `common/templates/`, so absent local files retain the shared defaults.
 Keep optional presentation files beside the book entry point; no override
 directory or placeholder files are needed.
 
-Macro manifests and their generated packages live in `styles/`; the book entry
-point and bibliography stay at the root.
+The book's bibliography, optional macro manifest, and generated macro package
+live in `resources/`. The build entry point `book.tex` lives at the book root.
 
 ### Declarative contents contract
 
@@ -85,7 +85,7 @@ YAML alone; rename slugs and their content paths together, then regenerate.
 
 ## Macro declarations
 
-`common/styles/macros.yml` and optional `books/<slug>/styles/macros.yml` own shared
+`common/styles/macros.yml` and optional `books/<slug>/resources/macros.yml` own shared
 and book-local mathematical declarations. Their committed `generated-common-macros.sty`
 and `generated-book-macros.sty` packages, respectively, and formatter signatures
 derive from the same manifests.
@@ -214,7 +214,7 @@ Ignored site pages derive from the registry and proof coverage.
 | Project logo | `common/styles/logo.sty` and `common/templates/artwork.tex`; website export at `site/assets/ashaiy-logo.svg` | Commit sources and synchronized SVG; keep intermediate output under `build/logo/` |
 | Complete `books/<slug>/book.tex` and `generated-indexes/{chapters,appendices}/<slug>.tex` | Contents generator, from manifests and shared templates | Commit; never edit by hand |
 | Lean project, book, chapter, and appendix aggregation modules | Lean generator, from the book registry, contents, and topic manifests | Commit; never edit by hand |
-| `common/styles/generated-common-macros.sty` and book-local `styles/generated-book-macros.sty` | `ashaiy macros generate`, from shared and book-local `macros.yml` | Commit with manifests; never edit by hand |
+| `common/styles/generated-common-macros.sty` and book-local `resources/generated-book-macros.sty` | `ashaiy macros generate`, from shared and book-local `macros.yml` | Commit with manifests; never edit by hand |
 | `common/styles/generated-theorems.sty` | `ashaiy theorems generate`, from shared `theorems.yml` | Commit with its manifest |
 | Synchronized toolchain, image, and exclusion consumers | `ashaiy config generate`, from `config/` | Commit with the canonical configuration |
 | `site/_data/books.json` and `site/books/*.html` | `ashaiy site generate`, from the registry and proof coverage; JSON owns projected data and HTML files own routing | Ignored; regenerate before local site builds |

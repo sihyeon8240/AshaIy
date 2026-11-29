@@ -81,7 +81,7 @@ class NewBookTests(unittest.TestCase):
         self.assertFalse((target / "overrides").exists())
         self.assertFalse((target / "metadata.tex").exists())
         self.assertFalse((target / "overrides/style.sty").exists())
-        self.assertTrue((target / "references.bib").is_file())
+        self.assertTrue((target / "resources/references.bib").is_file())
         self.assertFalse((target / "formalization.md").exists())
         self.assertIn(
             "nb:sec:first-section",

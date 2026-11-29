@@ -142,7 +142,7 @@ identifier remain visibly paired.
 
 ### Bibliographies and source notes
 
-Each book uses BibLaTeX with the Biber backend. Its `references.bib` file is the
+Each book uses BibLaTeX with the Biber backend. Its `resources/references.bib` file is the
 authoritative bibliography source. `sorting=none` lists entries in citation order.
 The generated backmatter uses `\nocite{*}` to include uncited entries too.
 Use prose or a footnote when no source-note environment is defined.
@@ -253,7 +253,7 @@ explanation/code pairing.
 ### Command ownership
 
 Shared mathematical commands are declared in `common/styles/macros.yml`; book-specific
-additions belong in `books/<slug>/styles/macros.yml`. Check those files before
+additions belong in `books/<slug>/resources/macros.yml`. Check those files before
 introducing or documenting a command, then run `ashaiy macros generate`.
 See [LaTeX macros](macros.md) for argument signatures and generated packages.
 

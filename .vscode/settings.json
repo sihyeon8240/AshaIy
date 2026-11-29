@@ -84,7 +84,7 @@
   "yaml.schemas": {
     "./config/schemas/macros.schema.json": [
       "/common/styles/macros.yml",
-      "/books/*/styles/macros.yml"
+      "/books/*/resources/macros.yml"
     ],
     "./config/schemas/books.schema.json": [
       "/config/books.yml"
