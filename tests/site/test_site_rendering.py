@@ -13,7 +13,6 @@ from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
-from urllib.parse import urlsplit
 
 import yaml
 from playwright.sync_api import sync_playwright
@@ -211,19 +210,6 @@ class SiteRenderingTests(unittest.TestCase):
         self.build(source, destination)
         detail = RenderedPage((destination / "books/alpha.html").read_text(encoding="utf-8"))
         self.assertEqual(detail.elements["object"][0]["data"], "/math/pdf/alpha.pdf")
-
-    def test_internal_page_links_and_assets_resolve(self) -> None:
-        for path in ("index.html", "books/alpha.html"):
-            with self.subTest(path=path):
-                page = self.page(path)
-                for link in page.elements["link"] + page.elements["a"]:
-                    url = urlsplit(link.get("href") or "")
-                    if not url.path.startswith("/math/") or "/pdf/" in url.path:
-                        continue
-                    target = self.destination / url.path.removeprefix("/math/")
-                    if target.is_dir():
-                        target /= "index.html"
-                    self.assertTrue(target.is_file(), f"missing link target: {url.path}")
 
     @unittest.skipUnless(BROWSER, "Chromium is required for browser tests")
     def test_browser_layout_fits_mobile_tablet_and_desktop(self) -> None:

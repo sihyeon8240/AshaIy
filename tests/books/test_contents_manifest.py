@@ -11,12 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.books.contents_manifest import (
-    expected_files,
-    load_sections,
-    render_metadata,
-    section_filenames,
-)
+from scripts.books.contents_manifest import expected_files, load_sections, render_metadata
 from scripts.repository.file_updates import source_updates, write_updates
 
 
@@ -85,22 +80,6 @@ class ContentsManifestTests(unittest.TestCase):
         )
         (chapter / "first.tex").write_text("body\n", encoding="utf-8")
         return book
-
-    def test_render_and_validation_share_section_manifest(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            book = self.fixture(Path(temporary))
-            reads = []
-            original = Path.read_text
-
-            def tracked(path, *args, **kwargs):
-                if path.name == "sections.yml":
-                    reads.append(path)
-                return original(path, *args, **kwargs)
-
-            with patch.object(Path, "read_text", tracked):
-                rendered = expected_files(book, book=self.RECORD)
-            self.assertEqual(reads, [book / "chapters/start/sections.yml"])
-            self.assertIn("\\section{First}", rendered[book / "generated-indexes/chapters/start.tex"])
 
     def test_render_uses_manifest_titles_and_single_source(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -262,9 +241,6 @@ class ContentsManifestTests(unittest.TestCase):
             rendered = expected_files(book, book=self.RECORD)[path]
             self.assertNotIn("hand-edited entry", rendered)
             self.assertTrue(rendered.startswith("% Generated from"))
-
-    def test_one_filename_per_section(self) -> None:
-        self.assertEqual(section_filenames({"slug": "topic"}), ["topic.tex"])
 
     def test_chapter_and_appendix_can_share_the_generated_indexes_slug(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

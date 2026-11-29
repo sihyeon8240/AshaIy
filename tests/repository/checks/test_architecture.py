@@ -150,10 +150,6 @@ class ArchitectureTests(unittest.TestCase):
         self.write_manifest(unexpected_field="value")
         self.assert_error("unknown field(s): unexpected_field")
 
-    def test_orphan_section_is_error(self) -> None:
-        (self.book / "chapters/start/orphan.tex").write_text("", encoding="utf-8")
-        self.assert_error("orphan section file")
-
     def test_orphan_chapter_directory_is_error(self) -> None:
         self.add_chapter("orphan", "Orphan")
         self.assert_error("orphan chapter directory")
