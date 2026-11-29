@@ -28,7 +28,7 @@ class ArchitectureTests(unittest.TestCase):
         (self.book / "resources").mkdir()
         (self.book / "generated-indexes/chapters").mkdir(parents=True)
         (self.root / "docs").mkdir()
-        (self.root / "docs" / "ARCHITECTURE.md").write_text("contract\n", encoding="utf-8")
+        (self.root / "docs" / "architecture.md").write_text("contract\n", encoding="utf-8")
         self.write_manifest()
         self.entry(
             r"\addbibresource{resources/references.bib}"

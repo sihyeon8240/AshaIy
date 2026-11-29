@@ -64,7 +64,7 @@ and releases. Choose required checks by
 - `docs/`: architecture, contribution, authoring, and maintenance guides
 
 CLI build output belongs under ignored `build/`; LaTeX Workshop uses
-ignored `vscode-build/`. See the [repository architecture](docs/ARCHITECTURE.md)
+ignored `vscode-build/`. See the [repository architecture](docs/architecture.md)
 for file ownership, assembly rules, metadata, and generated files.
 
 ## Formal verification

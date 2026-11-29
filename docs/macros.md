@@ -10,7 +10,7 @@ the same definitions and argument signatures.
 
 Edit manifests and commit their generated packages together. Create a book-local
 manifest only when needed, and remove its package when removing the manifest.
-See [architecture](ARCHITECTURE.md#macro-declarations) for package loading and
+See [architecture](architecture.md#macro-declarations) for package loading and
 shared-style ownership.
 
 Shared and book-local packages use distinct filenames because LaTeX identifies

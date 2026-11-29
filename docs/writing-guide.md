@@ -43,8 +43,8 @@ manifests. Edit the manifests to change the assembly.
 
 Keep slugs stable when changing titles or reading order. Set a stable
 UpperCamelCase `lean_namespace` before adding a chapter or appendix's Lean
-sources. See [assembly ownership](ARCHITECTURE.md#book-assembly-and-file-responsibilities)
-and [naming](ARCHITECTURE.md#naming-conventions).
+sources. See [assembly ownership](architecture.md#book-assembly-and-file-responsibilities)
+and [naming](architecture.md#naming-conventions).
 
 ### Contents manifests and metadata
 
@@ -67,7 +67,7 @@ When slug initials collide with an existing label prefix, pass
 For `config/books.yml` edits, follow the
 [registry synchronization steps](site-metadata.md#registry-fields), including
 configuration and assembly generation. Optional frontmatter overrides follow
-[architecture](ARCHITECTURE.md#book-assembly-and-file-responsibilities).
+[architecture](architecture.md#book-assembly-and-file-responsibilities).
 
 For example, to add a chapter to an existing book, append this entry to its
 `chapters/chapters.yml` under the `chapters` key:
@@ -136,7 +136,7 @@ unchecked Lean `axiom`.
 New labels use `<course-prefix>:<type>:<descriptive-name>`. Use the owning
 book's `label_prefix` from `config/books.yml`; do not copy a repository-wide prefix list
 into documentation. The supported label syntax and structural policy are defined
-in [the architecture guide](ARCHITECTURE.md#labels).
+in [the architecture guide](architecture.md#labels).
 Preserve existing labels. Only replace a duplicate or broken label and update every
 reference. Put a numbered environment's `\label` on the same source line as its
 `\begin{...}` declaration so that the environment and its repository-global

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the policies documented in docs/ARCHITECTURE.md."""
+"""Validate the policies documented in docs/architecture.md."""
 
 from __future__ import annotations
 
@@ -228,8 +228,8 @@ def check_book(book: dict, root: Path, out: Findings) -> None:
 
 def validate_repository(root: Path = ROOT) -> Findings:
     out = Findings()
-    if not (root / "docs/ARCHITECTURE.md").is_file():
-        out.error("docs/ARCHITECTURE.md is missing")
+    if not (root / "docs/architecture.md").is_file():
+        out.error("docs/architecture.md is missing")
 
     try:
         manifest = load_manifest(path=root / "config/books.yml", repository_root=root)

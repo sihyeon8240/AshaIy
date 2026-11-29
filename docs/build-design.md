@@ -1,6 +1,6 @@
 # Automation design decisions
 
-[Architecture](ARCHITECTURE.md) owns file boundaries, the
+[Architecture](architecture.md) owns file boundaries, the
 [developer workflow](developer-workflow.md) owns commands, and the
 [maintainer guide](maintainer-guide.md) owns publication and recovery.
 This guide records decisions and the evidence needed to reconsider them.

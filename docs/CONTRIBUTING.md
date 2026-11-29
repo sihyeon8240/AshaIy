@@ -44,7 +44,7 @@ and source or rights information for new material. Do not commit build output.
 ### Authoring conventions
 
 Follow the [writing guide](writing-guide.md) for LaTeX and mathematical prose,
-and [architecture](ARCHITECTURE.md) for file ownership and generated sources.
+and [architecture](architecture.md) for file ownership and generated sources.
 
 #### Blank lines and end-of-file newlines
 

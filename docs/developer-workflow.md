@@ -1,6 +1,6 @@
 # Developer workflow
 
-Use this guide for everyday commands. [Architecture](ARCHITECTURE.md) owns file
+Use this guide for everyday commands. [Architecture](architecture.md) owns file
 and configuration boundaries; [Contributing](CONTRIBUTING.md#validation-by-change-category)
 owns required checks; the [maintainer guide](maintainer-guide.md) owns publication
 and recovery.
@@ -123,7 +123,7 @@ none unless `--release-book <slug>` requests a build-eligible target.
 The JSON explains selection and reports `working_tree_dirty`. Diffs cover
 committed changes through HEAD, while metadata comes from the checkout; use a
 clean tree for a CI-equivalent plan. Planning neither runs checks nor determines
-release eligibility. See [automation ownership](ARCHITECTURE.md#repository-automation-modules).
+release eligibility. See [automation ownership](architecture.md#repository-automation-modules).
 
 ## CLI command interface
 
@@ -225,7 +225,7 @@ interface through the public CLI.
 with the shared configuration and the selected image. The actual image identity
 distinguishes rebuilt local tags. Profiles never rewrite the reviewed image pin
 or replace the default VS Code container. Their effective configurations and
-preparation lock live in the [host cache](ARCHITECTURE.md#generated-files-and-local-outputs).
+preparation lock live in the [host cache](architecture.md#generated-files-and-local-outputs).
 Docker must have local access to the checkout.
 
 Container homes survive stops and restarts, but rebuilding a container discards

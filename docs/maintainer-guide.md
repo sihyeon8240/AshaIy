@@ -1,7 +1,7 @@
 # Maintainer guide
 
 This guide owns review, publication, and recovery. Use
-[architecture](ARCHITECTURE.md) for file ownership,
+[architecture](architecture.md) for file ownership,
 [the developer workflow](developer-workflow.md) for release preparation, and
 [book registry and site guide](site-metadata.md) for metadata and local previews.
 
@@ -15,7 +15,7 @@ unnecessary rewrites, alongside the requirements below.
 - The batch is manageable to review; unrelated changes use separate commits,
   large or risky changes use separate PRs, and parts needed for one coherent
   result stay together.
-- Generated files follow the [storage and tracking policy](ARCHITECTURE.md#generated-files-and-local-outputs); no build artifacts or local-only assets are added.
+- Generated files follow the [storage and tracking policy](architecture.md#generated-files-and-local-outputs); no build artifacts or local-only assets are added.
 - Mathematics, includes, labels, citations, metadata ownership, and rights are correct.
 - The checks required by [Contributing](CONTRIBUTING.md#validation-by-change-category) passed; unavailable checks are explained.
 - Warnings and intentional limitations are stated.
@@ -392,7 +392,7 @@ Keep default workflow token permissions read-only; workflows declare their own
 writes. There are no automatic approval or merge steps. Use GitHub's
 **Automatically delete head branches** setting for merged PRs.
 Changed-path and source/PDF baseline ownership is documented in
-[architecture](ARCHITECTURE.md#repository-automation-modules); source selection
+[architecture](architecture.md#repository-automation-modules); source selection
 can omit Lean setup for non-Lean changes while keeping other checks enabled.
 
 ### Toolchain updates

@@ -311,7 +311,7 @@ chapter without a Lean directory. An existing empty directory may use `modules: 
 When removing the last topic, also remove its generated aggregation file.
 Import required results explicitly inside topic sources; these imports determine
 dependencies and must remain acyclic. Do not create empty topic placeholders.
-See the [architecture contract](ARCHITECTURE.md) for
+See the [architecture contract](architecture.md) for
 manifest validation and generated-file ownership.
 
 Module paths and declaration namespaces are separate. For example,

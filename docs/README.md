@@ -9,7 +9,7 @@ walkthroughs in commits and code.
 
 | Guide | Owns |
 |---|---|
-| [Repository architecture](ARCHITECTURE.md) | File ownership, naming, configuration sources, and generated-file boundaries. |
+| [Repository architecture](architecture.md) | File ownership, naming, configuration sources, and generated-file boundaries. |
 | [Automation design decisions](build-design.md) | Pattern tradeoffs, measured alternatives, atomicity, build identity, and scaling criteria. |
 | [Contributing](CONTRIBUTING.md) | Change boundaries, required validation, rights, and commit conventions. |
 | [Textbook writing](writing-guide.md) | LaTeX authoring and the presentation of mathematical prose and Lean code. |
@@ -29,7 +29,7 @@ The [test guide](../tests/README.md) explains focused runs, fixtures, coverage,
 and tool-dependent skips. [AGENTS.md](../AGENTS.md) contains automated-agent
 instructions. PR and PDF-snapshot README templates live under `.github/`.
 
-When documents appear to disagree, follow [Repository architecture](ARCHITECTURE.md)
+When documents appear to disagree, follow [Repository architecture](architecture.md)
 for structural policy and `config/books.yml` for current book metadata and automation
 flags. Treat `scripts/ashaiy` and `ashaiy --help` as the current public command interface,
 then update stale prose rather than preserving a contradiction.

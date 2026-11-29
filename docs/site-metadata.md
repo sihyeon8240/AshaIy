@@ -85,7 +85,7 @@ rounded to one decimal place. When no theorem-like environments exist, both the
 linked count and percentage are zero.
 
 Release links open GitHub Releases. Site links use the repository URL from
-`site/_config.yml`. See [architecture](ARCHITECTURE.md#metadata-and-automation)
+`site/_config.yml`. See [architecture](architecture.md#metadata-and-automation)
 for metadata ownership.
 
 ## PDF snapshot URLs
