@@ -1,0 +1,6 @@
+[environment]
+python-version = "3.14"
+
+[terminal]
+error-on-warning = true
+output-format = "concise"

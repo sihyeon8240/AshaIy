@@ -165,18 +165,19 @@ def rendered_consumers(root: Path = ROOT, *, image: str | None = None) -> dict[P
         rf'\g<1>"v{toolchain["LEAN_VERSION"]}"',
         lakefile,
     )
-    pyproject = root / "pyproject.toml"
+    pyproject = root / "config/pyproject.toml"
     pyproject_text = replace_once(
         read_text(pyproject),
         r'^(target-version\s*=\s*)"py[0-9]+"$',
         rf'\g<1>"py{toolchain["PYTHON_SERIES"].replace(".", "")}"',
         pyproject,
     )
-    pyproject_text = replace_once(
-        pyproject_text,
+    ty_config = root / "config/ty.toml"
+    ty_text = replace_once(
+        read_text(ty_config),
         r'^(python-version\s*=\s*)"[0-9.]+"$',
         rf'\g<1>"{toolchain["PYTHON_SERIES"]}"',
-        pyproject,
+        ty_config,
     )
     requirements = python_requirements(root, toolchain)
     ignore_updates = rendered_ignore_consumers(root)
@@ -204,6 +205,7 @@ def rendered_consumers(root: Path = ROOT, *, image: str | None = None) -> dict[P
         lakefile: lake_text,
         root / ".github/requirements-ci.txt": requirements,
         pyproject: pyproject_text,
+        ty_config: ty_text,
     }
 
 

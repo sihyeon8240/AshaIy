@@ -30,7 +30,8 @@ ROOT = Path(__file__).resolve().parents[3]
 def check_repository_files() -> None:
     required = (
         "scripts/ashaiy",
-        "pyproject.toml",
+        "config/pyproject.toml",
+        "config/ty.toml",
         "config/container-image.txt",
         "config/toolchain.env",
         "README.md",

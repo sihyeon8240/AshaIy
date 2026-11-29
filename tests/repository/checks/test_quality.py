@@ -63,8 +63,7 @@ class SchemaQualityTests(unittest.TestCase):
             root = Path(temporary)
             for directory in ("scripts", "tests", "config", ".vscode"):
                 (root / directory).mkdir()
-            copy_file(ROOT / "pyproject.toml", root / "pyproject.toml")
-            (root / "config").mkdir(exist_ok=True)
+            copy_file(ROOT / "config/ty.toml", root / "config/ty.toml")
             (root / "config/schema-associations.json").write_text('{"schema_version": 1, "yaml": {}, "json": {}}\n')
             (root / "scripts/__init__.py").touch()
             (root / "tests/__init__.py").touch()

@@ -16,6 +16,7 @@ This guide owns structure and file boundaries. Use the
 
 - `books/` contains each textbook's entry point, metadata, frontmatter customizations, chapters, optional appendices, and bibliography.
 - `common/` contains shared publishing infrastructure: styles, assets, and reusable templates. It does not contain book-specific mathematical sections.
+- `config/` contains shared tool settings, automation policy, and validation schemas.
 - `scripts/` contains repository automation for discovering, building, checking, packaging, and maintaining books.
 - `docs/` contains the [documentation map](README.md) and task-specific guides.
 - `tests/` contains the Python unit-test suite for repository automation.
@@ -134,7 +135,7 @@ config/books.yml           -> VS Code task and GitHub issue-form book choices
 These files are the canonical repository configuration. Run `ashaiy config generate` after
 editing them to synchronize format-specific consumers, including
 `lean/lean-toolchain`, `lean/lakefile.toml`, `.github/requirements-ci.txt`,
-`pyproject.toml`, and `.devcontainer/devcontainer.json`. `ashaiy config check`
+`config/pyproject.toml`, `config/ty.toml`, and `.devcontainer/devcontainer.json`. `ashaiy config check`
 fails on drift.
 
 Commit synchronized consumers, including `config/generated/`, with their sources.
@@ -162,7 +163,7 @@ glob exclusions belong in `config/ignore-patterns.yml`.
 | Runtime readers | Shell/Python tools and image jobs read canonical configuration directly when execution can supply the value. |
 | Complete generated files | Toolchain pins, CI requirements, exclusion lists, and publication version macros remain committed outputs for tools that consume those file formats directly. |
 | Mixed editor/container files | Synchronization owns the image, cache volume mounts, book choices, and configured editor fields; remaining user-maintained settings and unrelated mounts are preserved. |
-| Mixed TOML files | Synchronization owns the Lean dependency revision and Python versions for Ruff and ty; package metadata, Lean options, and check policy remain hand-maintained. |
+| Mixed TOML files | Synchronization owns the Lean dependency revision and Python versions for Ruff and ty; Lean options and check policy remain hand-maintained. |
 
 VS Code search and Explorer use Git ignore files. The `vscode-cache` exclusion
 profile owns watcher, Pylance exclusion, and Workshop root-search globs; these

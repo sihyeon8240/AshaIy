@@ -22,10 +22,3 @@ skip_empty = true
 
 [tool.coverage.html]
 directory = "${ASHAIY_TEST_ROOT?}/.cache/coverage/html"
-
-[tool.ty.environment]
-python-version = "3.14"
-
-[tool.ty.terminal]
-error-on-warning = true
-output-format = "concise"

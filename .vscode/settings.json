@@ -28,6 +28,7 @@
     "files.trimTrailingWhitespace": false,
     "editor.wordWrap": "on"
   },
+  "ruff.configuration": "${workspaceFolder}/config/pyproject.toml",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.rulers": [

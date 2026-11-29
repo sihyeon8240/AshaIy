@@ -432,7 +432,7 @@ dependencies retain the binary-wheel requirement, without runtime build tools.
 
 Python type checks use the pinned Rust-based `ty` binary. `check_quality.py`
 selects both `scripts/` and `tests/`, the active interpreter, and the shared
-`pyproject.toml`; warnings fail alongside errors. The Python target follows
+`config/ty.toml`; warnings fail alongside errors. The Python target follows
 `config/toolchain.env`. No Rust compiler or separate Node runtime is needed for
 type checking in development or CI images.
 

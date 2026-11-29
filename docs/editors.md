@@ -55,9 +55,10 @@ the Dev Container CLI without VS Code. No second native TeX or Lean installation
 is required. Container logs go to stderr, leaving command stdout available for
 editor integrations. Keep build output and caches at their designated paths.
 
-Use `.editorconfig`, `pyproject.toml`, and the public format commands as
+Use `.editorconfig`, `config/pyproject.toml`, and the public format commands as
 the authoring policy. An editor's save hook should run the same formatter with
-the same options, including Ruff's safe fixes before formatting. shfmt takes its
+the same options, including Ruff's safe fixes before formatting. Point Ruff's
+editor configuration at `config/pyproject.toml`. shfmt takes its
 shell options from `.editorconfig`. Search and language-server exclusions remain
 editor-specific; configure them using that editor's documented syntax.
 

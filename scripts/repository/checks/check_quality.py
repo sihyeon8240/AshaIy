@@ -74,6 +74,8 @@ def main() -> int:
             ROOT,
             "ty",
             "check",
+            "--config-file",
+            "config/ty.toml",
             "--python",
             sys.executable,
             "scripts",

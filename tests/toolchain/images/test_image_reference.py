@@ -145,7 +145,8 @@ class ConfigurationTests(unittest.TestCase):
         )
         shutil.copy(ROOT / "lean/lean-toolchain", root / "lean/lean-toolchain")
         shutil.copy(ROOT / "lean/lakefile.toml", root / "lean/lakefile.toml")
-        shutil.copy(ROOT / "pyproject.toml", root / "pyproject.toml")
+        shutil.copy(ROOT / "config/pyproject.toml", root / "config/pyproject.toml")
+        shutil.copy(ROOT / "config/ty.toml", root / "config/ty.toml")
         shutil.copy(ROOT / "lean/lake-manifest.json", root / "lean/lake-manifest.json")
         shutil.copy(
             ROOT / "common/templates/formalization-versions.tex",

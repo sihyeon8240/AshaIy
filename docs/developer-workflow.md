@@ -389,7 +389,9 @@ stops at the first failure. Review formatter diffs before committing.
 | `py` | `scripts/` and `tests/`; Ruff also removes redundant parentheses, flags consecutive nested context managers, and formats Python examples in docstrings |
 | `sh` | Shell files throughout `scripts/`; shfmt's Bash variant, two-space indentation, indented case clauses, and spaces after redirection operators |
 
-Ruff reads `pyproject.toml`, and shfmt reads the shell section of `.editorconfig`.
+The CLI passes `config/pyproject.toml` to Ruff. For direct Ruff calls from the
+repository root, use `--config config/pyproject.toml`. shfmt reads the shell
+section of `.editorconfig`.
 
 `--file <path>` selects one existing, nonignored source inside the checkout,
 including an untracked draft. It requires one language scope and the matching
