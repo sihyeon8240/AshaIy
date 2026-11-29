@@ -1,0 +1,11 @@
+-- Generated from Lean module manifests; do not edit.
+
+module
+
+public import Textbooks.ElementaryNumberTheory.Chapters.TheTheoryOfCongruences.Congruences
+public import Textbooks.ElementaryNumberTheory.Chapters.TheTheoryOfCongruences.ResidueSystems
+public import Textbooks.ElementaryNumberTheory.Chapters.TheTheoryOfCongruences.DigitTests
+public import Textbooks.ElementaryNumberTheory.Chapters.TheTheoryOfCongruences.PositionalRepresentation
+public import Textbooks.ElementaryNumberTheory.Chapters.TheTheoryOfCongruences.LinearCongruences
+public import Textbooks.ElementaryNumberTheory.Chapters.TheTheoryOfCongruences.ChineseRemainder
+public import Textbooks.ElementaryNumberTheory.Chapters.TheTheoryOfCongruences.LinearSystems

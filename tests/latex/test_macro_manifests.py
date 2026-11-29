@@ -101,7 +101,7 @@ class MacroManifestTests(unittest.TestCase):
 
     def write_book(self, slug: str, count: int) -> None:
         write_yaml(
-            self.root / "books" / slug / "styles/macros.yml",
+            self.root / "books" / slug / "resources/macros.yml",
             {
                 "schema_version": 1,
                 "macros": {
@@ -220,7 +220,7 @@ class MacroManifestTests(unittest.TestCase):
         for entry in invalid:
             with self.subTest(entry=entry):
                 write_yaml(
-                    self.root / "books/beta/styles/macros.yml",
+                    self.root / "books/beta/resources/macros.yml",
                     {"schema_version": 1, "macros": {"Broken": entry}},
                 )
                 with self.assertRaises(ValueError):
@@ -228,7 +228,7 @@ class MacroManifestTests(unittest.TestCase):
                 self.assertEqual({path: path.read_bytes() for path in targets}, originals)
 
     def test_duplicate_names_reserved_names_and_owners_are_rejected(self) -> None:
-        path = self.root / "books/alpha/styles/macros.yml"
+        path = self.root / "books/alpha/resources/macros.yml"
         for name in (
             "R",
             "Gamma",
@@ -308,7 +308,8 @@ class MacroManifestTests(unittest.TestCase):
         self.prepare_formatter()
         source = self.root / "books/alpha/draft.tex"
         source.write_text(r"$\Local xy$" + "\n")
-        self.assertEqual(self.run_format("--file", str(source)).returncode, 0)
+        formatted = self.run_format("--file", str(source))
+        self.assertEqual(formatted.returncode, 0, formatted.stderr)
         cached = self.run_format("--file", str(source), "--check")
         self.assertEqual(cached.returncode, 0, cached.stderr)
         self.assertIn("1 cached", cached.stdout)
@@ -395,7 +396,7 @@ class MacroManifestTests(unittest.TestCase):
         )
         self.write_book("alpha", 2)
         self.write_book("beta", 3)
-        beta = self.root / "books/beta/styles" / BOOK_GENERATED_NAME
+        beta = self.root / "books/beta/resources" / BOOK_GENERATED_NAME
         original = beta.read_bytes()
         command = [sys.executable, str(self.root / "scripts/ashaiy"), "macros"]
         generated = subprocess.run(
@@ -441,7 +442,7 @@ class MacroManifestTests(unittest.TestCase):
         lines = [
             r"\documentclass{article}",
             r"\usepackage{amsmath,amssymb,mathtools,generated-common-macros}",
-            rf"\usepackage{{styles/{local_package}}}",
+            rf"\usepackage{{resources/{local_package}}}",
             r"\DeclarePairedDelimiter{\OldAbs}{\lvert}{\rvert}",
             r"\DeclarePairedDelimiterX{\OldInner}[2]{\langle}{\rangle}{#1,#2}",
             r"\newcommand{\OldWithDefault}[2][z]{#1+#2}",

@@ -1,0 +1,12 @@
+-- Generated from Lean module manifests; do not edit.
+
+module
+
+public import Textbooks.LinearAlgebra.Chapters.EigenvectorsAndEigenvalues.Eigenvectors
+public import Textbooks.LinearAlgebra.Chapters.EigenvectorsAndEigenvalues.Diagonalization
+public import Textbooks.LinearAlgebra.Chapters.EigenvectorsAndEigenvalues.CharacteristicPolynomial
+public import Textbooks.LinearAlgebra.Chapters.EigenvectorsAndEigenvalues.SymmetricEigenvectors
+public import Textbooks.LinearAlgebra.Chapters.EigenvectorsAndEigenvalues.SpectralBasis
+public import Textbooks.LinearAlgebra.Chapters.EigenvectorsAndEigenvalues.SpectralMatrices
+public import Textbooks.LinearAlgebra.Chapters.EigenvectorsAndEigenvalues.QuadraticExtrema
+public import Textbooks.LinearAlgebra.Chapters.EigenvectorsAndEigenvalues.Unitary

@@ -19,6 +19,7 @@ from scripts.repository.source_reads import read_text, reuse_source_reads
 ROOT = Path(__file__).resolve().parents[2]
 COMMON_GENERATED_NAME = "generated-common-macros.sty"
 BOOK_GENERATED_NAME = "generated-book-macros.sty"
+BOOK_MACRO_MANIFEST = Path("resources/macros.yml")
 
 
 @dataclass(frozen=True)
@@ -59,10 +60,11 @@ class MacroRepository:
             ]
             if book is not None:
                 book_root = self.root / "books" / book
-                path = book_root / "styles/macros.yml"
-                generated = book_root / "styles" / BOOK_GENERATED_NAME
+                path = book_root / BOOK_MACRO_MANIFEST
+                generated = path.with_name(BOOK_GENERATED_NAME)
                 if path.is_file():
-                    manifests.append((path, generated, "styles/generated-book-macros"))
+                    package = generated.relative_to(book_root).with_suffix("").as_posix()
+                    manifests.append((path, generated, package))
                 elif generated.exists():
                     raise ValueError(f"{generated}: generated macros have no macros.yml owner")
             commands = dict(BUILTIN_COMMANDS)
@@ -113,7 +115,7 @@ def _generate(*, book: str | None, check: bool, root: Path) -> int:
         if book is not None and book not in books:
             raise ValueError(f"unknown macro book: {book}")
         registered = set(books)
-        for path in (root / "books").glob("*/styles/macros.yml"):
+        for path in (root / "books").glob(f"*/{BOOK_MACRO_MANIFEST.as_posix()}"):
             if path.parents[1].name not in registered:
                 raise ValueError(f"{path}: macro manifest belongs to an unregistered book")
         updates = dict(repository.registry(check=False).updates)

@@ -16,6 +16,7 @@ from scripts.latex.latex_scan import (
 )
 from scripts.latex.latex_titles import tex_text
 from scripts.repository.config.validation_patterns import validation_pattern
+from scripts.repository.file_updates import observe_source
 from scripts.repository.source_reads import field_mapping, read_text, read_yaml
 
 SCHEMA_VERSION = 1
@@ -29,21 +30,24 @@ END_APPENDICES = "% END GENERATED APPENDICES"
 BEGIN_METADATA = "% BEGIN GENERATED METADATA"
 END_METADATA = "% END GENERATED METADATA"
 GENERATED_NOTICE = "% Generated from contents manifests; do not edit."
+CHAPTERS_MANIFEST = Path("chapters/chapters.yml")
+APPENDICES_MANIFEST = Path("appendices/appendices.yml")
+INDEX_DIRECTORY = "generated-indexes"
 
 
-def _mapping(path: Path) -> dict:
+def _entries(path: Path, field: str, allowed: set[str], *, optional: bool = False) -> list[dict]:
     try:
         value = read_yaml(path)
     except (OSError, UnicodeError, yaml.YAMLError) as error:
+        if optional and isinstance(error, FileNotFoundError) and not path.is_symlink():
+            observe_source(path, None)
+            return []
         raise ValueError(f"{path}: cannot read YAML: {error}") from error
-    value = field_mapping(value, f"{path}: root")
-    if type(value.get("schema_version")) is not int or value["schema_version"] != SCHEMA_VERSION:
+    data = field_mapping(value, f"{path}: root")
+    if type(data.get("schema_version")) is not int or data["schema_version"] != SCHEMA_VERSION:
         raise ValueError(f"{path}: schema_version must be {SCHEMA_VERSION}")
-    return value
-
-
-def _entries(path: Path, field: str, allowed: set[str]) -> list[dict]:
-    data = _mapping(path)
+    if field == "chapters" and "appendices" in data:
+        raise ValueError(f"{path}: move the appendices list to {APPENDICES_MANIFEST}")
     unknown_root = set(data) - {"schema_version", field}
     if unknown_root:
         raise ValueError(f"{path}: unknown field(s): {', '.join(sorted(unknown_root))}")
@@ -51,7 +55,7 @@ def _entries(path: Path, field: str, allowed: set[str]) -> list[dict]:
     if not isinstance(values, list) or not values:
         raise ValueError(f"{path}: {field} must be a non-empty list")
     _validate_entries(path, field, values, allowed)
-    return values
+    return cast(list[dict], values)
 
 
 def _validate_entries(path: Path, field: str, values: list[dict], allowed: set[str]) -> None:
@@ -84,40 +88,33 @@ def _validate_entries(path: Path, field: str, values: list[dict], allowed: set[s
             raise ValueError(f"{prefix}.title must be a non-empty, balanced single-line string")
 
 
-def load_book_contents(book_dir: Path) -> tuple[list[dict], list[dict]]:
-    path = book_dir / "chapters.yml"
-    data = _mapping(path)
-    unknown_root = set(data) - {"schema_version", "chapters", "appendices"}
-    if unknown_root:
-        raise ValueError(f"{path}: unknown field(s): " + ", ".join(sorted(unknown_root)))
+def valid_lean_namespace(namespace: str) -> bool:
+    return (
+        LEAN_NAMESPACE.fullmatch(namespace) is not None
+        and namespace not in {"All", "Appendices"}
+        and re.fullmatch(validation_pattern("reserved_lean_namespace"), namespace) is None
+    )
 
-    chapters = data.get("chapters")
-    appendices = data.get("appendices", [])
-    for field, values, required in (
-        ("chapters", chapters, True),
-        ("appendices", appendices, False),
-    ):
-        if not isinstance(values, list) or (required and not values):
-            raise ValueError(f"{path}: {field} must be a non-empty list")
-        if not required and "appendices" in data and not values:
-            raise ValueError(f"{path}: appendices must be a non-empty list when present")
-        _validate_entries(path, field, values, {"slug", "title", "lean_namespace"})
-        namespaces: set[str] = set()
-        for item in values:
-            if "lean_namespace" not in item:
-                continue
-            namespace = item["lean_namespace"]
-            if (
-                not isinstance(namespace, str)
-                or not LEAN_NAMESPACE.fullmatch(namespace)
-                or namespace in {"All", "Appendices"}
-                or re.fullmatch(validation_pattern("reserved_lean_namespace"), namespace)
-            ):
-                raise ValueError(f"{path}: invalid lean_namespace: {namespace!r}")
-            if namespace in namespaces:
-                raise ValueError(f"{path}: duplicate lean_namespace: {namespace}")
-            namespaces.add(namespace)
-    return cast(list[dict], chapters), cast(list[dict], appendices)
+
+def _content_entries(path: Path, field: str, *, optional: bool = False) -> list[dict]:
+    entries = _entries(path, field, {"slug", "title", "lean_namespace"}, optional=optional)
+    namespaces: set[str] = set()
+    for entry in entries:
+        if "lean_namespace" not in entry:
+            continue
+        namespace = entry["lean_namespace"]
+        if not isinstance(namespace, str) or not valid_lean_namespace(namespace):
+            raise ValueError(f"{path}: invalid lean_namespace: {namespace!r}")
+        if namespace in namespaces:
+            raise ValueError(f"{path}: duplicate lean_namespace: {namespace}")
+        namespaces.add(namespace)
+    return entries
+
+
+def load_book_contents(book_dir: Path) -> tuple[list[dict], list[dict]]:
+    chapters = _content_entries(book_dir / CHAPTERS_MANIFEST, "chapters")
+    appendices = _content_entries(book_dir / APPENDICES_MANIFEST, "appendices", optional=True)
+    return chapters, appendices
 
 
 def load_chapters(book_dir: Path) -> list[dict]:
@@ -137,21 +134,12 @@ def appendix_directory(book_dir: Path, appendix: dict) -> Path:
     return book_dir / "appendices" / appendix["slug"]
 
 
-def proof_index_paths(book_dir: Path) -> list[Path]:
-    """Return chapter and appendix proof indexes in contents order."""
-    chapters, appendices = load_book_contents(book_dir)
-    return [
-        directory_for(book_dir, entry) / "proofs.yml"
-        for entries, directory_for in (
-            (chapters, chapter_directory),
-            (appendices, appendix_directory),
-        )
-        for entry in entries
-    ]
-
-
 def section_filenames(section: dict) -> list[str]:
     return [f"{section['slug']}.tex"]
+
+
+def contents_index(kind: str, slug: str) -> Path:
+    return Path(INDEX_DIRECTORY) / kind / f"{slug}.tex"
 
 
 def render_include_block(entries: list[dict], kind: str) -> str:
@@ -159,7 +147,7 @@ def render_include_block(entries: list[dict], kind: str) -> str:
     lines = [begin]
     if kind == "appendices" and entries:
         lines.append(r"\appendix")
-    lines.extend(f"\\include{{{kind}/{entry['slug']}/index}}" for entry in entries)
+    lines.extend(f"\\include{{{contents_index(kind, entry['slug']).with_suffix('').as_posix()}}}" for entry in entries)
     lines.append(end)
     return "\n".join(lines)
 
@@ -232,16 +220,17 @@ def expected_files(book_dir: Path, scope: str = "all", book: dict | None = None)
             END_APPENDICES,
         )
     if scope in {"sec", "all"}:
-        groups = ((chapters, chapter_directory), (appendices, appendix_directory))
-        for entries, directory_for in groups:
+        groups = (("chapters", chapters, chapter_directory), ("appendices", appendices, appendix_directory))
+        for kind, entries, directory_for in groups:
             for entry in entries:
                 directory = directory_for(book_dir, entry)
                 sections = load_sections(directory)
-                expected[directory / "index.tex"] = render_contents_index(book_dir, directory, entry, sections)
+                index = book_dir / contents_index(kind, entry["slug"])
+                expected[index] = render_contents_index(book_dir, directory, entry, sections)
                 expected_sources = {
                     directory / filename for section in sections for filename in section_filenames(section)
                 }
-                actual_sources = {path for path in directory.glob("*.tex") if path.name != "index.tex"}
+                actual_sources = set(directory.glob("*.tex"))
                 missing = sorted(expected_sources - actual_sources)
                 orphaned = sorted(actual_sources - expected_sources)
                 if missing:
@@ -260,6 +249,6 @@ def expected_files(book_dir: Path, scope: str = "all", book: dict | None = None)
                     )
                     if declaration:
                         command = declaration.group(1)
-                        manifest = "chapters.yml" if command == "chapter" else "sections.yml"
+                        manifest = f"{kind}.yml" if command == "chapter" else "sections.yml"
                         raise ValueError(f"{source}: {command} declarations belong in {manifest}")
     return expected

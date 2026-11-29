@@ -11,12 +11,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.books.contents_manifest import (
-    expected_files,
-    load_sections,
-    render_metadata,
-    section_filenames,
-)
+from scripts.books.contents_manifest import expected_files, load_sections, render_metadata
+from scripts.repository.file_updates import source_updates, write_updates
 
 
 class ContentsManifestTests(unittest.TestCase):
@@ -66,7 +62,7 @@ class ContentsManifestTests(unittest.TestCase):
         book = root / "book"
         chapter = book / "chapters/start"
         chapter.mkdir(parents=True)
-        (book / "chapters.yml").write_text(
+        (book / "chapters/chapters.yml").write_text(
             "schema_version: 1\nchapters:\n  - slug: start\n    title: Start\n",
             encoding="utf-8",
         )
@@ -85,29 +81,13 @@ class ContentsManifestTests(unittest.TestCase):
         (chapter / "first.tex").write_text("body\n", encoding="utf-8")
         return book
 
-    def test_render_and_validation_share_section_manifest(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            book = self.fixture(Path(temporary))
-            reads = []
-            original = Path.read_text
-
-            def tracked(path, *args, **kwargs):
-                if path.name == "sections.yml":
-                    reads.append(path)
-                return original(path, *args, **kwargs)
-
-            with patch.object(Path, "read_text", tracked):
-                rendered = expected_files(book, book=self.RECORD)
-            self.assertEqual(reads, [book / "chapters/start/sections.yml"])
-            self.assertIn("\\section{First}", rendered[book / "chapters/start/index.tex"])
-
     def test_render_uses_manifest_titles_and_single_source(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             book = self.fixture(Path(temporary))
             rendered = expected_files(book, book=self.RECORD)
-            self.assertIn(r"\include{chapters/start/index}", rendered[book / "book.tex"])
+            self.assertIn(r"\include{generated-indexes/chapters/start}", rendered[book / "book.tex"])
             self.assertNotIn(r"\appendix", rendered[book / "book.tex"])
-            index = rendered[book / "chapters/start/index.tex"]
+            index = rendered[book / "generated-indexes/chapters/start.tex"]
             self.assertIn(r"\chapter{Start}", index)
             self.assertEqual(index.count(r"\section{First}"), 1)
             self.assertEqual(index.count(r"\input{"), 1)
@@ -121,15 +101,19 @@ class ContentsManifestTests(unittest.TestCase):
             book = self.fixture(root)
             (root / "books").mkdir()
             book = book.rename(root / "books/sample")
-            manifest = book / "chapters.yml"
-            manifest.write_text(manifest.read_text() + "appendices:\n  - slug: tables\n    title: Tables\n")
             appendix = book / "appendices/tables"
             appendix.mkdir(parents=True)
+            (appendix.parent / "appendices.yml").write_text(
+                "schema_version: 1\nappendices:\n  - slug: tables\n    title: Tables\n"
+            )
             (appendix / "sections.yml").write_text(
                 "schema_version: 1\nsections:\n  - slug: values\n    title: Values\n"
             )
             (appendix / "values.tex").write_text("body\n")
-            indexes = [book / "chapters/start/proofs.yml", appendix / "proofs.yml"]
+            indexes = [
+                root / "lean/Textbooks/Sample/Chapters/Start/proofs.yml",
+                root / "lean/Textbooks/Sample/Appendices/Tables/proofs.yml",
+            ]
             with (
                 patch.object(generator, "ROOT", root),
                 patch.object(generator, "load_manifest", return_value={"books": [self.RECORD]}),
@@ -138,11 +122,14 @@ class ContentsManifestTests(unittest.TestCase):
                 self.assertTrue(all(not path.exists() for path in indexes))
                 self.assertEqual(generator.generate("all"), 0)
                 self.assertTrue(all(not path.exists() for path in indexes))
-                entries = "proofs:\n  - id: sa:thm:result\n    declaration: Sample.Start.result\n"
-                indexes[0].write_text(entries)
+                for index, namespace in zip(indexes, ("Start", "Appendices.Tables"), strict=True):
+                    index.parent.mkdir(parents=True)
+                    label = f"sa:thm:{index.parent.name.lower()}-result"
+                    index.write_text(f"proofs:\n  - id: {label}\n    declaration: Sample.{namespace}.result\n")
+                originals = [index.read_bytes() for index in indexes]
                 self.assertEqual(generator.generate("all"), 0)
                 self.assertEqual(generator.generate("all", check=True), 0)
-                self.assertEqual(indexes[0].read_text(), entries)
+                self.assertEqual([index.read_bytes() for index in indexes], originals)
 
     def test_metadata_is_rendered_from_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -159,8 +146,8 @@ class ContentsManifestTests(unittest.TestCase):
             book = self.fixture(Path(temporary))
             appendix = book / "appendices/tables"
             appendix.mkdir(parents=True)
-            (book / "chapters.yml").write_text(
-                (book / "chapters.yml").read_text() + "appendices:\n  - slug: tables\n    title: Tables\n"
+            (appendix.parent / "appendices.yml").write_text(
+                "schema_version: 1\nappendices:\n  - slug: tables\n    title: Tables\n"
             )
             (appendix / "sections.yml").write_text(
                 "schema_version: 1\nsections:\n  - slug: values\n    title: Values\n"
@@ -169,9 +156,9 @@ class ContentsManifestTests(unittest.TestCase):
 
             rendered = expected_files(book, book=self.RECORD)
             entry = rendered[book / "book.tex"]
-            self.assertLess(entry.index(r"\appendix"), entry.index("appendices/tables"))
-            self.assertLess(entry.index("appendices/tables"), entry.index(r"\backmatter"))
-            index = rendered[appendix / "index.tex"]
+            self.assertLess(entry.index(r"\appendix"), entry.index("generated-indexes/appendices/tables"))
+            self.assertLess(entry.index("generated-indexes/appendices/tables"), entry.index(r"\backmatter"))
+            index = rendered[book / "generated-indexes/appendices/tables.tex"]
             self.assertIn("chapter{Tables}", index)
             self.assertIn("appendices/tables/values.tex", index)
 
@@ -185,12 +172,6 @@ class ContentsManifestTests(unittest.TestCase):
         output.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory() as temporary:
             book = self.fixture(Path(temporary))
-            manifest = book / "chapters.yml"
-            manifest.write_text(
-                manifest.read_text()
-                + "appendices:\n  - slug: tables\n    title: Tables\n"
-                + "  - slug: details\n    title: Details\n"
-            )
             body = (
                 r"\begin{theorem}A rendering specimen."
                 r"\typeout{APPENDIX-CHECK=\thechapter|\thesection|\thetheorem}"
@@ -204,8 +185,14 @@ class ContentsManifestTests(unittest.TestCase):
                     "schema_version: 1\nsections:\n  - slug: result\n    title: Result\n"
                 )
                 (appendix / "result.tex").write_text(body)
+            (book / "appendices/appendices.yml").write_text(
+                "schema_version: 1\nappendices:\n"
+                "  - slug: tables\n    title: Tables\n"
+                "  - slug: details\n    title: Details\n"
+            )
             rendered = expected_files(book, book=self.RECORD)
             for path, text in rendered.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text)
                 (output / path.parent.relative_to(book)).mkdir(parents=True, exist_ok=True)
             entry = rendered[book / "book.tex"]
@@ -255,8 +242,52 @@ class ContentsManifestTests(unittest.TestCase):
             self.assertNotIn("hand-edited entry", rendered)
             self.assertTrue(rendered.startswith("% Generated from"))
 
-    def test_one_filename_per_section(self) -> None:
-        self.assertEqual(section_filenames({"slug": "topic"}), ["topic.tex"])
+    def test_chapter_and_appendix_can_share_the_generated_indexes_slug(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            book = self.fixture(Path(temporary))
+            manifest = book / "chapters/chapters.yml"
+            manifest.write_text(manifest.read_text().replace("slug: start", "slug: generated-indexes"))
+            chapter = (book / "chapters/start").rename(book / "chapters/generated-indexes")
+            shutil.copytree(chapter, book / "appendices/generated-indexes")
+            (book / "appendices/appendices.yml").write_text(
+                "schema_version: 1\nappendices:\n  - slug: generated-indexes\n    title: Tables\n"
+            )
+            rendered = expected_files(book, book=self.RECORD)
+            for kind in ("chapters", "appendices"):
+                index = rendered[book / "generated-indexes" / kind / "generated-indexes.tex"]
+                self.assertIn(rf"\input{{{kind}/generated-indexes/first.tex}}", index)
+
+    def test_old_appendix_list_reports_the_new_manifest_location(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            book = self.fixture(Path(temporary))
+            manifest = book / "chapters/chapters.yml"
+            manifest.write_text(manifest.read_text() + "appendices:\n  - slug: tables\n    title: Tables\n")
+            with self.assertRaisesRegex(ValueError, "move the appendices list to appendices/appendices.yml"):
+                expected_files(book, book=self.RECORD)
+
+    def test_present_appendix_manifest_requires_entries(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            book = self.fixture(Path(temporary))
+            manifest = book / "appendices/appendices.yml"
+            manifest.parent.mkdir()
+            for contents in ("schema_version: 1\n", "schema_version: 1\nappendices: []\n"):
+                with self.subTest(contents=contents):
+                    manifest.write_text(contents)
+                    with self.assertRaisesRegex(ValueError, r"appendices.yml: appendices must be a non-empty list"):
+                        expected_files(book, book=self.RECORD)
+
+    def test_generation_detects_an_appendix_manifest_added_after_planning(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            book = self.fixture(root)
+            with source_updates(root):
+                updates = expected_files(book, book=self.RECORD)
+                manifest = book / "appendices/appendices.yml"
+                manifest.parent.mkdir()
+                manifest.write_text("schema_version: 1\nappendices:\n  - slug: tables\n    title: Tables\n")
+                with self.assertRaisesRegex(ValueError, r"source changed.*appendices\.yml"):
+                    write_updates(updates)
+                self.assertFalse((book / "generated-indexes").exists())
 
     def test_apostrophe_section_slug_and_reserved_assembly_name(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -267,7 +298,7 @@ class ContentsManifestTests(unittest.TestCase):
             path.write_text(original.replace("slug: first", "slug: wilson's-theorem"))
             (chapter / "first.tex").rename(chapter / "wilson's-theorem.tex")
             rendered = expected_files(book, book=self.RECORD)
-            self.assertIn("wilson's-theorem.tex", rendered[chapter / "index.tex"])
+            self.assertIn("wilson's-theorem.tex", rendered[book / "generated-indexes/chapters/start.tex"])
             path.write_text(original.replace("slug: first", "slug: index"))
             with self.assertRaisesRegex(ValueError, "reserved"):
                 load_sections(chapter)
@@ -340,7 +371,7 @@ class ContentsManifestTests(unittest.TestCase):
                 with self.subTest(example=example):
                     source.write_text(example + "\n")
                     rendered = expected_files(book, book=self.RECORD)
-                    self.assertIn(source.name, rendered[source.parent / "index.tex"])
+                    self.assertIn(source.name, rendered[book / "generated-indexes/chapters/start.tex"])
 
     def test_commented_chapter_and_section_declarations_are_allowed(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

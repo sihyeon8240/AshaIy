@@ -351,60 +351,24 @@ class BookCommandTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("undefined reference", result.stderr)
 
-    def test_bulk_build_selection_and_strict_mode_through_both_entries(self) -> None:
-        cases = ((False, False), (True, False), (True, True))
-        for entry in ("python",):
-            for check, strict in cases:
-                with self.subTest(entry=entry, check=check, strict=strict):
-                    arguments = [
-                        sys.executable,
-                        "scripts/cli/repository_cli.py",
-                        "book",
-                        "build",
-                    ]
-                    if check:
-                        arguments.append("--check")
-                    if strict:
-                        arguments.append("--strict")
-                    result = subprocess.run(
-                        arguments,
-                        cwd=self.root,
-                        env={
-                            **os.environ,
-                            "PYTHON": sys.executable,
-                            "CHECK_LOG_STRICT": "0",
-                        },
-                        text=True,
-                        capture_output=True,
-                        timeout=15,
-                    )
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertEqual(
-                        (self.root / "bulk-arguments").read_text(),
-                        "check" if check else "",
-                    )
-                    self.assertEqual((self.root / "bulk-strict").read_text(), "1" if strict else "0")
-
-    def test_direct_book_command_preserves_build_failure_status(self) -> None:
-        (self.root / "scripts/latex/build_book.sh").write_text("#!/usr/bin/env bash\nexit 23\n")
-        result = subprocess.run(
-            [
-                sys.executable,
-                "scripts/cli/repository_cli.py",
-                "book",
-                "build",
-                "--book",
-                "sample",
-                "--check",
-                "--strict",
-            ],
-            cwd=self.root,
-            capture_output=True,
-            text=True,
-            timeout=15,
-        )
-        self.assertEqual(result.returncode, 23, result.stderr)
-        self.assertNotIn("book.log", result.stderr)
+    def test_bulk_build_selection_and_strict_mode(self) -> None:
+        for options, selection, strict in (
+            ((), "", "0"),
+            (("--check",), "check", "0"),
+            (("--check", "--strict"), "check", "1"),
+        ):
+            with self.subTest(options=options):
+                result = subprocess.run(
+                    [sys.executable, "scripts/cli/repository_cli.py", "book", "build", *options],
+                    cwd=self.root,
+                    env={**os.environ, "PYTHON": sys.executable, "CHECK_LOG_STRICT": "0"},
+                    text=True,
+                    capture_output=True,
+                    timeout=15,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((self.root / "bulk-arguments").read_text(), selection)
+                self.assertEqual((self.root / "bulk-strict").read_text(), strict)
 
     def test_strict_without_check_rejects_before_building(self) -> None:
         arguments = [
@@ -416,30 +380,17 @@ class BookCommandTests(unittest.TestCase):
             "sample",
             "--strict",
         ]
-        for command in (
-            [
-                sys.executable,
-                "scripts/cli/repository_cli.py",
-                "book",
-                "build",
-                "--book",
-                "sample",
-                "--strict",
-            ],
+        result = subprocess.run(
             arguments,
-        ):
-            with self.subTest(command=command):
-                result = subprocess.run(
-                    command,
-                    cwd=self.root,
-                    env={**os.environ, "PYTHON": sys.executable},
-                    text=True,
-                    capture_output=True,
-                    timeout=15,
-                )
-                self.assertEqual(result.returncode, 2)
-                self.assertIn("strict requires check", result.stderr)
-                self.assertFalse((self.root / "build").exists())
+            cwd=self.root,
+            env={**os.environ, "PYTHON": sys.executable},
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("strict requires check", result.stderr)
+        self.assertFalse((self.root / "build").exists())
 
     def test_build_failure_is_not_masked_by_a_previous_clean_log(self) -> None:
         output = self.root / "build/sample"
@@ -449,8 +400,9 @@ class BookCommandTests(unittest.TestCase):
         for goals in ((), ("check",), ("check", "strict")):
             with self.subTest(goals=goals):
                 result = self.run_cli(*goals)
-                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.returncode, 23, result.stderr)
                 self.assertIn("build-failed", result.stderr)
+                self.assertNotIn("book.log", result.stderr)
 
     def test_strict_controls_overfull_box_failure(self) -> None:
         log = "Overfull \\hbox (1.0pt too wide) detected at line 1\nOutput written on book.pdf (1 page, 123 bytes).\n"

@@ -21,10 +21,10 @@ class FrontmatterTests(unittest.TestCase):
             root = Path(temporary)
             book = root / "book"
             templates = root / "common/templates"
-            chapter = book / "chapters/introduction"
+            chapter = book / "generated-indexes/chapters"
             chapter.mkdir(parents=True)
             templates.mkdir(parents=True)
-            (chapter / "index.tex").write_text("Body.\n")
+            (chapter / "introduction.tex").write_text("Body.\n")
             shutil.copyfile(ROOT / "common/templates/book.tex", book / "book.tex")
             (book / "textbook.sty").write_text(
                 "\\ProvidesPackage{textbook}\n\\newcommand{\\addbibresource}[1]{}\n\\newcommand{\\printbibliography}{}\n"

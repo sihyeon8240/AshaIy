@@ -26,7 +26,7 @@ class SingleFileFormattingTests(unittest.TestCase):
         for path in [
             ".editorconfig",
             "config/latexindent.yaml",
-            "pyproject.toml",
+            "config/pyproject.toml",
             "scripts/repository/config/repository_config.py",
             "scripts/cli/repository_cli.py",
             "scripts/cli/repository_tasks.py",
@@ -132,7 +132,7 @@ class SingleFileFormattingTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
             self.assertEqual(ignored.read_text(), "unchanged\n")
             self.assertEqual(outside.read_text(), "unchanged\n")
-        result = self.run_format("all", "pyproject.toml")
+        result = self.run_format("all", "config/pyproject.toml")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("single format scope", result.stderr)
 

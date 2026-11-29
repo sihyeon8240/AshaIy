@@ -15,14 +15,6 @@ Use a Pull Request for a focused correction after checking that an Issue does
 not already cover it. Discuss a new chapter, major reorganization, notation
 change, or shared-style redesign in an Issue before implementation.
 
-### Development checks
-
-Use the public `ashaiy` interface in the [developer workflow](developer-workflow.md)
-and the [validation matrix](#validation-by-change-category) below. Formalized
-theorems follow the [Lean-first policy](formalization.md#authoring-policy),
-[paired exposition format](writing-guide.md#paired-mathematical-exposition-and-lean-code),
-and manual [correspondence review](formalization.md#displayed-code-correspondence).
-
 ### Pull requests
 
 Follow the [batch workflow](developer-workflow.md#working-branches) and
@@ -44,25 +36,16 @@ and source or rights information for new material. Do not commit build output.
 ### Authoring conventions
 
 Follow the [writing guide](writing-guide.md) for LaTeX and mathematical prose,
-and [architecture](ARCHITECTURE.md) for file ownership and generated sources.
-
-#### Blank lines and end-of-file newlines
-
-Use one empty line between semantic blocks and do not add multiple consecutive
-empty lines for visual spacing. Language syntax and the configured formatter
-take precedence when they require a different number of empty lines, such as
-between top-level Python declarations.
-
-Every text source file must end with exactly one line-feed character, with no
-additional empty line at the end. Keep blank lines empty; the repository-wide
-EditorConfig settings remove trailing whitespace except in Markdown, where
-trailing spaces may encode hard line breaks.
+and [architecture](architecture.md) for file ownership and generated sources.
+For formalized results, follow the [Lean authoring and review policy](formalization.md#authoring-policy).
 
 ## Code readability
 
-Follow EditorConfig and the configured formatters: four spaces for Python and
-two by default, with file-specific exceptions. Use `ashaiy format`; keep one
-final LF and no trailing whitespace except intentional Markdown hard breaks.
+Use `ashaiy format` and EditorConfig. Use four spaces for Python and two by
+default, subject to file-specific rules. Use one blank line between semantic
+blocks unless the language or formatter requires otherwise. Keep blank lines
+empty, preserve intentional Markdown hard breaks, and keep one final LF.
+
 Separate logical steps, wrap at meaningful boundaries, use descriptive names
 and straightforward conditions, and prefer early returns when they reduce nesting.
 Expand multi-step one-liners. Extract helpers for repeated logic or distinct

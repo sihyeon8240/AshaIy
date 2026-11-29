@@ -144,7 +144,7 @@ def test_command(arguments: argparse.Namespace) -> int:
         "-m",
         "coverage",
     ]
-    config = f"--rcfile={ROOT / 'pyproject.toml'}"
+    config = f"--rcfile={ROOT / 'config/pyproject.toml'}"
 
     def measure(*options: str) -> int:
         return subprocess.run(

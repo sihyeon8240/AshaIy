@@ -60,18 +60,6 @@ class SiteGenerationTests(unittest.TestCase):
         self.assertEqual(books[0]["lean_total"], 8)
         self.assertEqual(books[0]["lean_coverage"], 25.0)
 
-    def test_pdf_revision_is_shared_and_changes_with_source_checkout(self) -> None:
-        for revision in ("a" * 40, "b" * 40):
-            with (
-                self.subTest(revision=revision),
-                mock.patch.object(site_generator, "snapshot_revision", return_value=revision) as source,
-            ):
-                books = site_generator.site_books(self.manifest())
-
-            source.assert_called_once_with()
-            self.assertEqual([book["snapshot_revision"] for book in books], [revision] * 2)
-            self.assertEqual([book["release"] for book in books], [False, True])
-
     def test_new_snapshot_changes_pdf_urls_without_changing_source_provenance(self):
         with mock.patch.object(site_generator, "source_revision", return_value="a" * 40):
             for snapshot in ("b" * 40, "c" * 40):
@@ -79,6 +67,7 @@ class SiteGenerationTests(unittest.TestCase):
                     books = site_generator.site_books(self.manifest())
                 self.assertEqual([book["snapshot_revision"] for book in books], [snapshot] * 2)
                 self.assertEqual([book["source_revision"] for book in books], ["a" * 40] * 2)
+                self.assertEqual([book["release"] for book in books], [False, True])
         with (
             mock.patch.dict(os.environ, {"SITE_SNAPSHOT_SHA": "invalid"}),
             self.assertRaisesRegex(ValueError, "full snapshot commit"),

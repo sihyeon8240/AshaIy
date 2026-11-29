@@ -1,7 +1,7 @@
 # Repository instructions for AI agents
 
 This repository contains independently assembled LaTeX mathematics textbooks.
-Read [Architecture](docs/ARCHITECTURE.md) for ownership and generated sources,
+Read [Architecture](docs/architecture.md) for ownership and generated sources,
 [Contributing](docs/CONTRIBUTING.md) for change boundaries, validation and commits,
 and the [developer workflow](docs/developer-workflow.md) for commands.
 `config/books.yml` owns book metadata and automation flags. CI Python installation

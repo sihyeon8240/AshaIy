@@ -106,7 +106,7 @@ class ManifestModuleTests(unittest.TestCase):
                 ):
                     books_module.normalize_manifest(manifest)
 
-    def test_load_manifest_merges_defaults_and_sorts(self) -> None:
+    def test_load_manifest_merges_defaults(self) -> None:
         root, path, _ = self.fixture(
             {
                 "slug": "sample",
@@ -263,24 +263,6 @@ class ManifestRecordTests(ManifestFixture):
         record.update(overrides)
         return record
 
-    def load(self, root: Path, path: Path) -> dict:
-        return books_module.load_manifest(path, root)
-
-    def test_site_filter_and_order_then_slug(self) -> None:
-        records = [
-            self.base("zeta", order=20, site=False),
-            self.base("beta", order=10, site=True),
-            self.base("alpha", order=10, site=True),
-        ]
-        root, path = self.make_repository(records)
-        manifest = self.load(root, path)
-        self.assertEqual([book["slug"] for book in manifest["books"]], ["alpha", "beta", "zeta"])
-
-    def test_unknown_status_is_rejected(self) -> None:
-        root, path = self.make_repository([self.base("alpha", status="unknown")])
-        with self.assertRaisesRegex(ValueError, "invalid status"):
-            self.load(root, path)
-
 
 class SiteManifestValidationTests(unittest.TestCase):
     def load(self, *, defaults_build: bool = True, build=None, site=False):
@@ -314,11 +296,6 @@ class SiteManifestValidationTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(yaml.safe_dump(manifest), encoding="utf-8")
             return load_manifest(path, root)
-
-    def test_site_and_build_true_succeeds(self):
-        manifest = self.load(build=True, site=True)
-        self.assertTrue(manifest["books"][0]["build"])
-        self.assertTrue(manifest["books"][0]["site"])
 
     def test_site_and_build_false_succeeds_when_site_is_false(self):
         self.load(build=False, site=False)

@@ -13,6 +13,7 @@ from scripts.books.book_manifest import load_manifest
 from scripts.books.contents_manifest import (
     appendix_directory,
     chapter_directory,
+    contents_index,
     expected_files,
     load_book_contents,
     load_sections,
@@ -54,20 +55,20 @@ def main() -> int:
         checks = {
             "Manifest metadata": bool(record),
             "Book structure": bool(entry),
-            "Bibliography": (directory / "references.bib").is_file(),
+            "Bibliography": (directory / "resources/references.bib").is_file(),
         }
 
         chapters, appendices = load_book_contents(directory)
         assembly_files: list[Path] = []
         section_files: list[Path] = []
         groups = (
-            (chapters, chapter_directory),
-            (appendices, appendix_directory),
+            ("chapters", chapters, chapter_directory),
+            ("appendices", appendices, appendix_directory),
         )
-        for entries, directory_for in groups:
+        for kind, entries, directory_for in groups:
             for item in entries:
                 content_dir = directory_for(directory, item)
-                assembly_files.append(content_dir / "index.tex")
+                assembly_files.append(directory / contents_index(kind, item["slug"]))
                 sections = load_sections(content_dir)
                 section_files.extend(
                     content_dir / filename for section in sections for filename in section_filenames(section)

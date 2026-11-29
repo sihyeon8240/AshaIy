@@ -52,10 +52,12 @@ def selected_files(root: Path, language: str, file: Path | None = None) -> list[
 
 def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -> None:
     if language == "py":
+        config = ("--config", "config/pyproject.toml")
         if check:
             run(
                 "ruff",
                 "format",
+                *config,
                 "--check",
                 "--quiet",
                 "--output-format",
@@ -68,6 +70,7 @@ def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -
             run(
                 "ruff",
                 "check",
+                *config,
                 "--quiet",
                 "--output-format",
                 "concise",
@@ -80,6 +83,7 @@ def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -
             run(
                 "ruff",
                 "check",
+                *config,
                 "--fix",
                 "--quiet",
                 *names,
@@ -88,6 +92,7 @@ def run_formatter(root: Path, language: str, names: list[str], *, check: bool) -
             run(
                 "ruff",
                 "format",
+                *config,
                 "--quiet",
                 *names,
                 cwd=root,

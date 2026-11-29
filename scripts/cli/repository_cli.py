@@ -177,7 +177,7 @@ def run_contents(arguments: argparse.Namespace) -> int:
 
 def contents_main() -> int:
     """Preserve the standalone contents command's grammar and diagnostics."""
-    parser = argparse.ArgumentParser(description="Generate LaTeX textbook assembly from chapters.yml and sections.yml.")
+    parser = argparse.ArgumentParser(description="Generate LaTeX textbook assembly from the contents manifests.")
     contents_arguments(parser)
     return run_contents(parser.parse_args())
 

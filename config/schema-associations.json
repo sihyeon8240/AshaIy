@@ -3,13 +3,16 @@
   "yaml": {
     "config/schemas/macros.schema.json": [
       "/common/styles/macros.yml",
-      "/books/*/styles/macros.yml"
+      "/books/*/resources/macros.yml"
     ],
     "config/schemas/books.schema.json": [
       "/config/books.yml"
     ],
     "config/schemas/chapters.schema.json": [
-      "/books/*/chapters.yml"
+      "/books/*/chapters/chapters.yml"
+    ],
+    "config/schemas/appendices.schema.json": [
+      "/books/*/appendices/appendices.yml"
     ],
     "config/schemas/sections.schema.json": [
       "/books/*/chapters/*/sections.yml",
@@ -19,8 +22,8 @@
       "/lean/Textbooks/**/modules.yml"
     ],
     "config/schemas/proofs.schema.json": [
-      "/books/*/chapters/*/proofs.yml",
-      "/books/*/appendices/*/proofs.yml"
+      "/lean/Textbooks/*/Chapters/*/proofs.yml",
+      "/lean/Textbooks/*/Appendices/*/proofs.yml"
     ],
     "config/schemas/theorems.schema.json": [
       "/common/styles/theorems.yml"

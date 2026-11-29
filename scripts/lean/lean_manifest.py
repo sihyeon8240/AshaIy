@@ -15,6 +15,8 @@ from scripts.repository.source_reads import read_text, read_yaml
 ROOT = Path(__file__).resolve().parents[2]
 GENERATED_NOTICE = "-- Generated from Lean module manifests; do not edit."
 TOPIC = re.compile(validation_pattern("lean_name"))
+CONTENT_MODULE_DIRECTORIES = {"chapters": "Chapters", "appendices": "Appendices"}
+GENERATED_MODULE_DIRECTORY = "GeneratedModules"
 
 
 def load_modules(directory: Path) -> list[str]:
@@ -42,38 +44,44 @@ def load_modules(directory: Path) -> list[str]:
     return modules
 
 
-def book_assembly(root: Path, book: dict) -> str:
+def render_assembly(modules: list[str]) -> str:
+    imports = [f"public import {module}" for module in modules]
+    return "\n".join([GENERATED_NOTICE, "", "module", "", *imports]).rstrip() + "\n"
+
+
+def book_assembly(root: Path, book: dict) -> dict[Path, str]:
     chapters, appendices = load_book_contents(root / "books" / book["slug"])
     directory = root / "lean/Textbooks" / book["lean_module"]
-    expected_sources = {directory / "All.lean"}
+    book_module = f"Textbooks.{book['lean_module']}"
+    expected: dict[Path, str] = {}
+    topic_sources: set[Path] = set()
     expected_manifests: set[Path] = set()
-    groups: list[str] = []
+    chapter_modules: list[str] = []
     for kind, entries in (("chapters", chapters), ("appendices", appendices)):
+        module_directory = CONTENT_MODULE_DIRECTORIES[kind]
         for entry in entries:
             namespace = entry.get("lean_namespace")
             if namespace is None:
                 continue
-            relative = namespace if kind == "chapters" else f"Appendices/{namespace}"
-            chapter = directory / relative
+            chapter = directory / module_directory / namespace
             if not chapter.exists():
                 continue
             modules = load_modules(chapter)
             expected_manifests.add(chapter / "modules.yml")
-            expected_sources.update(chapter / f"{name}.lean" for name in modules)
+            topic_sources.update(chapter / f"{name}.lean" for name in modules)
             if modules:
-                groups.append(
-                    "\n".join(
-                        f"public import Textbooks.{book['lean_module']}.{relative.replace('/', '.')}.{name}"
-                        for name in modules
-                    )
-                )
+                chapter_modules.append(f"{book_module}.{GENERATED_MODULE_DIRECTORY}.{module_directory}.{namespace}")
+                aggregation = directory / GENERATED_MODULE_DIRECTORY / module_directory / f"{namespace}.lean"
+                topic_prefix = f"{book_module}.{module_directory}.{namespace}"
+                expected[aggregation] = render_assembly([f"{topic_prefix}.{name}" for name in modules])
 
-    orphaned = (set(directory.rglob("*.lean")) - expected_sources) | (
+    expected[directory / "All.lean"] = render_assembly(chapter_modules)
+    orphaned = (set(directory.rglob("*.lean")) - topic_sources - expected.keys()) | (
         set(directory.rglob("modules.yml")) - expected_manifests
     )
     if orphaned:
         raise ValueError(f"{sorted(orphaned)[0]}: unregistered Lean source or manifest")
-    return "\n\n".join([GENERATED_NOTICE, "module", *groups]) + "\n"
+    return expected
 
 
 def expected_files(root: Path = ROOT, book: str | None = None) -> dict[Path, str]:
@@ -93,8 +101,7 @@ def expected_files(root: Path = ROOT, book: str | None = None) -> dict[Path, str
     expected = {root / "lean/Textbooks.lean": root_text}
     for item in lean_books:
         if book is None or item["slug"] == book:
-            path = root / "lean/Textbooks" / item["lean_module"] / "All.lean"
-            expected[path] = book_assembly(root, item)
+            expected.update(book_assembly(root, item))
     return expected
 
 

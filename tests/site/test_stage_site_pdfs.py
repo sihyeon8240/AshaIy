@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class SnapshotLayoutTests(unittest.TestCase):
-    def test_complete_snapshot_is_staged_with_fixed_names(self):
+    def test_complete_snapshot_replaces_stale_pdfs_and_stages_only_selected_books(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             pdf = root / "snapshot" / "pdf"
@@ -23,6 +23,8 @@ class SnapshotLayoutTests(unittest.TestCase):
             (pdf / "alpha.pdf").write_bytes(b"alpha")
             (pdf / "hidden.pdf").write_bytes(b"hidden")
             destination = root / "site"
+            destination.mkdir()
+            (destination / "stale.pdf").write_bytes(b"old")
             with (
                 mock.patch.object(
                     site_pdf_staging,
@@ -33,6 +35,7 @@ class SnapshotLayoutTests(unittest.TestCase):
             ):
                 site_pdf_staging.stage(root / "snapshot", destination)
             self.assertEqual([path.name for path in destination.iterdir()], ["alpha.pdf"])
+            self.assertEqual((destination / "alpha.pdf").read_bytes(), b"alpha")
 
     def test_snapshot_rejects_unknown_empty_and_non_pdf_entries(self):
         cases = (
@@ -56,26 +59,6 @@ class SnapshotLayoutTests(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, message),
                 ):
                     site_pdf_staging.stage(root / "snapshot", root / "site")
-
-    def test_destination_is_cleaned(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            pdf = root / "snapshot" / "pdf"
-            pdf.mkdir(parents=True)
-            (pdf / "alpha.pdf").write_bytes(b"new")
-            destination = root / "site"
-            destination.mkdir()
-            (destination / "stale.pdf").write_bytes(b"old")
-            with (
-                mock.patch.object(
-                    site_pdf_staging,
-                    "registered_and_site_slugs",
-                    return_value=({"alpha"}, {"alpha"}),
-                ),
-                redirect_stdout(io.StringIO()),
-            ):
-                site_pdf_staging.stage(root / "snapshot", destination)
-            self.assertEqual([path.name for path in destination.iterdir()], ["alpha.pdf"])
 
     def test_overlapping_paths_preserve_input_and_existing_output(self):
         for target in ("snapshot", "snapshot/pdf", ".", "alias"):

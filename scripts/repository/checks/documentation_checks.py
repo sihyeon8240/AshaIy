@@ -144,7 +144,7 @@ def markdown_files(root: Path) -> list[Path]:
         )
     # Source archives have no Git metadata; exclude generated pages and dependencies.
     candidates = [root / "README.md", root / "AGENTS.md"]
-    for directory in ("docs", "books", "common/templates", ".github"):
+    for directory in ("docs", "books", "common/templates", "lean/Textbooks", ".github"):
         candidates.extend((root / directory).rglob("*.md"))
     return sorted(path for path in candidates if path.is_file())
 

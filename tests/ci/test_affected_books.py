@@ -45,7 +45,7 @@ class AffectedBookTests(unittest.TestCase):
         "alpha": {
             "books/alpha/book.tex",
             "books/alpha/overrides/preface.tex",
-            "books/alpha/references.bib",
+            "books/alpha/resources/references.bib",
             "books/alpha/chapters/one.tex",
             "common/styles/alpha.sty",
         },
@@ -87,7 +87,7 @@ class AffectedBookTests(unittest.TestCase):
         for path in (
             "books/alpha/chapters/one.tex",
             "books/alpha/overrides/preface.tex",
-            "books/alpha/references.bib",
+            "books/alpha/resources/references.bib",
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.plan([path])["book"], ["alpha"])
@@ -287,13 +287,14 @@ class AffectedBookTests(unittest.TestCase):
             root = Path(temporary)
             source = root / "books" / "alpha" / "book.tex"
             source.parent.mkdir(parents=True)
-            references = source.parent / "references.bib"
+            references = source.parent / "resources/references.bib"
+            references.parent.mkdir()
             references.write_text("", encoding="utf-8")
             (root / "common" / "styles").mkdir(parents=True)
             (root / "common" / "styles" / "shared.sty").write_text("", encoding="utf-8")
             with mock.patch.object(affected, "ROOT", root):
                 self.assertEqual(
-                    affected._resolve_tex("references", source, "addbibresource"),
+                    affected._resolve_tex("resources/references", source, "addbibresource"),
                     [references.resolve()],
                 )
                 self.assertEqual(

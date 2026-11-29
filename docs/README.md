@@ -1,35 +1,30 @@
 # Documentation map
 
-Start with the root [README](../README.md) for setup. Each guide below owns one
-area; keep rules and their rationale there and link from other guides. Document
-stable contracts and actionable steps; leave change history and implementation
-walkthroughs in commits and code.
+Start with the repository [quick start](../README.md#quick-start). Open the
+guide for the task at hand.
 
-## Choose a guide
-
-| Guide | Owns |
+| Task | Guide |
 |---|---|
-| [Repository architecture](ARCHITECTURE.md) | File ownership, naming, configuration sources, and generated-file boundaries. |
-| [Automation design decisions](build-design.md) | Pattern tradeoffs, measured alternatives, atomicity, build identity, and scaling criteria. |
-| [Contributing](CONTRIBUTING.md) | Change boundaries, required validation, rights, and commit conventions. |
-| [Textbook writing](writing-guide.md) | LaTeX authoring and the presentation of mathematical prose and Lean code. |
-| [Theorem environments](theorems.md) | Shared theorem declarations, counters, references, and list layout policies. |
-| [LaTeX macros](macros.md) | Macro declarations, generated packages, and formatting signatures. |
-| [Lean formalization](formalization.md) | Proof safety, prerequisites, Lean layout, proof links, and source correspondence. |
-| [Editor support](editors.md) | VS Code integration, terminal editing, LSP and SyncTeX path boundaries. |
-| [Developer workflow](developer-workflow.md) | Daily commands, branches, formatting, cleanup, and release preparation. |
-| [Maintainer guide](maintainer-guide.md) | Review, publication, recovery, CI reuse, and image operations. |
-| [Book registry and site](site-metadata.md) | Registry field semantics, generated pages, previews, and site validation. |
+| Build, format, or clean a checkout | [Developer workflow](developer-workflow.md) |
+| Set up an editor | [Editor support](editors.md) |
+| Choose pre-review checks or prepare a contribution | [Contributing](CONTRIBUTING.md) |
+| Edit a textbook or its contents | [Textbook writing](writing-guide.md) |
+| Verify a result or link a proof | [Lean formalization](formalization.md) |
+| Change shared theorem declarations | [Theorem environments](theorems.md) |
+| Add or change a LaTeX macro | [LaTeX macros](macros.md) |
+| Edit book metadata or preview the site | [Book registry and site](site-metadata.md) |
+| Find a canonical input or generated output | [Repository architecture](architecture.md) |
+| Publish or recover a build, release, or image | [Maintainer guide](maintainer-guide.md) |
+| Review an automation tradeoff | [Automation design decisions](build-design.md) |
 
-Each book owns its mathematical prerequisites in `books/<slug>/formalization.md`;
-the [Lean formalization guide](formalization.md#book-owned-prerequisite-boundaries)
-links the current policies. There is no common mathematical prerequisite baseline.
+Book prerequisites live alongside the Lean sources under
+`lean/Textbooks/<Book>/formalization.md`. See the
+[current book policies](formalization.md#book-owned-prerequisite-boundaries).
 
-The [test guide](../tests/README.md) explains focused runs, fixtures, coverage,
-and tool-dependent skips. [AGENTS.md](../AGENTS.md) contains automated-agent
-instructions. PR and PDF-snapshot README templates live under `.github/`.
+The [test guide](../tests/README.md) covers focused runs, fixtures, and coverage.
+[Agent instructions](../AGENTS.md) apply to automated contributors. PR and
+PDF-snapshot templates live under `.github/`.
 
-When documents appear to disagree, follow [Repository architecture](ARCHITECTURE.md)
-for structural policy and `config/books.yml` for current book metadata and automation
-flags. Treat `scripts/ashaiy` and `ashaiy --help` as the current public command interface,
-then update stale prose rather than preserving a contradiction.
+Verify book metadata and automation flags in
+[the registry](../config/books.yml). Use `ashaiy --help` for the current
+command interface and keep affected guides up to date.

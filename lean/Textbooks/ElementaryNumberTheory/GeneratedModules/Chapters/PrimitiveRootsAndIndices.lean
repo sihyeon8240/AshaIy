@@ -1,0 +1,15 @@
+-- Generated from Lean module manifests; do not edit.
+
+module
+
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.PrimeExponentSplitting
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.Orders
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.PrimitiveRoots
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.PrimeRoots
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.PrimePowerLifting
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.CompositeRoots
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.RootLifting
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.Classification
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.Indices
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.PowerCongruences
+public import Textbooks.ElementaryNumberTheory.Chapters.PrimitiveRootsAndIndices.Applications

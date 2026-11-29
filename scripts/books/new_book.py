@@ -19,6 +19,7 @@ from scripts.books.book_manifest import (
     validate_new_book_input,
 )
 from scripts.books.contents_generation import generate
+from scripts.books.contents_manifest import CHAPTERS_MANIFEST, contents_index
 from scripts.repository.file_updates import (
     observe_source,
     replace_file,
@@ -55,18 +56,17 @@ def _create_book(slug: str, title: str, *, label_prefix: str | None) -> None:
     target.mkdir()
     try:
         introduction = target / "chapters/introduction"
-        introduction.mkdir(parents=True)
         templates = ROOT / "common/templates"
         sources = {
             "book.tex": target / "book.tex",
-            "chapter.tex": introduction / "index.tex",
+            "chapter.tex": target / contents_index("chapters", "introduction"),
             "section.tex": introduction / "first-section.tex",
-            "chapters.yml": target / "chapters.yml",
+            "chapters.yml": target / CHAPTERS_MANIFEST,
             "sections.yml": introduction / "sections.yml",
-            "references.bib": target / "references.bib",
-            "formalization.md": target / "formalization.md",
+            "references.bib": target / "resources/references.bib",
         }
         for name, destination in sources.items():
+            destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(templates / name, destination)
 
         add_book(slug, title, release=False, site=False, label_prefix=prefix)

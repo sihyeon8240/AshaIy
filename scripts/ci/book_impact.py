@@ -81,7 +81,7 @@ def _resolve_tex(reference: str, source: Path, command: str) -> list[Path]:
             suffix = ".sty"
             search_roots = (
                 source.parent,
-                book_root / "styles",
+                book_root / "resources",
                 book_root,
                 ROOT / "common" / "styles",
                 ROOT,

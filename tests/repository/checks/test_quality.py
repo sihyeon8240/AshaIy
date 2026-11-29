@@ -20,15 +20,38 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class SchemaQualityTests(unittest.TestCase):
+    def test_appendix_manifest_validates_the_shared_entry_schema(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            schemas = {Path(f"config/schemas/{name}.schema.json") for name in ("chapters", "appendices")}
+            for path in (*schemas, Path("config/schema-associations.json")):
+                copy_file(ROOT / path, root / path)
+            manifest = Path("books/sample/appendices/appendices.yml")
+            target = root / manifest
+            target.parent.mkdir(parents=True)
+            entries = "schema_version: 1\nappendices:\n- slug: tables\n  title: Tables\n  lean_namespace: Tables\n"
+            target.write_text(entries)
+            self.assertEqual(check_schemas(root, schemas | {manifest}), 0)
+            target.write_text(entries.replace("lean_namespace: Tables", "lean_namespace: bad"))
+            self.assertNotEqual(check_schemas(root, schemas | {manifest}), 0)
+            target.write_text(entries.replace("appendices:", "chapters:"))
+            self.assertNotEqual(check_schemas(root, schemas | {manifest}), 0)
+
     def test_proof_schema_rejects_unknown_fields_without_editor_settings(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             schema = Path("config/schemas/proofs.schema.json")
             copy_file(ROOT / schema, root / schema)
             (root / "config/schema-associations.json").write_text(
-                json.dumps({"schema_version": 1, "yaml": {str(schema): ["/books/*/chapters/*/proofs.yml"]}, "json": {}})
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "yaml": {str(schema): ["/lean/Textbooks/*/Chapters/*/proofs.yml"]},
+                        "json": {},
+                    }
+                )
             )
-            shard = Path("books/sample/chapters/topic/proofs.yml")
+            shard = Path("lean/Textbooks/Sample/Chapters/Topic/proofs.yml")
             (root / shard).parent.mkdir(parents=True)
             (root / shard).write_text("proofs: [{id: 's:thm:x', declaration: Sample.Topic.x, book: sample}]\n")
             self.assertNotEqual(check_schemas(root, {schema, shard}), 0)
@@ -40,8 +63,7 @@ class SchemaQualityTests(unittest.TestCase):
             root = Path(temporary)
             for directory in ("scripts", "tests", "config", ".vscode"):
                 (root / directory).mkdir()
-            copy_file(ROOT / "pyproject.toml", root / "pyproject.toml")
-            (root / "config").mkdir(exist_ok=True)
+            copy_file(ROOT / "config/ty.toml", root / "config/ty.toml")
             (root / "config/schema-associations.json").write_text('{"schema_version": 1, "yaml": {}, "json": {}}\n')
             (root / "scripts/__init__.py").touch()
             (root / "tests/__init__.py").touch()

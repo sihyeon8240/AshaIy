@@ -9,7 +9,8 @@ from typing import Any
 import yaml
 
 from scripts.books.book_manifest import load_manifest
-from scripts.books.contents_manifest import proof_index_paths
+from scripts.books.contents_manifest import load_book_contents
+from scripts.lean.lean_manifest import CONTENT_MODULE_DIRECTORIES
 from scripts.repository.source_reads import field_mapping, read_yaml
 
 SHARD_FIELDS = {"proofs"}
@@ -29,7 +30,7 @@ def deleted_proof_indexes(root: Path, base: str, expected: set[Path]) -> list[st
     if not base or set(base) == {"0"}:
         return []
     deleted = subprocess.check_output(
-        ["git", "diff", "--name-only", "--diff-filter=D", "-z", "--end-of-options", base, "--", "books"],
+        ["git", "diff", "--name-only", "--diff-filter=D", "-z", "--end-of-options", base, "--", "lean/Textbooks"],
         cwd=root,
         text=True,
     )
@@ -55,26 +56,36 @@ def load_proof_index(
             return [str(error)], []
 
     assert books is not None
-    paths: list[Path] = []
+    textbooks = root / "lean/Textbooks"
+    owners: dict[Path, tuple[str, str, str]] = {}
     for book in books:
+        slug = book["slug"]
         try:
-            paths.extend(proof_index_paths(root / "books" / book["slug"]))
+            chapters, appendices = load_book_contents(root / "books" / slug)
         except ValueError as error:
             errors.append(str(error))
+            continue
+        module = book.get("lean_module")
+        if module is None:
+            continue
+        for kind, entries in (("chapters", chapters), ("appendices", appendices)):
+            directory = textbooks / module / CONTENT_MODULE_DIRECTORIES[kind]
+            for entry in entries:
+                namespace = entry.get("lean_namespace")
+                if namespace is not None:
+                    owners[directory / namespace / "proofs.yml"] = (slug, kind, entry["slug"])
 
-    expected = set(paths)
+    expected = set(owners)
     errors.extend(deleted_proof_indexes(root, base, expected))
-    for path in sorted(set((root / "books").rglob("proofs.yml")) - expected):
+    actual = set(textbooks.rglob("proofs.yml")) | set((root / "books").rglob("proofs.yml"))
+    for path in sorted(actual - expected):
         errors.append(f"{path.relative_to(root)}: unregistered proof index")
 
     proofs: list[dict[str, Any]] = []
-    for path in paths:
+    for path, (book_slug, kind, chapter_slug) in owners.items():
         if not path.exists() and not path.is_symlink():
             continue
         relative = path.relative_to(root)
-        expected_book = relative.parts[1]
-        expected_chapter = path.parent.name
-        is_appendix = path.parent.parent.name == "appendices"
         try:
             shard = load_yaml(path)
         except ValueError as error:
@@ -99,9 +110,9 @@ def load_proof_index(
                     f"{relative} proof entry {number} contains shard-owned fields: {', '.join(sorted(shard_owned))}"
                 )
             enriched = dict(entry)
-            enriched["book"] = expected_book
-            enriched["chapter"] = expected_chapter
-            enriched["kind"] = "appendices" if is_appendix else "chapters"
+            enriched["book"] = book_slug
+            enriched["chapter"] = chapter_slug
+            enriched["kind"] = kind
             enriched["source"] = str(relative)
             proofs.append(enriched)
     return errors, proofs

@@ -91,7 +91,7 @@ class CheckScopeTests(unittest.TestCase):
             "scripts/new-check.py",
             "scripts/lean/proof_links.py",
             "scripts/lean/lean_source.py",
-            "books/example/chapters/topic/proofs.yml",
+            "lean/Textbooks/Example/Chapters/Topic/proofs.yml",
             "tests/fixtures/proof.lean",
         ):
             with self.subTest(path=path):

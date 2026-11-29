@@ -1,7 +1,7 @@
 # Formalization boundary
 
 This document owns this book's mathematical prerequisites under the
-[repository Lean policy](../../docs/formalization.md). Nothing here establishes
+[repository Lean policy](/docs/formalization.md). Nothing here establishes
 prerequisites for another book.
 
 > Authoring template: replace the prompts below with this book's decisions
