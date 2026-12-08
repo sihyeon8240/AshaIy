@@ -294,6 +294,27 @@ class FormatTexTests(unittest.TestCase):
             self.assertEqual(subprocess.check_output(command, text=True, timeout=30), formatted)
 
     @unittest.skipUnless(shutil.which("latexindent"), "latexindent is required")
+    def test_align_keeps_first_term_with_its_alignment_delimiter(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "equations.tex"
+            command = [str(ROOT / "scripts/latex/format_tex_file.sh"), str(path)]
+            for environment, first, second in (
+                ("align*", "3^{4}", "3^{16}"),
+                ("align", "3_{4}", "3_{16}"),
+            ):
+                with self.subTest(environment=environment):
+                    expected = (
+                        "\\begin{example}\n"
+                        f"  \\begin{{{environment}}}\n"
+                        f"    {first}  & = 81, \\\\\n"
+                        f"    {second} & = 21.\n"
+                        f"  \\end{{{environment}}}\n"
+                        "\\end{example}\n"
+                    )
+                    path.write_text(expected, encoding="utf-8")
+                    self.assertEqual(subprocess.check_output(command, text=True, timeout=30), expected)
+
+    @unittest.skipUnless(shutil.which("latexindent"), "latexindent is required")
     def test_wraps_prose_to_120_columns_and_preserves_lean(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
