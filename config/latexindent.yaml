@@ -12,6 +12,10 @@ lookForAlignDelims:
     delims: 1
     alignDoubleBackSlash: 1
     spacesBeforeDoubleBackSlash: 1
+fineTuning:
+  arguments:
+    # Keep math scripts out of the tokens allowed before a braced argument.
+    between: '(?:[*#0-9(),+-]|node|at|to|decoration|\([^)]*\))'
 modifyLineBreaks:
   environments:
     BeginStartsOnOwnLine: 1
