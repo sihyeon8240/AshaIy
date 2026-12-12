@@ -14,8 +14,7 @@ open Set BoxIntegral
 
 noncomputable section
 
-/-- Definition: a nondegenerate real interval represented by a one-dimensional
-box in reversed coordinates, whose membership describes half-open ownership. -/
+/-- Definition: a nondegenerate interval as a one-dimensional box with reversed coordinates. -/
 @[expose]
 def intervalBox (a b : ℝ) (hab : a < b) : Box Unit :=
   ⟨fun _ => -b, fun _ => -a, fun _ => neg_lt_neg hab⟩
@@ -28,12 +27,10 @@ def halfOpenCell (I : Box Unit) : Set ℝ := Ico (-I.upper ()) (-I.lower ())
 @[expose]
 def cell (I : Box Unit) : Set ℝ := Icc (-I.upper ()) (-I.lower ())
 
-/-- Definition: a partition is a finite family of boxes whose half-open cells
-are disjoint and cover the half-open ambient interval. Evaluation includes both endpoints. -/
+/-- Definition: a finite partition into disjoint half-open cells. -/
 abbrev Partition (I : Box Unit) := {P : Prepartition I // P.IsPartition}
 
-/-- Definition: refinement means that every cell of the finer partition lies
-in a cell of the coarser partition. -/
+/-- Definition: each finer cell lies in a coarser cell. -/
 @[expose]
 def Refines {I : Box Unit} (Q P : Partition I) : Prop := Q.val ≤ P.val
 
@@ -63,9 +60,12 @@ theorem halfOpenCell_intervalBox (a b : ℝ) (hab : a < b) :
 theorem neg_mem_box (I : Box Unit) (x : ℝ) :
     (fun _ : Unit => -x) ∈ I ↔ x ∈ halfOpenCell I := by
   constructor
+
   · intro h
+
     have hx := h ()
     exact ⟨by linarith [hx.2], by linarith [hx.1]⟩
+
   · intro hx i
     cases i
     exact ⟨by linarith [hx.2], by linarith [hx.1]⟩
@@ -81,6 +81,7 @@ theorem cellLength_pos (I : Box Unit) : 0 < cellLength I := sub_pos.mpr (I.lower
 /-- Lemma: containment of boxes gives containment of their real cells. -/
 theorem cell_mono {I J : Box Unit} (h : I ≤ J) : cell I ⊆ cell J := by
   intro x hx
+
   have hl := (Box.le_iff_bounds.mp h).1 ()
   have hu := (Box.le_iff_bounds.mp h).2 ()
   exact ⟨by
@@ -89,8 +90,7 @@ theorem cell_mono {I J : Box Unit} (h : I ≤ J) : cell I ⊆ cell J := by
     dsimp [cell] at hx ⊢
     linarith [hx.2]⟩
 
-/-- Definition: the increments as a finitely additive interval function.
-The generic interface supplies only finite subdivision bookkeeping. -/
+/-- Definition: increments form a finitely additive interval function. -/
 @[expose]
 def incrementAdditive (α : ℝ → ℝ) : BoxAdditiveMap Unit ℝ ⊤ :=
   BoxAdditiveMap.ofMapSplitAdd (increment α) ⊤ (by
@@ -110,6 +110,7 @@ theorem sum_increments {I : Box Unit} (P : Partition I) (α : ℝ → ℝ) :
 theorem sum_cellLengths {I : Box Unit} (P : Partition I) :
     ∑ J ∈ P.val.boxes, cellLength J = cellLength I := by
   have h := sum_increments P (fun x : ℝ => x)
+
   simpa only [increment, cellLength, neg_sub_neg] using h
 
 /-- Definition: the common refinement consists of all nonempty intersections of cells. -/

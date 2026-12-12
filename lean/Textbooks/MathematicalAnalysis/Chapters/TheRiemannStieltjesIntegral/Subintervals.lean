@@ -25,11 +25,11 @@ theorem bounded_subinterval {I J : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I)
   apply hf.subset
   apply image_mono
   intro x hx
+
   have h := Box.le_iff_bounds.mp hJI
   exact ⟨(neg_le_neg (h.2 ())).trans hx.1, hx.2.trans (neg_le_neg (h.1 ()))⟩
 
-/-- Lemma: the Darboux gap of a restricted partition is no larger than the
-original gap. -/
+/-- Lemma: restricting a partition to a subinterval cannot increase the Darboux gap. -/
 theorem restricted_gap_le {I J : Box Unit} (f : ℝ → ℝ) (P : Partition I)
     (hJI : J ≤ I) (hf : Bornology.IsBounded (f '' Icc (-I.upper ()) (-I.lower ()))) :
     upperSum f id (restrictPartition P J hJI) - lowerSum f id (restrictPartition P J hJI) ≤
@@ -37,29 +37,35 @@ theorem restricted_gap_le {I J : Box Unit} (f : ℝ → ℝ) (P : Partition I)
   classical
 
   let v := fun K : Box Unit => (cellSup f K - cellInf f K) * cellLength K
+
   have hi (K : Box Unit) : increment id K = cellLength K := by
     dsimp [increment, cellLength]
     ring
+
   simp only [upperSum, lowerSum, ← Finset.sum_sub_distrib, hi, ← sub_mul]
   change (∑ K ∈ (P.val.restrict J).boxes, v K) ≤ ∑ L ∈ P.val.boxes, v L
   rw [Prepartition.restrict, Prepartition.sum_ofWithBot]
 
   let w := fun K : WithBot (Box Unit) => K.elim' 0 v
+
   have hn : ∀ K ∈ P.val.boxes.image
       (fun L : Box Unit => (J : WithBot (Box Unit)) ⊓ L), 0 ≤ w K := by
     intro K hK
+
     obtain ⟨L, hL, rfl⟩ := Finset.mem_image.mp hK
 
     cases he : (J : WithBot (Box Unit)) ⊓ L with
     | bot => exact le_rfl
     | coe K =>
       have hKL : K ≤ L := WithBot.coe_le_coe.mp (he ▸ inf_le_right)
+
       exact mul_nonneg (sub_nonneg.mpr
         (cellInf_le_cellSup f (hKL.trans (P.val.le_of_mem hL)) hf)) (cellLength_pos K).le
 
   apply (Finset.sum_image_le_of_nonneg hn).trans
   apply Finset.sum_le_sum
   intro L hL
+
   have ho := sub_nonneg.mpr (cellInf_le_cellSup f (P.val.le_of_mem hL) hf)
 
   cases he : (J : WithBot (Box Unit)) ⊓ L with
@@ -67,6 +73,7 @@ theorem restricted_gap_le {I J : Box Unit} (f : ℝ → ℝ) (P : Partition I)
   | coe K =>
     have hKL : K ≤ L := WithBot.coe_le_coe.mp (he ▸ inf_le_right)
     have hext := cell_extrema_mono f (P.val.le_of_mem hL) hKL hf
+
     have hlen : cellLength K ≤ cellLength L := by
       have hb := Box.le_iff_bounds.mp hKL
       dsimp [cellLength]
@@ -79,6 +86,7 @@ theorem riemannIntegrable_subinterval {I J : Box Unit} (f : ℝ → ℝ)
     (hJI : J ≤ I) (hf : RiemannIntegrable I f) : RiemannIntegrable J f := by
   apply (riemannIntegrable_iff_gap J f (bounded_subinterval f hJI hf.1)).mpr
   intro ε hε
+
   obtain ⟨P, hP⟩ := (riemannIntegrable_iff_gap I f hf.1).mp hf ε hε
   exact ⟨restrictPartition P J hJI, (restricted_gap_le f P hJI hf.1).trans_lt hP⟩
 
@@ -91,9 +99,11 @@ theorem riemannIntegral_partition (I : Box Unit) (f : ℝ → ℝ)
   apply le_antisymm _ (abs_nonneg _)
   apply le_of_forall_pos_le_add
   intro ε hε
+
   obtain ⟨Q, hQ⟩ := (riemannIntegrable_iff_gap I f hf.1).mp hf ε hε
   let R := commonRefinement P Q
   have hr := refinement_sums f id Q R inf_le_right hf.1 (fun _ _ _ _ h => h)
+
   have heq : R.val = P.val.biUnion (fun J => R.val.restrict J) := by
     rw [← Prepartition.inf_def, inf_eq_right.mpr (show R.val ≤ P.val from inf_le_left)]
 
@@ -105,13 +115,16 @@ theorem riemannIntegral_partition (I : Box Unit) (f : ℝ → ℝ)
   have hb : lowerSum f id R ≤ ∑ J ∈ P.val.boxes, riemannIntegral J f ∧
       (∑ J ∈ P.val.boxes, riemannIntegral J f) ≤ upperSum f id R := by
     constructor
+
     · dsimp only [lowerSum]
       rw [hsum]
       apply Finset.sum_le_sum
       intro J hJ
+
       have hj := riemannIntegrable_subinterval f (P.val.le_of_mem hJ) hf
       have hv := (integral_bounds J f id
         (restrictPartition R J (P.val.le_of_mem hJ)) hj.1 (fun _ _ _ _ h => h)).1
+
       dsimp only [riemannIntegral]
       exact hv.trans_eq hj.2
 
@@ -135,6 +148,7 @@ theorem riemannIntegral_split (a c b : ℝ) (hac : a < c) (hcb : c < b)
   let I := intervalBox a b (hac.trans hcb)
   let P : Partition I := ⟨Prepartition.split I () (-c), Prepartition.isPartitionSplit _ _ _⟩
   have hv := riemannIntegral_partition I f hf P
+
   rw [Prepartition.sum_split_boxes] at hv
 
   have hx : -c ∈ Ioo (I.lower ()) (I.upper ()) := ⟨neg_lt_neg hcb, neg_lt_neg hac⟩

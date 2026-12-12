@@ -6,6 +6,7 @@ modules:
   - MonotoneSequences
   - CauchySequences
   - UpperLowerLimits
+  - PowerBounds
   - SpecialSequences
   - Series
   - CondensationTest

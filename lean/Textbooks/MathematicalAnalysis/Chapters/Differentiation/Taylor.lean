@@ -31,6 +31,7 @@ private theorem repeated_rolle (F : ℕ → ℝ → ℝ) (n : ℕ) (hn : 0 < n)
     | zero => exact ⟨c, hci, hzero⟩
     | succ n =>
       rcases hz with hz | hz
+
       · have hsub : Icc a c ⊆ Icc a b := fun x hx => ⟨hx.1, hx.2.trans hci.2.le⟩
         obtain ⟨d, hdi, hdz⟩ := ih (fun k => F (k + 1)) (by omega) a c hci.1
           (fun k hk => (hc (k + 1) (by omega)).mono hsub)
@@ -65,9 +66,7 @@ private theorem polynomial_iterate_monomial (k n : ℕ) (c t : ℝ) :
     iterate_derivative_X_pow_eq_C_mul]
   simp only [eval_mul, eval_C, eval_pow, eval_X, mul_assoc]
 
-/-- Theorem: Taylor's formula with the Lagrange remainder, expressed by a finite
-derivative chain. Lower derivatives are continuous on the closed interval,
-and their derivatives exist in its interior. Each coefficient uses its own factorial. -/
+/-- Lemma: Taylor's formula with Lagrange remainder for a finite chain of derivatives. -/
 private theorem taylor_lagrange_chain (F : ℕ → ℝ → ℝ) (n : ℕ) (hn : 0 < n)
     (x y : ℝ) (hxy : x ≠ y)
     (hc : ∀ k < n, ContinuousOn (F k) (Icc (min x y) (max x y)))
@@ -80,8 +79,10 @@ private theorem taylor_lagrange_chain (F : ℕ → ℝ → ℝ) (n : ℕ) (hn : 
   let K := (F 0 y - S.eval (y - x)) / (y - x) ^ n
   let P := S + monomial n K
   let H := fun k t => F k t - ((derivative^[k]) P).eval (t - x)
+
   have hfact : ∀ k : ℕ, (k.factorial : ℝ) ≠ 0 := fun k =>
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+
   have hPbase : ∀ k < n, ((derivative^[k]) P).eval 0 = F k x := by
     intro k hk
     rw [← coeff_zero_eq_eval_zero, coeff_iterate_derivative]
@@ -95,22 +96,29 @@ private theorem taylor_lagrange_chain (F : ℕ → ℝ → ℝ) (n : ℕ) (hn : 
           (monomial j (F j x / (j.factorial : ℝ))).coeff k) =
           F k x / (k.factorial : ℝ) := by
         rw [Finset.sum_eq_single k]
+
         · exact coeff_monomial_same _ _
+
         · intro j _ hj
           exact coeff_monomial_of_ne _ (Ne.symm hj)
+
         · intro hn
           exact False.elim (hn (Finset.mem_range.mpr hk))
+
       rw [hsum, coeff_monomial_of_ne K (ne_of_lt hk)]
       exact add_zero _
+
     rw [hcoeff]
     field_simp
 
   have hPtop : ∀ t, ((derivative^[n]) P).eval t = (n.factorial : ℝ) * K := by
     intro t
+
     have hadd : (derivative^[n]) P = (derivative^[n]) S +
         (derivative^[n]) (monomial n K) := by
       change (derivative^[n]) (S + monomial n K) = _
       simp only [← pow_apply_eq_iterate, map_add]
+
     rw [hadd, eval_add]
 
     have hz : ((derivative^[n]) S).eval t = 0 := by
@@ -120,6 +128,7 @@ private theorem taylor_lagrange_chain (F : ℕ → ℝ → ℝ) (n : ℕ) (hn : 
       intro k hk
       rw [polynomial_iterate_monomial, Nat.descFactorial_of_lt (Finset.mem_range.mp hk),
         Nat.cast_zero, mul_zero, zero_mul]
+
     rw [hz, zero_add, polynomial_iterate_monomial, Nat.descFactorial_self,
       Nat.sub_self, pow_zero, mul_one, mul_comm]
 
@@ -153,24 +162,30 @@ private theorem taylor_lagrange_chain (F : ℕ → ℝ → ℝ) (n : ℕ) (hn : 
 
   have hHD : ∀ k < n, ∀ t ∈ Ioo (min x y) (max x y), HasDerivAt (H k) (H (k + 1) t) t := by
     intro k hk t ht
+
     have hp := polynomial_shift_derivative ((derivative^[k]) P) x t
     have hcomb := hasDerivAt_linear_combination (F k)
       (fun t => ((derivative^[k]) P).eval (t - x)) (F (k + 1) t)
       (((derivative^[k]) P).derivative.eval (t - x)) 1 (-1) t (hd k hk t ht) hp
+
     simpa only [H, one_mul, neg_one_mul, sub_eq_add_neg, Function.iterate_succ_apply']
       using hcomb
 
   have hab : min x y < max x y := min_lt_max.mpr hxy
+
   have hend : H 0 (min x y) = 0 ∧ H 0 (max x y) = 0 ∧
       ((∀ k < n, H k (min x y) = 0) ∨ (∀ k < n, H k (max x y) = 0)) := by
     rcases le_total x y with h | h
+
     · rw [min_eq_left h, max_eq_right h]
       exact ⟨hHz 0 hn, hHy, Or.inl hHz⟩
+
     · rw [min_eq_right h, max_eq_left h]
       exact ⟨hHy, hHz 0 hn, Or.inr hHz⟩
 
   obtain ⟨c, hcI, hzero⟩ := repeated_rolle H n hn _ _ hab hHC hHD
     hend.1 hend.2.1 hend.2.2
+
   have hFn : F n c = (n.factorial : ℝ) * K := by
     have h := sub_eq_zero.mp hzero
     exact h.trans (hPtop (c - x))
@@ -185,14 +200,13 @@ private theorem taylor_lagrange_chain (F : ℕ → ℝ → ℝ) (n : ℕ) (hn : 
   have heval : S.eval (y - x) = ∑ k ∈ Finset.range n,
       F k x / (k.factorial : ℝ) * (y - x) ^ k := by
     simp only [S, eval_finsetSum, eval_monomial]
+
   rw [← heval]
   dsimp only [K]
   rw [div_mul_cancel₀ _ (pow_ne_zero n (sub_ne_zero.mpr (Ne.symm hxy)))]
   ring
 
-/-- Theorem: Taylor's formula with the Lagrange remainder, using standard
-iterated derivatives. All lower derivatives are continuous on the closed interval
-and differentiable in its interior; the expansion works in either direction. -/
+/-- Theorem: Taylor's formula with Lagrange remainder for iterated derivatives. -/
 theorem taylor_lagrange (f : ℝ → ℝ) (n : ℕ) (hn : 0 < n) (x y : ℝ) (hxy : x ≠ y)
     (hc : ∀ k < n, ContinuousOn (iteratedDeriv k f) (Icc (min x y) (max x y)))
     (hd : ∀ k < n, ∀ t ∈ Ioo (min x y) (max x y),

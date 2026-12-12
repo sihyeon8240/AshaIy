@@ -1,0 +1,16 @@
+schema_version: 1
+sections:
+- slug: introduction
+  title: Introduction
+- slug: ordered-sets
+  title: Ordered Sets
+- slug: fields
+  title: Fields
+- slug: the-real-field
+  title: The Real Field
+- slug: the-extended-real-number-system
+  title: The Extended Real Number System
+- slug: the-complex-field
+  title: The Complex Field
+- slug: euclidean-spaces
+  title: Euclidean Spaces

@@ -17,29 +17,30 @@ private theorem roots_limsup_le_of_ratio_bound (u : ℕ → ℝ) (q : ℝ) (hq :
     limsup (fun n => (rootTerms u n : EReal)) atTop ≤ (q : EReal) := by
   obtain ⟨C, hC, hbound⟩ := ratio_upper_majorant u q hq hstep
   let w : ℕ → ℝ := fun n => (C + 1) ^ ((n + 1 : ℝ)⁻¹) * q
+
   have hlim : Tendsto w atTop (𝓝 q) := by
     simpa only [one_mul] using real_tendsto_mul _ _ _ _
       (nth_root_tendsto_one (C + 1) (by linarith)) (real_tendsto_const q)
 
   have hrootbound : ∀ᶠ n in atTop, rootTerms u n ≤ w n := by
     obtain ⟨N, hN⟩ := eventually_atTop.mp hbound
+
     apply eventually_atTop.mpr
     refine ⟨N, ?_⟩
     intro n hn
+
     have hpow : 0 ≤ q ^ (n + 1) := pow_nonneg hq.le _
+
     have hmajor : |u (n + 1)| ≤ (C + 1) * q ^ (n + 1) := by
       have hb := hN (n + 1) (by omega)
       nlinarith
 
-    have hroot := Real.rpow_le_rpow (abs_nonneg _) hmajor
-      (by positivity : 0 ≤ (n + 1 : ℝ)⁻¹)
-    rw [Real.mul_rpow (by linarith : 0 ≤ C + 1) hpow] at hroot
+    obtain ⟨hpos, heq⟩ := positive_root_spec (by linarith : 0 < C + 1) n
 
-    have heq : (q ^ (n + 1)) ^ ((n + 1 : ℝ)⁻¹) = q := by
-      simpa only [Nat.cast_succ] using
-        Real.pow_rpow_inv_natCast hq.le (Nat.succ_ne_zero n)
-    rw [heq] at hroot
-    exact hroot
+    apply le_of_power_le (n := n) (mul_nonneg hpos.le hq.le)
+    dsimp only [rootTerms, w]
+    rw [mul_pow, heq, (root_spec (abs_nonneg (u (n + 1))) n).2]
+    exact hmajor
 
   have hcomp := (liminf_limsup_mono _ w hrootbound).2
   rw [(liminf_limsup_of_tendsto w q hlim).2] at hcomp
@@ -52,16 +53,19 @@ private theorem roots_liminf_ge_of_ratio_bound (u : ℕ → ℝ) (q : ℝ) (hq :
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hu0.and hstep)
   let C := |u N| / q ^ N
   have hC : 0 < C := div_pos (abs_pos.mpr (hN N le_rfl).1) (pow_pos hq N)
+
   have hbound : ∀ n ≥ N, C * q ^ n ≤ |u n| := by
     intro n hn
     induction n, hn using Nat.le_induction with
     | base => exact (div_mul_cancel₀ (|u N|) (pow_pos hq N).ne').le
     | succ n hn ih =>
       have hmul := mul_le_mul_of_nonneg_left ih hq.le
+
       rw [pow_succ]
       nlinarith [(hN n hn).2]
 
   let w : ℕ → ℝ := fun n => C ^ ((n + 1 : ℝ)⁻¹) * q
+
   have hlim : Tendsto w atTop (𝓝 q) := by
     simpa only [one_mul] using real_tendsto_mul _ _ _ _
       (nth_root_tendsto_one C hC) (real_tendsto_const q)
@@ -70,15 +74,13 @@ private theorem roots_liminf_ge_of_ratio_bound (u : ℕ → ℝ) (q : ℝ) (hq :
     apply eventually_atTop.mpr
     refine ⟨N, ?_⟩
     intro n hn
-    have hroot := Real.rpow_le_rpow (mul_nonneg hC.le (pow_nonneg hq.le _))
-      (hbound (n + 1) (by omega)) (by positivity : 0 ≤ (n + 1 : ℝ)⁻¹)
-    rw [Real.mul_rpow hC.le (pow_nonneg hq.le _)] at hroot
 
-    have heq : (q ^ (n + 1)) ^ ((n + 1 : ℝ)⁻¹) = q := by
-      simpa only [Nat.cast_succ] using
-        Real.pow_rpow_inv_natCast hq.le (Nat.succ_ne_zero n)
-    rw [heq] at hroot
-    exact hroot
+    obtain ⟨hpos, heq⟩ := root_spec (abs_nonneg (u (n + 1))) n
+
+    apply le_of_power_le (n := n) hpos
+    dsimp only [rootTerms, w]
+    rw [mul_pow, heq, (positive_root_spec hC n).2]
+    exact hbound (n + 1) (by omega)
 
   have hcomp := (liminf_limsup_mono w _ hrootbound).1
   rw [(liminf_limsup_of_tendsto w q hlim).1] at hcomp
@@ -93,11 +95,13 @@ theorem root_ratio_comparison (u : ℕ → ℝ) (hu0 : ∀ᶠ n in atTop, u n �
     limsup (fun n => (rootTerms u n : EReal)) atTop ≤
       limsup (fun n => (ratioTerms u n : EReal)) atTop := by
   have hrootnonneg := (nonneg_liminf_limsup (rootTerms u)
-    (fun n => Real.rpow_nonneg (abs_nonneg _) _)).1
+    (fun n => (root_spec (abs_nonneg (u (n + 1))) n).1)).1
   have hrationonneg := (nonneg_liminf_limsup (ratioTerms u) (fun n => abs_nonneg _)).2
+
   refine ⟨?_, liminf_le_limsup (rootTerms u), ?_⟩
 
   · by_contra h
+
     obtain ⟨b, hrootb, hbratio⟩ := exists_between (lt_of_not_ge h)
 
     induction b using EReal.rec with
@@ -105,6 +109,7 @@ theorem root_ratio_comparison (u : ℕ → ℝ) (hu0 : ∀ᶠ n in atTop, u n �
     | top => exact (not_lt_of_ge le_top hbratio).elim
     | coe q =>
       have hq : 0 < q := EReal.coe_lt_coe_iff.mp (hrootnonneg.trans_lt hrootb)
+
       have hstep : ∀ᶠ n in atTop, q * |u n| ≤ |u (n + 1)| := by
         filter_upwards [hu0, eventually_gt_of_lt_liminf (ratioTerms u) q hbratio] with n hn hr
         dsimp [ratioTerms] at hr
@@ -114,6 +119,7 @@ theorem root_ratio_comparison (u : ℕ → ℝ) (hu0 : ∀ᶠ n in atTop, u n �
       exact (not_lt_of_ge (roots_liminf_ge_of_ratio_bound u q hq hu0 hstep)) hrootb
 
   · by_contra h
+
     obtain ⟨b, hratiob, hbroot⟩ := exists_between (lt_of_not_ge h)
 
     induction b using EReal.rec with
@@ -121,6 +127,7 @@ theorem root_ratio_comparison (u : ℕ → ℝ) (hu0 : ∀ᶠ n in atTop, u n �
     | top => exact (not_lt_of_ge le_top hbroot).elim
     | coe q =>
       have hq : 0 < q := EReal.coe_lt_coe_iff.mp (hrationonneg.trans_lt hratiob)
+
       have hstep : ∀ᶠ n in atTop, |u (n + 1)| ≤ q * |u n| := by
         filter_upwards [hu0, eventually_lt_of_limsup_lt (ratioTerms u) q hratiob] with n hn hr
         dsimp [ratioTerms] at hr

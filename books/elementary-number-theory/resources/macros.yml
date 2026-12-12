@@ -23,3 +23,10 @@ macros:
       - {kind: mandatory, mode: math}
       - {kind: mandatory, mode: math}
     body: '\operatorname{ind}_{#1}\Paren*{#2}'
+
+  ResSym:
+    kind: command
+    arguments:
+      - {kind: mandatory, mode: math}
+      - {kind: mandatory, mode: math}
+    body: '\Paren*{\frac{#1}{#2}}'

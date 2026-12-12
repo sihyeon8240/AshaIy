@@ -7,6 +7,7 @@ public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.Subsequ
 public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.MonotoneSequences
 public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.CauchySequences
 public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.UpperLowerLimits
+public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.PowerBounds
 public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.SpecialSequences
 public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.Series
 public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.CondensationTest

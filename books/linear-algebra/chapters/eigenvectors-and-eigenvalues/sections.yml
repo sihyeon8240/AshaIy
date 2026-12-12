@@ -7,7 +7,7 @@ sections:
 - slug: eigenvalues-and-eigenvectors-of-symmetric-matrices
   title: Eigenvalues and Eigenvectors of Symmetric Matrices
 - slug: diagonalizations-of-a-symmetric-linear-map
-  title: Diagonalizations of a Symmetric Linear Map
+  title: Diagonalization of a Symmetric Linear Map
 - slug: the-hermitian-case
   title: The Hermitian Case
 - slug: unitary-operators

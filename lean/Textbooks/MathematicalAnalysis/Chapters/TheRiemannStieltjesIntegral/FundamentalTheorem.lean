@@ -23,19 +23,25 @@ theorem integral_derivative (I : Box Unit) (F f : ℝ → ℝ)
     (hf : RiemannIntegrable I f) :
     riemannIntegral I f = F (-I.lower ()) - F (-I.upper ()) := by
   classical
+
   apply riemannIntegral_eq_of_taggedSum I f hf
   intro P
+
   have hm : ∀ J ∈ P.val.boxes, ∃ c ∈ Ioo (-J.upper ()) (-J.lower ()),
       f c = (F (-J.lower ()) - F (-J.upper ())) / cellLength J := by
     intro J hJ
+
     have hJI := Box.le_iff_bounds.mp (P.val.le_of_mem hJ)
+
     have hs : Icc (-J.upper ()) (-J.lower ()) ⊆ Icc (-I.upper ()) (-I.lower ()) := by
       intro x hx
       exact ⟨(neg_le_neg (hJI.2 ())).trans hx.1,
         hx.2.trans (neg_le_neg (hJI.1 ()))⟩
+
     rw [show cellLength J = -J.lower () - -J.upper () by
       dsimp [cellLength]
       ring]
+
     apply Differentiation.mean_value F f (-J.upper ()) (-J.lower ())
       (neg_lt_neg (J.lower_lt_upper ())) (hF.mono hs)
     intro x hx
@@ -47,9 +53,11 @@ theorem integral_derivative (I : Box Unit) (F f : ℝ → ℝ)
   let tag := fun J => if hJ : J ∈ P.val.boxes then τ J hJ else -J.upper ()
 
   refine ⟨tag, ?_, ?_⟩
+
   · intro J hJ
     simp only [tag, dite_eq_left hJ]
     exact ⟨(hτ J hJ).1.le, (hτ J hJ).2.le⟩
+
   · calc
       taggedSum f P tag = ∑ J ∈ P.val.boxes, increment F J := by
         apply Finset.sum_congr rfl
@@ -59,8 +67,7 @@ theorem integral_derivative (I : Box Unit) (F f : ℝ → ℝ)
         rfl
       _ = F (-I.lower ()) - F (-I.upper ()) := sum_increments P F
 
-/-- Theorem: integration by parts follows from the product rule and the
-fundamental theorem. -/
+/-- Theorem: integration by parts for functions with Riemann integrable derivatives. -/
 theorem integration_by_parts (I : Box Unit) (F G f g : ℝ → ℝ)
     (hF : ContinuousOn F (Icc (-I.upper ()) (-I.lower ())))
     (hG : ContinuousOn G (Icc (-I.upper ()) (-I.lower ())))
@@ -86,6 +93,7 @@ theorem integration_by_parts (I : Box Unit) (F G f g : ℝ → ℝ)
 
   have hl := riemannIntegral_linear I (fun x => f x * G x) (fun x => F x * g x)
     1 1 hfg hFg
+
   simp only [one_mul] at hl
   rw [hl] at he
   linarith

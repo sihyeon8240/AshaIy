@@ -2,6 +2,7 @@ module
 
 public import Textbooks.MathematicalAnalysis.Chapters.Differentiation.MeanValue
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -9,20 +10,23 @@ public section
 
 namespace MathematicalAnalysis.Differentiation
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric
 open scoped Topology
 open MathematicalAnalysis.BasicTopology MathematicalAnalysis.Continuity
 
-/-- Theorem: a nonnegative derivative makes a function nondecreasing on an open interval.
-No continuity at its endpoints is assumed. -/
+/-- Theorem: a nonnegative derivative implies monotonicity on an open interval. -/
 theorem monotoneOn_of_derivative_nonneg (f df : ℝ → ℝ) (a b : ℝ)
     (hd : ∀ x ∈ Ioo a b, HasDerivAt f (df x) x)
     (hpos : ∀ x ∈ Ioo a b, 0 ≤ df x) : MonotoneOn f (Ioo a b) := by
   intro x hx y hy hxy
   rcases hxy.eq_or_lt with rfl | hxy
+
   · exact le_rfl
+
   · have hsub : Icc x y ⊆ Ioo a b := fun z hz =>
       ⟨hx.1.trans_le hz.1, hz.2.trans_lt hy.2⟩
+
     have hc : ContinuousOn f (Icc x y) := by
       intro z hz
       exact (continuousAt_of_hasDerivAt f (df z) z (hd z (hsub hz))).continuousWithinAt
@@ -57,6 +61,7 @@ theorem constant_of_derivative_zero (f df : ℝ → ℝ) (a b : ℝ)
   have ha := antitoneOn_of_derivative_nonpos f df a b hd (fun x hx => (hz x hx).le)
   intro x hx y hy
   rcases le_total x y with hxy | hyx
+
   · exact le_antisymm (hm hx hy hxy) (ha hx hy hxy)
   · exact le_antisymm (ha hy hx hyx) (hm hy hx hyx)
 
@@ -67,6 +72,7 @@ private theorem exists_right_lt (f : ℝ → ℝ) (d a b : ℝ) (hab : a < b)
   have ht : 0 < t := half_pos (lt_min hδ (sub_pos.mpr hab))
   have htδ : t < δ := (half_lt_self (lt_min hδ (sub_pos.mpr hab))).trans_le
     (min_le_left _ _)
+
   have htb : t < b - a := (half_lt_self (lt_min hδ (sub_pos.mpr hab))).trans_le
     (min_le_right _ _)
   have hdist : |a + t - a| = t := by simp only [add_sub_cancel_left, abs_of_pos ht]
@@ -83,8 +89,10 @@ private theorem exists_left_lt (f : ℝ → ℝ) (d a b : ℝ) (hab : a < b)
   have ht : 0 < t := half_pos (lt_min hδ (sub_pos.mpr hab))
   have htδ : t < δ := (half_lt_self (lt_min hδ (sub_pos.mpr hab))).trans_le
     (min_le_left _ _)
+
   have htb : t < b - a := (half_lt_self (lt_min hδ (sub_pos.mpr hab))).trans_le
     (min_le_right _ _)
+
   have hdist : |b - t - b| = t := by
     rw [show b - t - b = -t by ring, abs_neg, abs_of_pos ht]
 
@@ -93,15 +101,16 @@ private theorem exists_left_lt (f : ℝ → ℝ) (d a b : ℝ) (hab : a < b)
   have hnum := (div_pos_iff).mp hlt
 
   rcases hnum with h | h
+
   · linarith [h.2]
   · exact ⟨b - t, ⟨by linarith, by linarith⟩, sub_neg.mp h.1⟩
 
-/-- Theorem: derivatives have the intermediate value property. Endpoint
-derivatives are explicitly assumed, since the statement compares their values. -/
+/-- Theorem: derivatives have the intermediate value property. -/
 theorem derivative_intermediate_value (f df : ℝ → ℝ) (a b v : ℝ) (hab : a < b)
     (hd : ∀ x ∈ Icc a b, HasDerivAt f (df x) x)
     (ha : df a < v) (hb : v < df b) : ∃ c ∈ Ioo a b, df c = v := by
   let F := fun x => f x - v * x
+
   have hF : ∀ x ∈ Icc a b, HasDerivAt F (df x - v) x := by
     intro x hx
     simpa only [F, one_mul, mul_one, neg_mul, sub_eq_add_neg] using
@@ -115,25 +124,30 @@ theorem derivative_intermediate_value (f df : ℝ → ℝ) (a b v : ℝ) (hab : 
   have hbound := compact_bounded _ (compact_image_on _ (interval_compact a b hab.le) F hc)
 
   obtain ⟨_, ⟨c, hcI, hFc⟩⟩ := extreme_value_interval a b hab.le F hc
+
   have hmin : ∀ x ∈ Icc a b, F c ≤ F x := by
     intro x hx
     rw [hFc]
-    exact csInf_le hbound.bddBelow ⟨x, hx, rfl⟩
+    exact inf_le_member hbound.bddBelow ⟨x, hx, rfl⟩
 
   obtain ⟨x, hx, hxa⟩ := exists_right_lt F (df a - v) a b hab
     (hF a ⟨le_rfl, hab.le⟩) (sub_neg.mpr ha)
   obtain ⟨y, hy, hyb⟩ := exists_left_lt F (df b - v) a b hab
     (hF b ⟨hab.le, le_rfl⟩) (sub_pos.mpr hb)
+
   have hci : c ∈ Ioo a b := by
     constructor
+
     · apply lt_of_le_of_ne hcI.1
       intro heq
+
       have hm := hmin x ⟨hx.1.le, hx.2.le⟩
       rw [← heq] at hm
       linarith
 
     · apply lt_of_le_of_ne hcI.2
       intro heq
+
       have hm := hmin y ⟨hy.1.le, hy.2.le⟩
       rw [heq] at hm
       linarith

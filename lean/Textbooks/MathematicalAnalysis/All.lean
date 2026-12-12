@@ -2,6 +2,7 @@
 
 module
 
+public import Textbooks.MathematicalAnalysis.GeneratedModules.Chapters.TheRealAndComplexNumberSystems
 public import Textbooks.MathematicalAnalysis.GeneratedModules.Chapters.BasicTopology
 public import Textbooks.MathematicalAnalysis.GeneratedModules.Chapters.SequencesAndSeries
 public import Textbooks.MathematicalAnalysis.GeneratedModules.Chapters.Continuity
