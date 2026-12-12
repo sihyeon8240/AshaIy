@@ -1,8 +1,12 @@
 schema_version: 1
 sections:
+- slug: finite-countable-and-uncountable-sets
+  title: Finite, Countable, and Uncountable Sets
 - slug: metric-spaces
   title: Metric Spaces
 - slug: compact-sets
   title: Compact Sets
+- slug: perfect-sets
+  title: Perfect Sets
 - slug: connected-sets
   title: Connected Sets

@@ -1,11 +1,16 @@
+# Follow Rudin's Principles of Mathematical Analysis (3rd ed.) for chapters
+# and sections, omitting exercises and the appendix to Chapter 1.
 schema_version: 1
 chapters:
+- slug: the-real-and-complex-number-systems
+  lean_namespace: TheRealAndComplexNumberSystems
+  title: The Real and Complex Number Systems
 - slug: basic-topology
   lean_namespace: BasicTopology
   title: Basic Topology
 - slug: sequences-and-series
   lean_namespace: SequencesAndSeries
-  title: Sequences and Series
+  title: Numerical Sequences and Series
 - slug: continuity
   lean_namespace: Continuity
   title: Continuity
