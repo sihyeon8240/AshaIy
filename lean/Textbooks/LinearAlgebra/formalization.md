@@ -15,20 +15,22 @@ conjugation, and modulus.
 ## Accepted results
 
 - Elementary integer number theory through divisibility, the division and
-  Euclidean algorithms, gcd and Bezout's identity, prime factorization, and
+  Euclidean algorithms, gcd and Bézout's identity, prime factorization, and
   basic congruences.
-- Elementary polynomial algebra over a field through evaluation, degree rules,
-  division, the factor theorem, root bounds, and gcd/Bezout identities.
-
-Scalar polynomial facts do not automatically supply corresponding results about
-matrices, minimal polynomials, or characteristic polynomials.
+- Coefficient arithmetic, scalar evaluation, and elementary degree rules
+  for polynomials in `K[t]` over a field `K`.
 
 ## Results developed in this book
 
 Develop finite-dimensional vector spaces, bases and exchange, dimension, linear
 maps and matrices, rank-nullity, orthogonality and Gram-Schmidt, determinants,
-eigenvalues, spectral results, triangulation, Cayley-Hamilton, primary
-decomposition, and the selected convex-set results.
+characteristic polynomials, eigenvalues, spectral results, polynomial evaluation
+at matrices and endomorphisms, triangulation, Cayley-Hamilton, minimal
+polynomials, and the selected convex-set results.
+
+In Chapter XI, develop division with remainder, the Euclidean algorithm, the
+factor theorem, root bounds, gcd, Bézout's identity, and unique factorization
+in `K[t]`. Use these results to prove primary decomposition.
 
 Standard vector-space and linear-map structures represent the objects; their
 availability does not make these results prerequisites. Arbitrary-dimensional
@@ -36,6 +38,9 @@ basis existence and analytic compactness or separation theorems are outside the
 accepted background.
 
 ## Scoped external exceptions
+
+For the eigenvalue count in Chapter VIII only, accept the degree bound on
+the number of roots of a nonzero scalar polynomial.
 
 Accept the fundamental theorem of algebra for complex eigenvalue existence and
 triangularization, where polynomial splitting is needed. Prove its
