@@ -22,8 +22,7 @@ def cellSup (f : ℝ → ℝ) (I : Box Unit) : ℝ := sSup (f '' cell I)
 @[expose]
 def cellInf (f : ℝ → ℝ) (I : Box Unit) : ℝ := sInf (f '' cell I)
 
-/-- Definition: the upper Darboux-Stieltjes sum. The identity integrator gives
-the upper Riemann sum. -/
+/-- Definition: the upper Darboux-Stieltjes sum. -/
 @[expose]
 def upperSum {I : Box Unit} (f α : ℝ → ℝ) (P : Partition I) : ℝ :=
   ∑ J ∈ P.val.boxes, cellSup f J * increment α J
@@ -43,14 +42,13 @@ def upperIntegral (I : Box Unit) (f α : ℝ → ℝ) : ℝ :=
 def lowerIntegral (I : Box Unit) (f α : ℝ → ℝ) : ℝ :=
   sSup (range (lowerSum (I := I) f α))
 
-/-- Definition: the Darboux integrability predicate records boundedness and equality
-of the integrals; results about Stieltjes integrators assume monotonicity explicitly. -/
+/-- Definition: a bounded integrand has equal lower and upper Stieltjes integrals. -/
 @[expose]
 def StieltjesIntegrable (I : Box Unit) (f α : ℝ → ℝ) : Prop :=
   Bornology.IsBounded (f '' Icc (-I.upper ()) (-I.lower ())) ∧
     lowerIntegral I f α = upperIntegral I f α
 
-/-- Definition: Riemann integrability is Stieltjes integrability for the identity integrator. -/
+/-- Definition: Stieltjes integrability for the identity integrator. -/
 @[expose]
 def RiemannIntegrable (I : Box Unit) (f : ℝ → ℝ) : Prop :=
   StieltjesIntegrable I f id
@@ -74,6 +72,7 @@ theorem increment_nonneg {I J : Box Unit} (α : ℝ → ℝ) (hJI : J ≤ I)
     (hα : MonotoneOn α (Icc (-I.upper ()) (-I.lower ()))) : 0 ≤ increment α J := by
   have hl := (Box.le_iff_bounds.mp hJI).1 ()
   have hu := (Box.le_iff_bounds.mp hJI).2 ()
+
   have hlo : -J.upper () ∈ Icc (-I.upper ()) (-I.lower ()) := by
     constructor <;> linarith [J.lower_lt_upper ()]
 
@@ -100,6 +99,7 @@ theorem cell_extrema_mono {I J K : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I) (
   have hsub := image_mono (f := f) (cell_mono hKJ)
 
   constructor
+
   · exact sup_le_bound (cell_image_nonempty f K) (fun x hx => member_le_sup hb.bddAbove (hsub hx))
   · exact bound_le_inf (cell_image_nonempty f K) (fun x hx => inf_le_member hb.bddBelow (hsub hx))
 
@@ -134,6 +134,7 @@ theorem refinement_sums {I : Box Unit} (f α : ℝ → ℝ) (P Q : Partition I)
       (Q.property.restrict (P.val.le_of_mem hJ))
 
   constructor
+
   · dsimp only [lowerSum]
     rw [hsum]
     apply Finset.sum_le_sum
@@ -141,6 +142,7 @@ theorem refinement_sums {I : Box Unit} (f α : ℝ → ℝ) (P Q : Partition I)
     rw [← hweights J hJ, Finset.mul_sum]
     apply Finset.sum_le_sum
     intro K hK
+
     have hKJ := (Q.val.restrict J).le_of_mem hK
     have hJI := P.val.le_of_mem hJ
     exact mul_le_mul_of_nonneg_right (cell_extrema_mono f hJI hKJ hf).2
@@ -153,6 +155,7 @@ theorem refinement_sums {I : Box Unit} (f α : ℝ → ℝ) (P Q : Partition I)
     rw [← hweights J hJ, Finset.mul_sum]
     apply Finset.sum_le_sum
     intro K hK
+
     have hKJ := (Q.val.restrict J).le_of_mem hK
     have hJI := P.val.le_of_mem hJ
     exact mul_le_mul_of_nonneg_right (cell_extrema_mono f hJI hKJ hf).1
@@ -164,6 +167,7 @@ theorem lowerSum_le_upperSum_other {I : Box Unit} (f α : ℝ → ℝ) (P Q : Pa
     (hα : MonotoneOn α (Icc (-I.upper ()) (-I.lower ()))) :
     lowerSum f α P ≤ upperSum f α Q := by
   let R := commonRefinement P Q
+
   exact ((refinement_sums f α P R inf_le_left hf hα).1.trans
     (lowerSum_le_upperSum f α R hf hα)).trans
       (refinement_sums f α Q R inf_le_right hf hα).2

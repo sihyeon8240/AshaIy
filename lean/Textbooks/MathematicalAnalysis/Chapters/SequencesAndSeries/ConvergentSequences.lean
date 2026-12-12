@@ -33,12 +33,14 @@ theorem convergent_bounded (u : ℕ → X) (p : X) (h : Filter.Tendsto u Filter.
   refine ⟨p, R, by
     dsimp [R]
     linarith, ?_⟩
+
   rintro x ⟨n, rfl⟩
   change dist (u n) p < R
   by_cases hn : n < N
 
   · have hle := Finset.single_le_sum (f := fun n => dist (u n) p)
       (fun n _ => dist_nonneg) (Finset.mem_range.mpr hn)
+
     dsimp [R]
     linarith
 
@@ -80,18 +82,23 @@ theorem real_tendsto_iff (u : ℕ → ℝ) (a : ℝ) :
     Tendsto u atTop (𝓝 a) ↔ ∀ ε > 0, ∃ N : ℕ, ∀ n > N, |u n - a| < ε := by
   simpa only [Real.dist_eq] using (Metric.tendsto_atTop' (u := u) (a := a))
 
-/-- Lemma: a real sequence is bounded exactly when all its terms have a strict absolute bound. -/
+/-- Lemma: bounded real sequences have a common strict bound on absolute values. -/
 theorem real_bounded_iff (u : ℕ → ℝ) :
     Bornology.IsBounded (range u) ↔ ∃ C > 0, ∀ n, |u n| < C := by
   constructor
 
   · intro h
+
     obtain ⟨p, r, hr, hs⟩ := (isBounded_iff (range u)).mp h ⟨0⟩
+
     refine ⟨r + |p|, by linarith [abs_nonneg p], ?_⟩
     intro n
+
     have hn : |u n - p| < r := hs (mem_range_self n)
+
     have ht : |u n| ≤ |u n - p| + |p| := by
       simpa only [sub_add_cancel] using abs_add_le (u n - p) p
+
     linarith
 
   · rintro ⟨C, hC, hu⟩
@@ -113,10 +120,13 @@ theorem real_tendsto_add (u v : ℕ → ℝ) (a b : ℝ)
     Tendsto (fun n => u n + v n) atTop (𝓝 (a + b)) := by
   apply Metric.tendsto_atTop.mpr
   intro ε hε
+
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hu (ε / 2) (half_pos hε)
   obtain ⟨M, hM⟩ := Metric.tendsto_atTop.mp hv (ε / 2) (half_pos hε)
+
   refine ⟨max N M, ?_⟩
   intro n hn
+
   have hx := hN n ((le_max_left _ _).trans hn)
   have hy := hM n ((le_max_right _ _).trans hn)
   rw [Real.dist_eq] at hx hy ⊢
@@ -124,6 +134,7 @@ theorem real_tendsto_add (u v : ℕ → ℝ) (a b : ℝ)
   have hbound : |u n + v n - (a + b)| ≤ |u n - a| + |v n - b| := by
     rw [show u n + v n - (a + b) = (u n - a) + (v n - b) by ring]
     exact abs_add_le _ _
+
   linarith
 
 /-- Theorem: limits commute with multiplication of real sequences. -/
@@ -131,8 +142,10 @@ theorem real_tendsto_mul (u v : ℕ → ℝ) (a b : ℝ)
     (hu : Tendsto u atTop (𝓝 a)) (hv : Tendsto v atTop (𝓝 b)) :
     Tendsto (fun n => u n * v n) atTop (𝓝 (a * b)) := by
   obtain ⟨C, hC, hbound⟩ := (real_bounded_iff u).mp (convergent_bounded u a hu)
+
   apply Metric.tendsto_atTop.mpr
   intro ε hε
+
   let δ := ε / (2 * (|b| + C + 1))
   have hden : 0 < 2 * (|b| + C + 1) := by linarith [abs_nonneg b]
   have hδ : 0 < δ := div_pos hε hden
@@ -143,6 +156,7 @@ theorem real_tendsto_mul (u v : ℕ → ℝ) (a b : ℝ)
 
   refine ⟨max N M, ?_⟩
   intro n hn
+
   have hx := hN n ((le_max_left _ _).trans hn)
   have hy := hM n ((le_max_right _ _).trans hn)
   rw [Real.dist_eq] at hx hy ⊢
@@ -167,6 +181,7 @@ theorem real_tendsto_inv (u : ℕ → ℝ) (a : ℝ)
     Tendsto (fun n => 1 / u n) atTop (𝓝 (1 / a)) := by
   apply Metric.tendsto_atTop.mpr
   intro ε hε
+
   have ha' : 0 < |a| := abs_pos.mpr ha
   let δ := min (|a| / 2) (ε * |a| ^ 2 / 2)
   have hδ : 0 < δ := lt_min (half_pos ha') (by positivity)
@@ -175,11 +190,14 @@ theorem real_tendsto_inv (u : ℕ → ℝ) (a : ℝ)
 
   refine ⟨N, ?_⟩
   intro n hn
+
   have hd : |u n - a| < δ := hN n hn
   have hsmall := hd.trans_le (min_le_left _ _)
   have herror := hd.trans_le (min_le_right _ _)
+
   have htriangle : |a| ≤ |a - u n| + |u n| := by
     simpa only [sub_add_cancel] using abs_add_le (a - u n) (u n)
+
   rw [abs_sub_comm a (u n)] at htriangle
 
   have hlower : |a| / 2 < |u n| := by linarith
@@ -198,16 +216,20 @@ theorem real_tendsto_squeeze (u v w : ℕ → ℝ) (a : ℝ)
     Tendsto v atTop (𝓝 a) := by
   apply Metric.tendsto_atTop.mpr
   intro ε hε
+
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hu ε hε
   obtain ⟨M, hM⟩ := Metric.tendsto_atTop.mp hw ε hε
+
   refine ⟨max N M, ?_⟩
   intro n hn
+
   have hx : |u n - a| < ε := hN n ((le_max_left _ _).trans hn)
   have hz : |w n - a| < ε := hM n ((le_max_right _ _).trans hn)
   rw [Real.dist_eq, abs_lt]
 
   obtain ⟨hx', _⟩ := abs_lt.mp hx
   obtain ⟨_, hz'⟩ := abs_lt.mp hz
+
   constructor <;> linarith [huv n, hvw n]
 
 end MathematicalAnalysis.SequencesAndSeries

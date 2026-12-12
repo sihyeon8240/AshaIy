@@ -43,8 +43,7 @@ theorem isCompact_iff_open_cover (E : Set X) :
     intro ι U hU hc
     exact h U ⟨hU, hc⟩
 
-/-- Proposition: a finite union of balls avoiding an exterior point still
-avoids a sufficiently small ball about that point. -/
+/-- Proposition: every compact set in a metric space is closed. -/
 theorem compact_closed (E : Set X) (hE : IsCompact E) : IsClosed E := by
   classical
 
@@ -83,8 +82,7 @@ theorem compact_closed (E : Set X) (hE : IsCompact E) : IsClosed E := by
 
   linarith
 
-/-- Proposition: concentric balls cover the whole space; a finite subcover
-has a common bound, obtained here by a finite sum. -/
+/-- Proposition: every compact set in a metric space is bounded. -/
 theorem compact_bounded (E : Set X) (hE : IsCompact E) : Bornology.IsBounded E := by
   classical
 
@@ -112,6 +110,7 @@ theorem compact_bounded (E : Set X) (hE : IsCompact E) : Bornology.IsBounded E :
   refine ⟨p, R, by
     dsimp [R]
     linarith, ?_⟩
+
   intro q hq
 
   obtain ⟨n, hn⟩ := mem_iUnion.mp (hs hq)
@@ -249,8 +248,7 @@ theorem compact_subspace (E Y : Set X) (hEY : E ⊆ Y) :
 
     exact mem_iUnion.mpr ⟨i, mem_iUnion.mpr ⟨his, hqp ▸ hq⟩⟩
 
-/-- Theorem: a family of compact sets with the finite intersection property has a
-nonempty intersection. The empty family is included via the same hypothesis. -/
+/-- Theorem: compact sets with the finite intersection property intersect. -/
 theorem compact_finite_intersection {ι : Type*} (K : ι → Set X)
     (hK : ∀ i, IsCompact (K i))
     (hfinite : ∀ s : Finset ι, (⋂ i ∈ s, K i).Nonempty) :
@@ -327,8 +325,7 @@ theorem singleton_compact {A : Type*} [MetricSpace A] (a : A) :
   subst x
   exact mem_iUnion.mpr ⟨i, mem_iUnion.mpr ⟨Finset.mem_singleton_self _, hi⟩⟩
 
-/-- Lemma: the supremum of finitely covered initial intervals can be
-extended inside an open cover member, and therefore reaches the right endpoint. -/
+/-- Lemma: every closed bounded real interval is compact. -/
 theorem interval_compact (a b : ℝ) (hab : a ≤ b) : IsCompact (Icc a b) := by
   classical
 
@@ -400,8 +397,7 @@ theorem interval_compact (a b : ℝ) (hab : a ≤ b) : IsCompact (Icc a b) := by
   rw [hdb] at hd
   exact hd.2
 
-/-- Lemma: finite subcovers in each factor give a finite
-subcover of the product. The common radius is obtained before the second cover. -/
+/-- Lemma: the product of two compact sets is compact. -/
 theorem compact_product {A B : Type*} [MetricSpace A] [MetricSpace B]
     (K : Set A) (L : Set B) (hK : IsCompact K) (hL : IsCompact L) :
     IsCompact (K ×ˢ L) := by
@@ -463,7 +459,7 @@ theorem compact_product {A B : Type*} [MetricSpace A] [MetricSpace B]
 
   exact mem_iUnion.mpr ⟨i, mem_iUnion.mpr ⟨Finset.mem_biUnion.mpr ⟨z, hzt, his⟩, hxyi⟩⟩
 
-/-- Lemma: finite-coordinate induction; the zero-coordinate box is a singleton. -/
+/-- Lemma: a finite product of closed bounded real intervals is compact. -/
 theorem pi_cell_compact (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ j, a j ≤ b j) :
     IsCompact {x : Fin n → ℝ | ∀ j, a j ≤ x j ∧ x j ≤ b j} := by
   induction n with
@@ -522,9 +518,7 @@ theorem pi_cell_compact (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ j, a j ≤ b 
     rw [← heq]
     exact compact_image _ hk f hf
 
-/-- Lemma: the coordinate identity is continuous by an explicit
-estimate, including dimension zero. `PiLp.dist_sq_eq_of_L2` is the accepted
-Euclidean distance formula; `dist_le_pi_dist` is the finite maximum bound. -/
+/-- Lemma: the coordinate map from the sup norm to the Euclidean norm is continuous. -/
 theorem continuous_to_euclidean (n : ℕ) :
     Continuous (fun x : Fin n → ℝ => (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin n))) := by
   apply Metric.continuous_iff.mpr
@@ -548,6 +542,7 @@ theorem continuous_to_euclidean (n : ℕ) :
 
   have hsquare : d ^ 2 ≤ (n : ℝ) * D ^ 2 := by
     rw [PiLp.dist_sq_eq_of_L2]
+
     calc
       ∑ j : Fin n, dist (y j) (x j) ^ 2 ≤ ∑ _j : Fin n, D ^ 2 := by
         apply Finset.sum_le_sum
@@ -576,8 +571,7 @@ theorem continuous_to_euclidean (n : ℕ) :
 
   exact hbound.trans_lt hsmall
 
-/-- Theorem: the Euclidean coordinate box is the image of the finite-product box
-under the locally proved continuous coordinate identity. -/
+/-- Theorem: every closed bounded Euclidean box is compact. -/
 theorem cell_compact (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ j, a j ≤ b j) :
     IsCompact {x : EuclideanSpace ℝ (Fin n) | ∀ j, a j ≤ x j ∧ x j ≤ b j} := by
   have h := compact_image _ (pi_cell_compact n a b hab)

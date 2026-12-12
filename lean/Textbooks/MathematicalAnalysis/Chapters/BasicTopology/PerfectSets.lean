@@ -19,8 +19,10 @@ private theorem smaller_ball (h : E ⊆ derivedSet E) (x p : E) (r : ℝ) (hr : 
       p.val ∉ closedBall y.val s := by
   have hex : ∃ y : E, dist y.val x.val < r ∧ y.val ≠ p.val := by
     by_cases he : x.val = p.val
+
     · obtain ⟨y, hy, hne, hd⟩ := (mem_derivedSet_iff E x.val).mp (h x.property) r hr
       exact ⟨⟨y, hy⟩, hd, he ▸ hne⟩
+
     · exact ⟨x, by simpa only [dist_self] using hr, he⟩
 
   obtain ⟨y, hy, hne⟩ := hex
@@ -31,6 +33,7 @@ private theorem smaller_ball (h : E ⊆ derivedSet E) (x p : E) (r : ℝ) (hr : 
 
   · intro z hz
     rw [mem_closedBall] at hz ⊢
+
     have hgap := (half_lt_self hd).trans_le (min_le_left _ _)
     linarith [dist_triangle z y.val x.val]
 
@@ -40,19 +43,24 @@ private theorem perfect_uncountable_of_compact_balls
     (hc : ∀ (x : X) (r : ℝ), 0 < r → IsCompact (closedBall x r))
     (hne : E.Nonempty) (hE : Perfect E) : ¬ E.Countable := by
   classical
+
   intro hcount
+
   obtain ⟨x, hx⟩ := hne
   obtain ⟨hclosed, hlimit⟩ := (perfect_iff_closed_and_limit_points E).mp hE
 
   have hinf : E.Infinite :=
     (limit_point_infinite E x (hlimit hx) 1 zero_lt_one).mono inter_subset_left
   have : Infinite E := infinite_coe_iff.mpr hinf
+
   obtain ⟨e⟩ := equiv_nat_of_infinite hcount
 
   let B := E × {r : ℝ // 0 < r}
   let K : B → Set X := fun b => E ∩ closedBall b.1.val b.2.val
+
   have hstep : ∀ n : ℕ, ∀ b : B, ∃ c : B, K c ⊆ K b ∧ (e.symm n).val ∉ K c := by
     intro n b
+
     obtain ⟨y, s, hs, hsub, hout⟩ := smaller_ball hlimit b.1 (e.symm n) b.2.val b.2.property
     exact ⟨(y, ⟨s, hs⟩), inter_subset_inter_right E hsub, fun h => hout h.2⟩
 
@@ -63,6 +71,7 @@ private theorem perfect_uncountable_of_compact_balls
 
   have hK : ∀ n, IsCompact (K (b n)) := by
     intro n
+
     have hball := hc (b n).1.val (b n).2.val (b n).2.property
     have hcl := compact_closed _ hball
 
@@ -76,6 +85,7 @@ private theorem perfect_uncountable_of_compact_balls
 
   have hfinite : ∀ s : Finset ℕ, (⋂ n ∈ s, K (b n)).Nonempty := by
     intro s
+
     let m := ∑ n ∈ s, n
     have hm : (b m).1.val ∈ K (b m) :=
       ⟨(b m).1.property, mem_closedBall_self (b m).2.property.le⟩
@@ -101,6 +111,7 @@ theorem perfect_uncountable {n : ℕ} {S : Set (EuclideanSpace ℝ (Fin n))}
   · apply isOpen_compl_iff.mp
     apply Metric.isOpen_iff.mpr
     intro y hy
+
     have hdist : r < dist y x := lt_of_not_ge hy
 
     refine ⟨dist y x - r, sub_pos.mpr hdist, ?_⟩
@@ -117,6 +128,7 @@ theorem perfect_uncountable {n : ℕ} {S : Set (EuclideanSpace ℝ (Fin n))}
 theorem real_uncountable : Uncountable ℝ := by
   have hc : ∀ x r : ℝ, 0 < r → IsCompact (closedBall x r) := by
     intro x r hr
+
     have heq : closedBall x r = Icc (x - r) (x + r) := by
       ext y
       rw [mem_closedBall, Real.dist_eq, abs_le, mem_Icc]

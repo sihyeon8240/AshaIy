@@ -18,16 +18,17 @@ open Set Metric
 def Separated {X : Type*} [MetricSpace X] (A B : Set X) : Prop :=
   Disjoint (closure A) B ∧ Disjoint A (closure B)
 
-/-- Lemma: `IsPreconnected` expresses the absence of a separation, including for
-an empty set. `isPreconnected_closed_iff` is the closed-cover representation. -/
+/-- Lemma: a preconnected set admits no separation into two nonempty sets. -/
 theorem isPreconnected_iff {X : Type*} [MetricSpace X] (E : Set X) :
     IsPreconnected E ↔
       ∀ A B : Set X, A.Nonempty → B.Nonempty → E = A ∪ B → ¬ Separated A B := by
   classical
+
   rw [isPreconnected_closed_iff]
   constructor
 
   · intro h A B hA hB heq hsep
+
     have hcover : E ⊆ closure A ∪ closure B := by
       rw [heq]
       exact union_subset_union (subset_closure A) (subset_closure B)
@@ -58,11 +59,13 @@ theorem isPreconnected_iff {X : Type*} [MetricSpace X] (E : Set X) :
 
     · apply Set.disjoint_left.mpr
       intro x hx hEG
+
       have hxF := (closure_properties (E ∩ F)).2.2 F hF inter_subset_right hx
       exact hn ⟨x, hEG.1, hxF, hEG.2⟩
 
     · apply Set.disjoint_left.mpr
       intro x hEF hx
+
       have hxG := (closure_properties (E ∩ G)).2.2 G hG inter_subset_right hx
       exact hn ⟨x, hEF.1, hEF.2, hxG⟩
 
@@ -72,7 +75,9 @@ theorem supremum_in_closure (E : Set ℝ) (hne : E.Nonempty) (hb : BddAbove E) :
   have hc : sSup E ∈ closure E := by
     apply Metric.mem_closure_iff.mpr
     intro r hr
+
     obtain ⟨q, hq, hlt⟩ := exists_gt_of_lt_sup hne hb (sub_lt_self (sSup E) hr)
+
     refine ⟨q, hq, ?_⟩
     rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (member_le_sup hb hq))]
     linarith
@@ -110,8 +115,7 @@ theorem closure_lower_bound (A : Set ℝ) (c : ℝ) (h : ∀ x ∈ A, c ≤ x) :
   have hcy := h y hy
   linarith
 
-/-- Lemma: the supremum between points in opposite
-separated sets cannot belong to either side of an interval. -/
+/-- Lemma: a separation cannot put the endpoints of a segment on opposite sides. -/
 private theorem no_separation_of_between (E A B : Set ℝ)
     (hbetween : ∀ a ∈ E, ∀ b ∈ E, ∀ x : ℝ, a < x → x < b → x ∈ E)
     (heq : E = A ∪ B) (hsep : Separated A B)
@@ -155,6 +159,7 @@ private theorem no_separation_of_between (E A B : Set ℝ)
   have hδb : δ < b - c := (half_lt_self (lt_min hr (sub_pos.mpr hcltb))).trans_le (min_le_right _ _)
 
   let x := c + δ
+
   have hax : a < x := by
     dsimp [x]
     linarith
@@ -167,7 +172,9 @@ private theorem no_separation_of_between (E A B : Set ℝ)
 
   have hxnotB : x ∉ B := by
     intro hx
+
     have hdist := hfar x hx
+
     have hd : dist c x = δ := by
       rw [Real.dist_eq, show c - x = -δ by
         dsimp [x]
@@ -181,11 +188,11 @@ private theorem no_separation_of_between (E A B : Set ℝ)
   dsimp [x] at hxc
   linarith
 
-/-- Theorem: real connected sets are exactly the sets containing all
-points between any two of their elements. -/
+/-- Theorem: preconnected subsets of the real line are exactly the intervals. -/
 theorem isPreconnected_iff_between (E : Set ℝ) :
     IsPreconnected E ↔ ∀ a ∈ E, ∀ b ∈ E, ∀ x : ℝ, a < x → x < b → x ∈ E := by
   classical
+
   rw [isPreconnected_iff]
   constructor
 
@@ -213,15 +220,18 @@ theorem isPreconnected_iff_between (E : Set ℝ) :
 
     · apply Set.disjoint_left.mpr
       intro y hy hB
+
       have hle := closure_upper_bound A x (fun z hz => hz.2.le) y hy
       exact (not_lt_of_ge hle) hB.2
 
     · apply Set.disjoint_left.mpr
       intro y hA hy
+
       have hle := closure_lower_bound B x (fun z hz => hz.2.le) y hy
       exact (not_lt_of_ge hle) hA.2
 
   · intro h A B hA hB heq hsep
+
     obtain ⟨a, ha⟩ := hA
     obtain ⟨b, hb⟩ := hB
 

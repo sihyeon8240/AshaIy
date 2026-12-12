@@ -26,10 +26,12 @@ theorem mem_derivedSet_iff (E : Set X) (p : X) :
   constructor
 
   · intro h r hr
+
     obtain ⟨q, ⟨hq, hE⟩, hne⟩ := h (ball p r) (Metric.ball_mem_nhds p hr)
     exact ⟨q, hE, hne, hq⟩
 
   · intro h U hU
+
     obtain ⟨r, hr, hsub⟩ := Metric.mem_nhds_iff.mp hU
     obtain ⟨q, hE, hne, hq⟩ := h r hr
     exact ⟨q, ⟨hsub hq, hE⟩, hne⟩
@@ -38,8 +40,7 @@ theorem mem_derivedSet_iff (E : Set X) (p : X) :
 def isolatedPoints (E : Set X) : Set X :=
   {p | ∃ r : ℝ, 0 < r ∧ E ∩ ball p r = {p}}
 
-/-- Lemma: boundedness is containment in a ball when the ambient space is nonempty.
-The pairwise-distance characterization also covers the empty space. -/
+/-- Lemma: in a nonempty metric space, a bounded set fits inside a ball. -/
 theorem isBounded_iff (E : Set X) :
     Bornology.IsBounded E ↔ (Nonempty X → ∃ p : X, ∃ r > 0, E ⊆ ball p r) := by
   rw [Metric.isBounded_iff]
@@ -59,18 +60,22 @@ theorem isBounded_iff (E : Set X) :
     by_cases hX : Nonempty X
 
     · obtain ⟨p, r, _, hs⟩ := h hX
+
       refine ⟨r + r, ?_⟩
       intro x hx y hy
+
       have hx' : dist x p < r := hs hx
+
       have hy' : dist p y < r := by
         simpa only [mem_ball, dist_comm] using hs hy
+
       exact (dist_triangle x p y).trans (add_le_add hx'.le hy'.le)
 
     · refine ⟨0, ?_⟩
       intro x
       exact (hX ⟨x⟩).elim
 
-/-- Proposition: a ball is open, using the remaining distance to its edge. -/
+/-- Proposition: every open ball in a metric space is open. -/
 theorem ball_open (p : X) (r : ℝ) : IsOpen (ball p r) := by
   apply Metric.isOpen_iff.mpr
   intro q hq
@@ -83,8 +88,7 @@ theorem ball_open (p : X) (r : ℝ) : IsOpen (ball p r) := by
   change dist s q < r - dist q p at hs
   linarith
 
-/-- Lemma: a finite collection of positive numbers has a common
-positive lower bound. The empty collection is included. -/
+/-- Lemma: finitely many positive numbers have a common positive lower bound. -/
 theorem finite_positive_lower_bound {ι : Type*} (s : Finset ι)
     (r : ι → ℝ) (hr : ∀ i ∈ s, 0 < r i) :
     ∃ δ > 0, ∀ i ∈ s, δ ≤ r i := by
@@ -244,7 +248,7 @@ theorem closed_finite_union {ι : Type*} (s : Finset ι)
 
   exact isOpen_compl_iff.mp (heq ▸ ho)
 
-/-- Lemma: the standard closure equals the set plus its limit points. -/
+/-- Lemma: the closure of a set is its union with its limit points. -/
 theorem closure_eq_union_derivedSet (E : Set X) :
     closure E = E ∪ derivedSet E := by
   classical
@@ -256,6 +260,7 @@ theorem closure_eq_union_derivedSet (E : Set X) :
     by_cases he : p ∈ E
 
     · exact Or.inl he
+
     · right
       rw [mem_derivedSet_iff]
       intro r hr
@@ -275,7 +280,7 @@ theorem closure_eq_union_derivedSet (E : Set X) :
 
       exact ⟨q, hq, by rwa [dist_comm]⟩
 
-/-- Lemma: a set is contained in its closure by the proved union characterization. -/
+/-- Lemma: the closure of a set contains the set. -/
 theorem subset_closure (E : Set X) : E ⊆ closure E := by
   rw [closure_eq_union_derivedSet]
   exact fun _ hp => Or.inl hp
@@ -304,6 +309,7 @@ theorem closure_properties (E : Set X) :
   refine ⟨closure_closed E, ?_, ?_⟩
 
   · constructor
+
     · intro h
       rw [h]
       exact closure_closed E
@@ -317,6 +323,7 @@ theorem closure_properties (E : Set X) :
     rcases hp with hp | hp
 
     · exact hEF hp
+
     · apply (closed_iff_derivedSet F).mp hF
       rw [mem_derivedSet_iff]
       intro r hr
@@ -427,7 +434,7 @@ theorem subspace_metric (Y : Set X) (p q z : Y) :
     dist p z ≤ dist p q + dist q z := by
   exact ⟨rfl, dist_nonneg, dist_eq_zero, dist_comm _ _, dist_triangle _ _ _⟩
 
-/-- Proposition: the metric axioms, supplied by Mathlib's `MetricSpace` structure. -/
+/-- Proposition: the distance on a metric space satisfies the metric axioms. -/
 theorem metric_axioms (p q z : X) :
     0 ≤ dist p q ∧ (dist p q = 0 ↔ p = q) ∧
     dist p q = dist q p ∧ dist p q ≤ dist p z + dist z q := by
@@ -480,12 +487,14 @@ theorem relative_open_iff_ball (E Y : Set X) (hEY : E ⊆ Y) :
   constructor
 
   · intro h p hp
+
     obtain ⟨r, hr, hs⟩ := Metric.isOpen_iff.mp h ⟨p, hEY hp⟩ hp
     exact ⟨r, hr, fun q hq => hs (show (⟨q, hq.1⟩ : Y) ∈ ball ⟨p, hEY hp⟩ r from hq.2)⟩
 
   · intro h
     apply Metric.isOpen_iff.mpr
     intro p hp
+
     obtain ⟨r, hr, hs⟩ := h p.val hp
     exact ⟨r, hr, fun q hq => hs ⟨q.property, hq⟩⟩
 
@@ -505,10 +514,10 @@ theorem euclidean_metric (n : ℕ) :
     exact norm_sub_rev x y
 
   · intro x y z
+
     calc
       ‖x - z‖ = ‖(x - y) + (y - z)‖ := by
         rw [sub_add_sub_cancel]
       _ ≤ ‖x - y‖ + ‖y - z‖ := euclidean_triangle _ _
-
 
 end MathematicalAnalysis.BasicTopology

@@ -22,8 +22,10 @@ theorem absolute_bound (I : Box Unit) (f : ℝ → ℝ)
     ∃ C > 0, ∀ x ∈ Icc (-I.upper ()) (-I.lower ()), |f x| ≤ C := by
   obtain ⟨u, hu⟩ := hf.bddAbove
   obtain ⟨l, hl⟩ := hf.bddBelow
+
   refine ⟨|u| + |l| + 1, by positivity, ?_⟩
   intro x hx
+
   have hup := hu ⟨x, hx, rfl⟩
   have hlo := hl ⟨x, hx, rfl⟩
   exact abs_le.mpr ⟨by linarith [le_abs_self l, neg_abs_le l, abs_nonneg u],
@@ -49,14 +51,18 @@ theorem bounded_of_absolute_bound (I : Box Unit) (f : ℝ → ℝ) (C : ℝ)
 theorem stieltjesIntegrable_constant (I : Box Unit) (c : ℝ) (α : ℝ → ℝ)
     (hα : MonotoneOn α (cell I)) : StieltjesIntegrable I (fun _ => c) α := by
   have hf := bounded_of_absolute_bound I (fun _ => c) |c| (fun _ _ => le_rfl)
+
   apply (stieltjesIntegrable_iff_gap I _ α hf hα).mpr
   intro ε hε
   refine ⟨⟨⊤, Prepartition.isPartitionTop I⟩, ?_⟩
+
   have himage (J : Box Unit) : (fun _ : ℝ => c) '' cell J = {c} := by
     ext y
     constructor
+
     · rintro ⟨_, _, rfl⟩
       rfl
+
     · rintro rfl
       exact ⟨-J.upper (), ⟨le_rfl, neg_le_neg (J.lower_le_upper ())⟩, rfl⟩
 
@@ -82,6 +88,7 @@ theorem cell_difference_bound {I J : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I)
   have hyu := member_le_sup hb.bddAbove (show f y ∈ f '' cell J from ⟨y, hy, rfl⟩)
   have hxl := inf_le_member hb.bddBelow (show f x ∈ f '' cell J from ⟨x, hx, rfl⟩)
   have hyl := inf_le_member hb.bddBelow (show f y ∈ f '' cell J from ⟨y, hy, rfl⟩)
+
   dsimp only [cellSup, cellInf]
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
@@ -91,23 +98,25 @@ theorem cell_oscillation_bound {I J : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I
     (hC : ∀ x ∈ cell J, ∀ y ∈ cell J, |f x - f y| ≤ C) :
     cellSup f J - cellInf f J ≤ C := by
   have hb := cell_image_bounded f hJI hf
+
   have hsup : ∀ y ∈ cell J, cellSup f J ≤ C + f y := by
     intro y hy
     apply sup_le_bound (cell_image_nonempty f J)
     rintro z ⟨x, hx, rfl⟩
+
     have h := (abs_le.mp (hC x hx y hy)).2
     linarith
 
   have hinf : cellSup f J - C ≤ cellInf f J := by
     apply bound_le_inf (cell_image_nonempty f J)
     rintro z ⟨y, hy, rfl⟩
+
     have h := hsup y hy
     linarith
 
   linarith
 
-/-- Lemma: an oscillation bound transfers Riemann integrability to a function
-controlled by two integrable functions. -/
+/-- Lemma: an oscillation bound by two integrable functions implies integrability. -/
 theorem riemannIntegrable_of_difference_bound (I : Box Unit) (f g h : ℝ → ℝ)
     (hf : RiemannIntegrable I f) (hg : RiemannIntegrable I g)
     (hh : Bornology.IsBounded (h '' Icc (-I.upper ()) (-I.lower ())))
@@ -117,6 +126,7 @@ theorem riemannIntegrable_of_difference_bound (I : Box Unit) (f g h : ℝ → �
       |h x - h y| ≤ A * |f x - f y| + B * |g x - g y|) : RiemannIntegrable I h := by
   apply (riemannIntegrable_iff_gap I h hh).mpr
   intro ε hε
+
   let δ := ε / (2 * (A + B + 1))
   have hp : 0 < 2 * (A + B + 1) := by linarith
   have hδ : 0 < δ := div_pos hε hp
@@ -126,13 +136,16 @@ theorem riemannIntegrable_of_difference_bound (I : Box Unit) (f g h : ℝ → �
   let R := commonRefinement P Q
   have hfr := refinement_sums f id P R inf_le_left hf.1 (fun _ _ _ _ h => h)
   have hgr := refinement_sums g id Q R inf_le_right hg.1 (fun _ _ _ _ h => h)
+
   have hosc : ∀ J ∈ R.val.boxes, cellSup h J - cellInf h J ≤
       A * (cellSup f J - cellInf f J) + B * (cellSup g J - cellInf g J) := by
     intro J hJ
     apply cell_oscillation_bound h (R.val.le_of_mem hJ) hh
     intro x hx y hy
+
     have hxy := hcontrol x (cell_subset_closed (R.val.le_of_mem hJ) hx)
       y (cell_subset_closed (R.val.le_of_mem hJ) hy)
+
     exact hxy.trans (add_le_add
       (mul_le_mul_of_nonneg_left (cell_difference_bound f (R.val.le_of_mem hJ) hf.1 x y hx hy) hA)
       (mul_le_mul_of_nonneg_left (cell_difference_bound g (R.val.le_of_mem hJ) hg.1 x y hx hy) hB))
@@ -144,6 +157,7 @@ theorem riemannIntegrable_of_difference_bound (I : Box Unit) (f g h : ℝ → �
       ← Finset.sum_add_distrib]
     apply Finset.sum_le_sum
     intro J hJ
+
     have hweight : 0 ≤ increment id J := by
       dsimp only [increment, id_eq]
       linarith [J.lower_lt_upper ()]
@@ -193,6 +207,7 @@ theorem riemannIntegrable_abs (I : Box Unit) (f : ℝ → ℝ) (hf : RiemannInte
   have hb := bounded_of_absolute_bound I (fun x => |f x|) C (by
     intro x hx
     simpa only [abs_abs] using hC x hx)
+
   apply riemannIntegrable_of_difference_bound I f f _ hf hf hb 1 0 zero_le_one le_rfl
   intro x _ y _
   simpa only [one_mul, zero_mul, add_zero] using abs_abs_sub_abs_le_abs_sub (f x) (f y)

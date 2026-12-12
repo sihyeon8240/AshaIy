@@ -22,11 +22,13 @@ private theorem power_gap (n : ℕ) (R : ℝ) (hR : 0 < R) :
 
   | succ n ih =>
     obtain ⟨C, hC, h⟩ := ih
+
     refine ⟨R ^ n + C * R, by positivity, ?_⟩
     intro x y hx hxy hy
 
     have h₁ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (hx.trans hxy) hy n)
       (sub_nonneg.mpr hxy)
+
     have h₂ := mul_le_mul (h x y hx hxy hy) (hxy.trans hy) hx
       (mul_nonneg hC.le (sub_nonneg.mpr hxy))
 
@@ -46,6 +48,7 @@ private theorem small_step {a b C : ℝ} (ha : 0 < a) (hb : 0 < b) (hC : 0 < C) 
 private theorem root_of_cut {x y : ℝ} {n : ℕ}
     (hy : IsLUB {t : ℝ | 0 ≤ t ∧ t ^ n ≤ x} y) (hy0 : 0 < y) : y ^ n = x := by
   obtain ⟨C, hC, h⟩ := power_gap n (y + 1) (by linarith)
+
   rcases lt_trichotomy (y ^ n) x with hlt | he | hgt
 
   · obtain ⟨d, hd, hd1, hsmall⟩ := small_step zero_lt_one (sub_pos.mpr hlt) hC
@@ -74,6 +77,7 @@ theorem existsUnique_positive_root {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : 0 < n)
   let S := {t : ℝ | 0 ≤ t ∧ t ^ n ≤ x}
   let a := min x 1
   have ha : 0 < a := lt_min hx zero_lt_one
+
   have haS : a ∈ S := by
     have hpow := pow_le_pow_of_le_one ha.le (min_le_right x 1) (show 1 ≤ n from hn)
     rw [pow_one] at hpow
@@ -83,7 +87,9 @@ theorem existsUnique_positive_root {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : 0 < n)
     refine ⟨max x 1, ?_⟩
     rintro t ⟨_, ht⟩
     rcases le_total t 1 with h | h
+
     · exact h.trans (le_max_right _ _)
+
     · have hpow := pow_le_pow_right₀ h (show 1 ≤ n from hn)
       rw [pow_one] at hpow
       exact (hpow.trans ht).trans (le_max_left _ _)

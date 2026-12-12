@@ -14,7 +14,7 @@ namespace MathematicalAnalysis.SequencesAndSeries
 open Filter
 open scoped Topology
 
-/-- Definition: reciprocal powers provide witnesses for the limitations of convergence tests. -/
+/-- Definition: reciprocal powers of the positive integers. -/
 private noncomputable def reciprocalTerms (k n : ℕ) : ℝ := 1 / (max n 1 : ℕ) ^ k
 
 private theorem reciprocalTerms_pos (k n : ℕ) : 0 < reciprocalTerms k n := by
@@ -24,12 +24,15 @@ private theorem reciprocalTerms_pos (k n : ℕ) : 0 < reciprocalTerms k n := by
 private theorem reciprocalTerms_antitone (k : ℕ) : Antitone (reciprocalTerms k) := by
   intro m n hmn
   apply one_div_le_one_div_of_le
+
   · exact pow_pos (by positivity) k
+
   · apply pow_le_pow_left₀ (by positivity)
     exact_mod_cast max_le_max hmn le_rfl
 
 private theorem constant_one_series_diverges : ¬ SeriesConverges (fun _ : ℕ => (1 : ℝ)) := by
   intro h
+
   have heq := limit_unique (fun _ : ℕ => (1 : ℝ)) 1 0 (real_tendsto_const 1)
     (seriesConverges_tendsto_zero _ h)
   norm_num at heq
@@ -46,13 +49,16 @@ theorem tendsto_zero_not_sufficient :
       dsimp [reciprocalTerms]
       rw [max_eq_left (by omega : 1 ≤ n + 1)]
       simp only [Nat.cast_add, Nat.cast_one, pow_one]
+
     rw [heq]
     exact reciprocal_tendsto_zero
 
   · intro h
+
     have hc := (condensation_test (reciprocalTerms 1)
       (fun n _ => (reciprocalTerms_pos 1 n).le)
       (fun _ _ _ hmn => reciprocalTerms_antitone 1 hmn)).mp h
+
     have heq : (fun j => (2 : ℝ) ^ j * reciprocalTerms 1 (2 ^ j)) =
         (fun _ : ℕ => (1 : ℝ)) := by
       funext j
@@ -60,6 +66,7 @@ theorem tendsto_zero_not_sufficient :
       rw [max_eq_left (Nat.one_le_pow j 2 (by norm_num))]
       simp only [Nat.cast_pow, Nat.cast_ofNat, pow_one]
       field_simp
+
     rw [heq] at hc
     exact constant_one_series_diverges hc
 
@@ -75,6 +82,7 @@ private theorem square_reciprocal_series : SeriesConverges (reciprocalTerms 2) :
     rw [max_eq_left (Nat.one_le_pow j 2 (by norm_num))]
     simp only [Nat.cast_pow, Nat.cast_ofNat, div_pow, one_pow, one_mul]
     field_simp
+
   rw [heq]
   exact geometric_series_converges 1 (1 / 2) zero_le_one (by norm_num) (by norm_num)
 
@@ -82,8 +90,10 @@ private theorem square_reciprocal_root_limit :
     Tendsto (rootTerms (reciprocalTerms 2)) atTop (𝓝 1) := by
   have hpos : ∀ n : ℕ, (n + 1 : ℝ) ^ ((n + 1 : ℝ)⁻¹) ≠ 0 := fun n =>
     ((positive_root_spec (by positivity : 0 < (n + 1 : ℝ)) n).1).ne'
+
   have hinv := real_tendsto_inv _ 1 index_nth_root_tendsto_one hpos one_ne_zero
   have hsq := real_tendsto_pow _ _ hinv 2
+
   have heq : rootTerms (reciprocalTerms 2) =
       (fun n : ℕ => (1 / ((n + 1 : ℝ) ^ ((n + 1 : ℝ)⁻¹))) ^ 2) := by
     funext n
@@ -91,6 +101,7 @@ private theorem square_reciprocal_root_limit :
     rw [max_eq_left (by omega : 1 ≤ n + 1)]
     simp only [Nat.cast_add, Nat.cast_one]
     rw [abs_of_pos (by positivity)]
+
     obtain ⟨hpos, hpow⟩ := positive_root_spec (by positivity : 0 < (n + 1 : ℝ)) n
     obtain ⟨ha, hb⟩ := root_spec (by positivity : 0 ≤ 1 / (n + 1 : ℝ) ^ 2) n
 
@@ -109,6 +120,7 @@ private theorem square_reciprocal_ratio_limit :
   have hbase := real_tendsto_add _ _ 1 ((-1) * 0) (real_tendsto_const 1)
     (real_tendsto_const_mul _ 0 (-1) reciprocal_tendsto_zero)
   have hlim := real_tendsto_pow _ _ hbase 2
+
   have heq : (fun n : ℕ => (1 + (-1) * (1 / (n + 1 : ℝ))) ^ 2) =ᶠ[atTop]
       ratioTerms (reciprocalTerms 2) := by
     apply eventually_atTop.mpr
@@ -141,6 +153,7 @@ theorem root_ratio_tests_inconclusive_at_one :
 
   · simpa only [rootTerms, abs_one, Real.one_rpow, EReal.coe_one] using
       (liminf_limsup_of_tendsto _ 1 (real_tendsto_const 1)).2
+
   · change Tendsto (fun _ : ℕ => |(1 : ℝ) / 1|) atTop (𝓝 1)
     simpa only [div_one, abs_one] using
       real_tendsto_const 1

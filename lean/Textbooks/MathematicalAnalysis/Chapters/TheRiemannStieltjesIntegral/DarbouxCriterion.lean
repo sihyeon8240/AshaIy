@@ -16,8 +16,7 @@ noncomputable section
 
 private def trivialPartition (I : Box Unit) : Partition I := ⟨⊤, Prepartition.isPartitionTop I⟩
 
-/-- Lemma: upper sums form a nonempty set bounded below, and lower sums form
-a nonempty set bounded above. -/
+/-- Lemma: upper sums are bounded below and lower sums are bounded above. -/
 theorem sum_ranges_bounded (I : Box Unit) (f α : ℝ → ℝ)
     (hf : Bornology.IsBounded (f '' Icc (-I.upper ()) (-I.lower ())))
     (hα : MonotoneOn α (Icc (-I.upper ()) (-I.lower ()))) :
@@ -26,10 +25,13 @@ theorem sum_ranges_bounded (I : Box Unit) (f α : ℝ → ℝ)
       (range (lowerSum (I := I) f α)).Nonempty ∧
       BddAbove (range (lowerSum (I := I) f α)) := by
   let P := trivialPartition I
+
   refine ⟨⟨upperSum f α P, P, rfl⟩, ⟨lowerSum f α P, ?_⟩,
     ⟨lowerSum f α P, P, rfl⟩, ⟨upperSum f α P, ?_⟩⟩
+
   · rintro x ⟨Q, rfl⟩
     exact lowerSum_le_upperSum_other f α P Q hf hα
+
   · rintro x ⟨Q, rfl⟩
     exact lowerSum_le_upperSum_other f α Q P hf hα
 
@@ -39,6 +41,7 @@ theorem lowerIntegral_le_upperIntegral (I : Box Unit) (f α : ℝ → ℝ)
     (hα : MonotoneOn α (Icc (-I.upper ()) (-I.lower ()))) :
     lowerIntegral I f α ≤ upperIntegral I f α := by
   obtain ⟨hU, _, hL, _⟩ := sum_ranges_bounded I f α hf hα
+
   apply bound_le_inf hU
   rintro x ⟨P, rfl⟩
   apply sup_le_bound hL
@@ -53,19 +56,22 @@ theorem integral_bounds (I : Box Unit) (f α : ℝ → ℝ) (P : Partition I)
       lowerIntegral I f α ≤ upperIntegral I f α ∧
       upperIntegral I f α ≤ upperSum f α P := by
   obtain ⟨_, hUb, _, hLb⟩ := sum_ranges_bounded I f α hf hα
+
   exact ⟨member_le_sup hLb ⟨P, rfl⟩, lowerIntegral_le_upperIntegral I f α hf hα,
     inf_le_member hUb ⟨P, rfl⟩⟩
 
-/-- Theorem: a bounded function is integrable precisely when a partition makes
-the difference of upper and lower sums arbitrarily small. -/
+/-- Theorem: the Darboux criterion for a bounded function and an increasing integrator. -/
 theorem stieltjesIntegrable_iff_gap (I : Box Unit) (f α : ℝ → ℝ)
     (hf : Bornology.IsBounded (f '' Icc (-I.upper ()) (-I.lower ())))
     (hα : MonotoneOn α (Icc (-I.upper ()) (-I.lower ()))) :
     StieltjesIntegrable I f α ↔
       ∀ ε > 0, ∃ P : Partition I, upperSum f α P - lowerSum f α P < ε := by
   obtain ⟨hU, hUb, hL, hLb⟩ := sum_ranges_bounded I f α hf hα
+
   constructor
+
   · rintro ⟨_, heq⟩ ε hε
+
     obtain ⟨u, ⟨P, rfl⟩, hu⟩ := exists_lt_of_inf_lt hU hUb
       (lt_add_of_pos_right (upperIntegral I f α) (half_pos hε))
     obtain ⟨v, ⟨Q, rfl⟩, hv⟩ := exists_gt_of_lt_sup hL hLb

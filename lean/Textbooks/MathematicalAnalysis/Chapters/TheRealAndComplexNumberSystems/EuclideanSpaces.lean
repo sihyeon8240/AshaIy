@@ -27,6 +27,7 @@ theorem coordinate_dist_le (j : Fin n) : dist (x j) (y j) ≤ dist x y := by
 /-- Theorem: the Cauchy-Schwarz inequality in Euclidean space. -/
 theorem cauchy_schwarz : |inner ℝ x y| ≤ ‖x‖ * ‖y‖ := by
   by_cases hx : x = 0
+
   · rw [hx, inner_zero_left, abs_zero, norm_zero, zero_mul]
 
   let t := inner ℝ x y / ‖x‖ ^ 2

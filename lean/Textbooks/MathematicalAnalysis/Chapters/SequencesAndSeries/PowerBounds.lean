@@ -32,6 +32,7 @@ theorem exists_power_above (a : ℝ) {b : ℝ} (hb : 1 < b) : ∃ n : ℕ, a < b
 theorem exists_small_power {ε q : ℝ} (hε : 0 < ε) (hq : 0 ≤ q) (hq1 : q < 1) :
     ∃ n : ℕ, q ^ n < ε := by
   rcases hq.eq_or_lt with he | hp
+
   · exact ⟨1, by rwa [pow_one, ← he]⟩
 
   obtain ⟨n, hn⟩ := exists_power_above ε⁻¹ (one_lt_inv₀ hp |>.mpr hq1)
@@ -71,6 +72,7 @@ theorem le_of_power_le {x y : ℝ} {n : ℕ} (hy : 0 ≤ y)
 theorem root_lt_of_lt_power {x y : ℝ} {n : ℕ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : x < y ^ (n + 1)) : x ^ ((n + 1 : ℝ)⁻¹) < y := by
   by_contra! hle
+
   have hpow := pow_le_pow_left₀ hy hle (n + 1)
   rw [(root_spec hx n).2] at hpow
   exact h.not_ge hpow

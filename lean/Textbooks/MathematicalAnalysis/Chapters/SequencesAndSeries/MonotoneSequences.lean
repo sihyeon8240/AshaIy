@@ -28,10 +28,13 @@ theorem monotone_tendsto_sSup (u : ℕ → ℝ) (hu : Monotone u)
     (hb : BddAbove (range u)) : Tendsto u atTop (𝓝 (sSup (range u))) := by
   apply Metric.tendsto_atTop.mpr
   intro ε hε
+
   obtain ⟨x, ⟨N, rfl⟩, hx⟩ := exists_gt_of_lt_sup (range_nonempty u) hb
     (sub_lt_self (sSup (range u)) hε)
+
   refine ⟨N, ?_⟩
   intro n hn
+
   have hupper := member_le_sup hb (mem_range_self n)
   have hlower := hu hn
   rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hupper)]
@@ -42,10 +45,13 @@ theorem antitone_tendsto_sInf (u : ℕ → ℝ) (hu : Antitone u)
     (hb : BddBelow (range u)) : Tendsto u atTop (𝓝 (sInf (range u))) := by
   apply Metric.tendsto_atTop.mpr
   intro ε hε
+
   obtain ⟨x, ⟨N, rfl⟩, hx⟩ := exists_lt_of_inf_lt (range_nonempty u) hb
     (lt_add_of_pos_right (sInf (range u)) hε)
+
   refine ⟨N, ?_⟩
   intro n hn
+
   have hlower := inf_le_member hb (mem_range_self n)
   have hupper := hu hn
   rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hlower)]

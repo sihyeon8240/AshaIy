@@ -20,9 +20,11 @@ variable {X Y Z : Type*} [MetricSpace X] [MetricSpace Y] [MetricSpace Z]
 theorem continuous_iff_open_preimage (f : X → Y) :
     Continuous f ↔ ∀ U : Set Y, IsOpen U → IsOpen (f ⁻¹' U) := by
   constructor
+
   · intro hf U hU
     apply Metric.isOpen_iff.mpr
     intro a ha
+
     obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU (f a) ha
     obtain ⟨δ, hδ, hd⟩ := Metric.continuousAt_iff.mp hf.continuousAt ε hε
     exact ⟨δ, hδ, fun x hx => hball (hd hx)⟩
@@ -30,18 +32,19 @@ theorem continuous_iff_open_preimage (f : X → Y) :
   · intro h
     apply Metric.continuous_iff.mpr
     intro a ε hε
+
     have hopen := h (ball (f a) ε) (MathematicalAnalysis.BasicTopology.ball_open _ _)
 
     obtain ⟨δ, hδ, hd⟩ := Metric.isOpen_iff.mp hopen a (mem_ball_self hε)
     exact ⟨δ, hδ, fun x hx => hd hx⟩
 
-/-- Theorem: composition preserves continuity at a point. Subset domains are
-represented by subtypes, so the intermediate map has its stated codomain. -/
+/-- Theorem: composition preserves continuity at a point. -/
 theorem continuousAt_comp (f : X → Y) (g : Y → Z) (a : X)
     (hf : ContinuousAt f a) (hg : ContinuousAt g (f a)) :
     ContinuousAt (g ∘ f) a := by
   apply Metric.continuousAt_iff.mpr
   intro ε hε
+
   obtain ⟨η, hη, houter⟩ := Metric.continuousAt_iff.mp hg ε hε
   obtain ⟨δ, hδ, hinner⟩ := Metric.continuousAt_iff.mp hf η hη
   exact ⟨δ, hδ, fun _ hx => houter (hinner hx)⟩
@@ -99,28 +102,30 @@ theorem continuous_inv (f : X → ℝ) (hf : Continuous f) (h0 : ∀ x, f x ≠ 
     ((continuousAt_iff_sequences f a).mp hf.continuousAt u hu)
     (fun n => h0 (u n)) (h0 a)
 
-/-- Theorem: the quotient of continuous real functions is continuous when its
-denominator is nowhere zero. -/
+/-- Theorem: quotients preserve continuity wherever the denominator is nonzero. -/
 theorem continuous_div (f g : X → ℝ) (hf : Continuous f) (hg : Continuous g)
     (h0 : ∀ x, g x ≠ 0) : Continuous (fun x => f x / g x) := by
   simpa only [div_eq_mul_inv, one_mul] using
     continuous_mul f (fun x => 1 / g x) hf (continuous_inv g hg h0)
 
-/-- Theorem: a Euclidean-valued function is continuous exactly when each
-coordinate function is continuous, including dimension zero. -/
+/-- Theorem: continuity into Euclidean space is equivalent to coordinatewise continuity. -/
 theorem continuous_euclidean_iff (m : ℕ) (f : X → EuclideanSpace ℝ (Fin m)) :
     Continuous f ↔ ∀ j, Continuous (fun x => f x j) := by
   constructor
+
   · intro hf j
     apply Metric.continuous_iff.mpr
     intro a ε hε
+
     obtain ⟨δ, hδ, hd⟩ := Metric.continuousAt_iff.mp hf.continuousAt ε hε
     exact ⟨δ, hδ, fun x hx => (coordinate_dist_le (f x) (f a) j).trans_lt (hd hx)⟩
 
   · intro h
+
     have hpi : Continuous (fun x => (fun j => f x j : Fin m → ℝ)) := by
       apply Metric.continuous_iff.mpr
       intro a ε hε
+
       have hex : ∀ j, ∃ δ > 0, ∀ ⦃x⦄,
           dist x a < δ → dist (f x j) (f a j) < ε := by
         intro j

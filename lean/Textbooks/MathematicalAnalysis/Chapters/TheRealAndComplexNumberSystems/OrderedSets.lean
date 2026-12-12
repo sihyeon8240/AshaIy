@@ -22,6 +22,7 @@ def IsInductive (S : Set ℕ) : Prop :=
 /-- Theorem: an inductive set contains every natural number. -/
 theorem eq_univ_of_inductive (S : Set ℕ) (h : IsInductive S) : S = univ := by
   obtain ⟨h0, hs⟩ := h
+
   apply eq_univ_of_forall
   intro n
 
@@ -32,6 +33,7 @@ theorem eq_univ_of_inductive (S : Set ℕ) (h : IsInductive S) : S = univ := by
 /-- Theorem: every nonempty set of natural numbers has a least element. -/
 theorem exists_least_nat (S : Set ℕ) (hS : S.Nonempty) : ∃ n, IsLeast S n := by
   classical
+
   exact ⟨Nat.find hS, Nat.find_spec hS, fun _ hn => Nat.find_min' hS hn⟩
 
 variable {X : Type*} [LinearOrder X]

@@ -51,19 +51,24 @@ theorem int_equiv_nat : Nonempty (ℤ ≃ ℕ) := by
   have hinj : Injective f := by
     intro a b h
     cases a <;> cases b <;> dsimp [f] at h
+
     · congr 1
       omega
+
     · omega
     · omega
+
     · congr 1
       omega
 
   have hsurj : Surjective f := by
     intro n
     by_cases h : n % 2 = 0
+
     · refine ⟨Int.ofNat (n / 2), ?_⟩
       change 2 * (n / 2) = n
       omega
+
     · refine ⟨Int.negSucc (n / 2), ?_⟩
       change 2 * (n / 2) + 1 = n
       omega
@@ -76,6 +81,7 @@ private theorem least_code_above [Infinite X] (f : X → ℕ) (hf : Injective f)
 
   have hne : S.Nonempty := by
     by_contra h
+
     have hlt : ∀ x, f x < k := by
       intro x
       exact lt_of_not_ge (fun hx => h ⟨f x, hx, mem_range_self x⟩)
@@ -93,6 +99,7 @@ theorem equiv_nat_of_infinite [Infinite X] (h : Countable X) : Nonempty (X ≃ �
   choose next hnext hmin using least_code_above f hf
 
   let u : ℕ → X := Nat.rec (next 0) (fun _ x => next (f x + 1))
+
   have hmono : StrictMono (f ∘ u) := by
     apply strictMono_nat_of_lt_succ
     intro n
@@ -102,8 +109,10 @@ theorem equiv_nat_of_infinite [Infinite X] (h : Countable X) : Nonempty (X ≃ �
 
   have hsurj : Surjective u := by
     intro x
+
     let S := {n : ℕ | f x ≤ f (u n)}
     have hne : S.Nonempty := ⟨f x, hmono.id_le (f x)⟩
+
     obtain ⟨n, hn, hleast⟩ := exists_least_nat S hne
 
     refine ⟨n, hf (le_antisymm ?_ hn)⟩
@@ -125,13 +134,17 @@ theorem countable_iff_finite_or_equiv_nat :
 
   · intro h
     by_cases hf : Finite X
+
     · exact Or.inl hf
+
     · have : Infinite X := ⟨hf⟩
       exact Or.inr (equiv_nat_of_infinite h)
 
   · rintro (hf | he)
+
     · obtain ⟨n, ⟨e⟩⟩ := finite_iff_exists_equiv_fin.mp hf
       exact ⟨⟨Fin.val ∘ e, Fin.val_injective.comp e.injective⟩⟩
+
     · obtain ⟨e⟩ := he
       exact ⟨⟨e, e.injective⟩⟩
 
@@ -148,6 +161,7 @@ private def pairCode (m n : ℕ) := (m + n) ^ 2 + m
 private theorem pairCode_lt {a b c d : ℕ} (h : a + b < c + d) :
     pairCode a b < pairCode c d := by
   have hsq := Nat.pow_le_pow_left (show a + b + 1 ≤ c + d from h) 2
+
   unfold pairCode
   nlinarith
 
@@ -155,6 +169,7 @@ private theorem pairCode_injective {a b c d : ℕ} (h : pairCode a b = pairCode 
     a = c ∧ b = d := by
   have he : a + b = c + d := by
     rcases lt_trichotomy (a + b) (c + d) with hlt | he | hgt
+
     · exact ((pairCode_lt hlt).ne h).elim
     · exact he
     · exact ((pairCode_lt hgt).ne h.symm).elim
@@ -177,6 +192,7 @@ theorem countable_union {ι : Type*} (hι : Countable ι) (S : ι → Set X)
 
   refine ⟨⟨fun x => pairCode (g (i x)) (f (i x) ⟨x.val, hi x⟩), ?_⟩⟩
   intro x y he
+
   obtain ⟨h₁, h₂⟩ := pairCode_injective he
 
   exact Subtype.ext (agree _ _ _ _ (hg h₁) h₂)
@@ -197,6 +213,7 @@ theorem countable_product {n : ℕ} (A : Fin n → Type*) (h : ∀ i, Countable 
 
     refine ⟨⟨fun x => pairCode (f (x 0)) (g (fun i => x i.succ)), ?_⟩⟩
     intro x y he
+
     obtain ⟨h₁, h₂⟩ := pairCode_injective he
 
     funext i

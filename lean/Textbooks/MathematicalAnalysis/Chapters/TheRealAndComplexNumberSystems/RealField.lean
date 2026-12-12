@@ -33,6 +33,7 @@ theorem real_isGLB {S : Set ℝ} (hne : S.Nonempty) (hb : BddBelow S) :
   obtain ⟨x, hx⟩ := hne
   obtain ⟨a, ha⟩ := hb
   have hneg : -x ∈ -S := by simpa using hx
+
   have hub : -a ∈ upperBounds (-S) := by
     intro y hy
     exact le_neg.mp (ha (show -y ∈ S from hy))
@@ -83,7 +84,9 @@ theorem exists_lt_of_inf_lt {S : Set ℝ} {a : ℝ} (hne : S.Nonempty) (hb : Bdd
 /-- Lemma: every real number is less than some natural number. -/
 theorem exists_nat_above (x : ℝ) : ∃ n : ℕ, x < n := by
   by_contra! hx
+
   let S := range (fun n : ℕ => (n : ℝ))
+
   have hb : x ∈ upperBounds S := by
     rintro _ ⟨n, rfl⟩
     exact hx n
@@ -104,6 +107,7 @@ theorem archimedean (a b : ℝ) (ha : 0 < a) : ∃ n : ℕ, b < n * a := by
 theorem exists_small_reciprocal {ε : ℝ} (hε : 0 < ε) :
     ∃ n : ℕ, 1 / (n + 1 : ℝ) < ε := by
   obtain ⟨n, hn⟩ := archimedean ε 1 hε
+
   refine ⟨n, (div_lt_iff₀ (by positivity)).mpr ?_⟩
   linarith
 
@@ -117,6 +121,7 @@ private theorem integer_step (x : ℝ) : ∃ m : ℤ, x < m ∧ (m : ℝ) ≤ x 
     | zero =>
       rw [Nat.cast_zero]
       linarith
+
     | succ n =>
       have hprev : (n : ℝ) ≤ x + k :=
         le_of_not_gt (fun h => (Nat.lt_succ_self n).not_ge (hmin (a := n) h))
@@ -130,11 +135,13 @@ private theorem integer_step (x : ℝ) : ∃ m : ℤ, x < m ∧ (m : ℝ) ≤ x 
 theorem exists_rat_between {a b : ℝ} (hab : a < b) :
     ∃ q : ℚ, a < q ∧ (q : ℝ) < b := by
   obtain ⟨n, hn⟩ := archimedean (b - a) 1 (sub_pos.mpr hab)
+
   have hn0 : 0 < (n : ℝ) := by
     by_contra! h
     linarith [mul_nonpos_of_nonpos_of_nonneg h (sub_nonneg.mpr hab.le)]
 
   obtain ⟨m, hm, hm'⟩ := integer_step (a * n)
+
   refine ⟨(m : ℚ) / n, ?_⟩
   push_cast
   rw [lt_div_iff₀ hn0, div_lt_iff₀ hn0]

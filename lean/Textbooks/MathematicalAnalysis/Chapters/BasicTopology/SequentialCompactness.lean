@@ -39,7 +39,9 @@ theorem subsequence_of_frequent_approximation (u : ℕ → X) (p : X)
 
   refine ⟨φ, hmono, Metric.tendsto_atTop.mpr ?_⟩
   intro ε hε
+
   obtain ⟨N, hN⟩ := exists_small_reciprocal hε
+
   refine ⟨N, ?_⟩
   intro n hn
 
@@ -49,11 +51,12 @@ theorem subsequence_of_frequent_approximation (u : ℕ → X) (p : X)
 
   exact (hdist n).trans_le hrecip |>.trans hN
 
-/-- Theorem: the closures of the tails have a common point by the finite intersection property. -/
+/-- Theorem: every compact set in a metric space is sequentially compact. -/
 theorem compact_seqCompact (E : Set X) (hE : IsCompact E) : IsSeqCompact E := by
   classical
 
   intro u hu
+
   let T : ℕ → Set X := fun n => {x | ∃ m ≥ n, u m = x}
   let K : ℕ → Set X := fun n => closure (T n)
 
@@ -68,6 +71,7 @@ theorem compact_seqCompact (E : Set X) (hE : IsCompact E) : IsSeqCompact E := by
 
   have hfinite : ∀ s : Finset ℕ, (⋂ n ∈ s, K n).Nonempty := by
     intro s
+
     let m := ∑ n ∈ s, n
     refine ⟨u m, mem_iInter.mpr ?_⟩
     intro n
@@ -81,8 +85,10 @@ theorem compact_seqCompact (E : Set X) (hE : IsCompact E) : IsSeqCompact E := by
 
   have happrox : ∀ n m : ℕ, ∃ k ≥ m, dist (u k) p < 1 / (n + 1 : ℝ) := by
     intro n m
+
     obtain ⟨q, ⟨k, hkm, rfl⟩, hq⟩ := Metric.mem_closure_iff.mp
       (mem_iInter.mp hp m) (1 / (n + 1 : ℝ)) (by positivity)
+
     exact ⟨k, hkm, by rwa [dist_comm]⟩
 
   obtain ⟨φ, hφ, hlim⟩ := subsequence_of_frequent_approximation u p happrox
@@ -93,6 +99,7 @@ private theorem cover_radius {ι : Type*} {E : Set X} (hE : IsSeqCompact E)
     (U : ι → Set X) (hU : ∀ i, IsOpen (U i)) (hc : E ⊆ ⋃ i, U i) :
     ∃ r > 0, ∀ x ∈ E, ∃ i, ball x r ⊆ U i := by
   by_contra! h
+
   choose u hu hbad using fun n : ℕ => h (1 / (n + 1 : ℝ)) (by positivity)
 
   obtain ⟨p, hp, φ, hφ, hlim⟩ := hE hu
@@ -110,6 +117,7 @@ private theorem cover_radius {ι : Type*} {E : Set X} (hE : IsSeqCompact E)
   apply hbad (φ n) i
   intro y hy
   apply hsub
+
   have hsmall := (mem_ball.mp hy).trans_le (one_div_le_one_div_of_le (by positivity) hden)
   rw [mem_ball]
   linarith [dist_triangle y (u (φ n)) p]
@@ -117,11 +125,14 @@ private theorem cover_radius {ι : Type*} {E : Set X} (hE : IsSeqCompact E)
 /-- Theorem: sequential compactness implies compactness in a metric space. -/
 theorem seqCompact_compact (E : Set X) (hE : IsSeqCompact E) : IsCompact E := by
   classical
+
   apply isCompact_of_finite_subcover
   intro ι U hU hc
+
   obtain ⟨r, hr, hrU⟩ := cover_radius hE U hU hc
 
   by_contra h
+
   have hex : ∀ s : Finset ι, ∃ x ∈ E, x ∉ ⋃ i ∈ s, U i := by
     intro s
     exact Set.not_subset.mp (fun hsub => h ⟨s, hsub⟩)
@@ -136,6 +147,7 @@ theorem seqCompact_compact (E : Set X) (hE : IsSeqCompact E) : IsCompact E := by
 
   have hsep : ∀ m n, m < n → r ≤ dist (u n) (u m) := by
     intro m n hmn
+
     have hmem : i (F m) ∈ F n := hmono hmn (Finset.mem_insert_self _ _)
 
     by_contra! hnear
@@ -161,10 +173,13 @@ theorem seqCompact_closed (E : Set X) (hE : IsSeqCompact E) : IsClosed E := by
 
   apply (closed_iff_derivedSet E).mpr
   intro p hp
+
   have hex : ∀ n : ℕ, ∃ q ∈ E, dist q p < 1 / (n + 1 : ℝ) := by
     intro n
+
     obtain ⟨q, hq, _, hd⟩ := (mem_derivedSet_iff E p).mp hp
       (1 / (n + 1 : ℝ)) (by positivity)
+
     exact ⟨q, hq, hd⟩
 
   choose u hu hd using hex
@@ -179,12 +194,14 @@ theorem seqCompact_closed (E : Set X) (hE : IsSeqCompact E) : IsClosed E := by
   let n := max N M
 
   have hnearq := hN n (le_max_left _ _)
+
   have hden : (M + 1 : ℝ) ≤ φ n + 1 := by
     exact_mod_cast Nat.succ_le_succ ((le_max_right N M).trans (hφ.id_le n))
 
   have hnearp := (hd (φ n)).trans_le
     (one_div_le_one_div_of_le (by positivity) hden) |>.trans hM
   have htriangle := dist_triangle p (u (φ n)) q
+
   rw [dist_comm p (u (φ n))] at htriangle
   change dist (u (φ n)) q < dist p q / 2 at hnearq
   linarith
@@ -195,11 +212,13 @@ theorem seqCompact_bounded (E : Set X) (hE : IsSeqCompact E) : Bornology.IsBound
 
   apply (isBounded_iff E).mpr
   intro hX
+
   obtain ⟨p⟩ := hX
   by_contra hb
 
   have hex : ∀ n : ℕ, ∃ x ∈ E, (n : ℝ) ≤ dist x p := by
     intro n
+
     have hn : ¬ E ⊆ ball p (n + 1 : ℝ) := by
       intro hs
       exact hb ⟨p, n + 1, by positivity, hs⟩
@@ -216,6 +235,7 @@ theorem seqCompact_bounded (E : Set X) (hE : IsSeqCompact E) : Bornology.IsBound
   let n := max N M
 
   have hnear := hN n (le_max_left _ _)
+
   have hindex : (M : ℝ) ≤ φ n := by
     exact_mod_cast (le_max_right N M).trans (hφ.id_le n)
 
