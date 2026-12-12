@@ -2,12 +2,14 @@ module
 
 public import Textbooks.MathematicalAnalysis.Chapters.TheRiemannStieltjesIntegral.Partitions
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 
 public section
 
 namespace MathematicalAnalysis.TheRiemannStieltjesIntegral
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set BoxIntegral
 
 noncomputable section
@@ -87,7 +89,7 @@ theorem cellInf_le_cellSup {I J : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I)
   have hb := cell_image_bounded f hJI hf
 
   obtain ⟨x, hx⟩ := cell_image_nonempty f J
-  exact (csInf_le hb.bddBelow hx).trans (le_csSup hb.bddAbove hx)
+  exact (inf_le_member hb.bddBelow hx).trans (member_le_sup hb.bddAbove hx)
 
 /-- Lemma: shrinking a cell decreases its supremum and increases its infimum. -/
 theorem cell_extrema_mono {I J K : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I) (hKJ : K ≤ J)
@@ -98,8 +100,8 @@ theorem cell_extrema_mono {I J K : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I) (
   have hsub := image_mono (f := f) (cell_mono hKJ)
 
   constructor
-  · exact csSup_le (cell_image_nonempty f K) (fun x hx => le_csSup hb.bddAbove (hsub hx))
-  · exact le_csInf (cell_image_nonempty f K) (fun x hx => csInf_le hb.bddBelow (hsub hx))
+  · exact sup_le_bound (cell_image_nonempty f K) (fun x hx => member_le_sup hb.bddAbove (hsub hx))
+  · exact bound_le_inf (cell_image_nonempty f K) (fun x hx => inf_le_member hb.bddBelow (hsub hx))
 
 /-- Lemma: a lower sum is no larger than the corresponding upper sum. -/
 theorem lowerSum_le_upperSum {I : Box Unit} (f α : ℝ → ℝ) (P : Partition I)

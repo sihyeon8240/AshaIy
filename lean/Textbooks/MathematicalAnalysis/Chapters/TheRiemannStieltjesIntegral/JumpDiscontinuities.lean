@@ -2,12 +2,14 @@ module
 
 public import Textbooks.MathematicalAnalysis.Chapters.TheRiemannStieltjesIntegral.FiniteDiscontinuities
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.NormNum
 
 public section
 
 namespace MathematicalAnalysis.TheRiemannStieltjesIntegral
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set BoxIntegral
 
 noncomputable section
@@ -41,21 +43,21 @@ theorem unitJump_cell_gap (J : Box Unit) (c : ℝ) :
   · have hb := unitJump_bounded J c
     have hinf : cellInf (unitJump c) J = 0 := by
       apply le_antisymm
-      · have h := csInf_le hb.bddBelow
+      · have h := inf_le_member hb.bddBelow
           (show unitJump c (-J.upper ()) ∈ unitJump c '' cell J from
             ⟨_, ⟨le_rfl, neg_le_neg (J.lower_le_upper ())⟩, rfl⟩)
         simpa only [unitJump, ite_eq_right hl, cellInf] using h
-      · apply le_csInf (cell_image_nonempty _ J)
+      · apply bound_le_inf (cell_image_nonempty _ J)
         rintro _ ⟨x, _, rfl⟩
         dsimp [unitJump]
         split_ifs <;> norm_num
     have hsup : cellSup (unitJump c) J = 1 := by
       apply le_antisymm
-      · apply csSup_le (cell_image_nonempty _ J)
+      · apply sup_le_bound (cell_image_nonempty _ J)
         rintro _ ⟨x, _, rfl⟩
         dsimp [unitJump]
         split_ifs <;> norm_num
-      · have h := le_csSup hb.bddAbove
+      · have h := member_le_sup hb.bddAbove
           (show unitJump c (-J.lower ()) ∈ unitJump c '' cell J from
             ⟨_, ⟨neg_le_neg (J.lower_le_upper ()), le_rfl⟩, rfl⟩)
         simpa only [unitJump, ite_eq_left hr, cellSup] using h

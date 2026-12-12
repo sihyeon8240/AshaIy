@@ -2,6 +2,7 @@ module
 
 public import Textbooks.MathematicalAnalysis.Chapters.TheRiemannStieltjesIntegral.IntegrabilityOperations
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -10,6 +11,7 @@ public section
 
 namespace MathematicalAnalysis.TheRiemannStieltjesIntegral
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set BoxIntegral
 
 noncomputable section
@@ -36,7 +38,7 @@ theorem taggedSum_bounds {I : Box Unit} (f : ℝ → ℝ) (P : Partition I) (τ 
       dsimp [increment, cellLength]
       ring
     rw [hi]
-    exact mul_le_mul_of_nonneg_right (csInf_le hb.bddBelow ⟨τ J, hτ J hJ, rfl⟩)
+    exact mul_le_mul_of_nonneg_right (inf_le_member hb.bddBelow ⟨τ J, hτ J hJ, rfl⟩)
       (cellLength_pos J).le
 
   · apply Finset.sum_le_sum
@@ -46,7 +48,7 @@ theorem taggedSum_bounds {I : Box Unit} (f : ℝ → ℝ) (P : Partition I) (τ 
       dsimp [increment, cellLength]
       ring
     rw [hi]
-    exact mul_le_mul_of_nonneg_right (le_csSup hb.bddAbove ⟨τ J, hτ J hJ, rfl⟩)
+    exact mul_le_mul_of_nonneg_right (member_le_sup hb.bddAbove ⟨τ J, hτ J hJ, rfl⟩)
       (cellLength_pos J).le
 
 /-- Lemma: the error of a tagged sum is bounded by the Darboux gap. -/
@@ -64,17 +66,17 @@ theorem riemannIntegral_mono (I : Box Unit) (f g : ℝ → ℝ)
     (hfg : ∀ x ∈ Icc (-I.upper ()) (-I.lower ()), f x ≤ g x) :
     riemannIntegral I f ≤ riemannIntegral I g := by
   obtain ⟨hU, _, _, _⟩ := sum_ranges_bounded I g id hg.1 (fun _ _ _ _ h => h)
-  apply le_csInf hU
+  apply bound_le_inf hU
   rintro z ⟨P, rfl⟩
   have hsum : upperSum f id P ≤ upperSum g id P := by
     apply Finset.sum_le_sum
     intro J hJ
     have hjg := cell_image_bounded g (P.val.le_of_mem hJ) hg.1
     have hsup : cellSup f J ≤ cellSup g J := by
-      apply csSup_le (cell_image_nonempty f J)
+      apply sup_le_bound (cell_image_nonempty f J)
       rintro y ⟨x, hx, rfl⟩
       exact (hfg x (cell_subset_closed (P.val.le_of_mem hJ) hx)).trans
-        (le_csSup hjg.bddAbove ⟨x, hx, rfl⟩)
+        (member_le_sup hjg.bddAbove ⟨x, hx, rfl⟩)
 
     exact mul_le_mul_of_nonneg_right hsup
       (increment_nonneg id (P.val.le_of_mem hJ) (fun _ _ _ _ h => h))
@@ -93,7 +95,7 @@ theorem riemannIntegral_abs_le (I : Box Unit) (f : ℝ → ℝ) (hf : RiemannInt
     apply Finset.sum_le_sum
     intro J hJ
     have hsup : cellSup f J ≤ C := by
-      apply csSup_le (cell_image_nonempty f J)
+      apply sup_le_bound (cell_image_nonempty f J)
       rintro y ⟨x, hx, rfl⟩
       exact (abs_le.mp (hC x (cell_subset_closed (P.val.le_of_mem hJ) hx))).2
 
@@ -109,7 +111,7 @@ theorem riemannIntegral_abs_le (I : Box Unit) (f : ℝ → ℝ) (hf : RiemannInt
     apply Finset.sum_le_sum
     intro J hJ
     have hinf : -C ≤ cellInf f J := by
-      apply le_csInf (cell_image_nonempty f J)
+      apply bound_le_inf (cell_image_nonempty f J)
       rintro y ⟨x, hx, rfl⟩
       exact (abs_le.mp (hC x (cell_subset_closed (P.val.le_of_mem hJ) hx))).1
 

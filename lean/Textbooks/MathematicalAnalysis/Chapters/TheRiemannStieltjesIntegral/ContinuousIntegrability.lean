@@ -3,6 +3,7 @@ module
 public import Textbooks.MathematicalAnalysis.Chapters.TheRiemannStieltjesIntegral.DarbouxCriterion
 public import Textbooks.MathematicalAnalysis.Chapters.Continuity.CompactContinuity
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -11,6 +12,7 @@ public section
 
 namespace MathematicalAnalysis.TheRiemannStieltjesIntegral
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric BoxIntegral
 open MathematicalAnalysis.BasicTopology MathematicalAnalysis.Continuity
 
@@ -104,13 +106,13 @@ theorem continuous_riemannIntegrable (I : Box Unit) (f : ℝ → ℝ)
         ((hq x hx).trans_lt (half_lt_self (hδ q)))
 
     have hu : cellSup f J ≤ f q + η := by
-      apply csSup_le (cell_image_nonempty f J)
+      apply sup_le_bound (cell_image_nonempty f J)
       rintro y ⟨x, hx, rfl⟩
       have h := (abs_lt.mp (hnear x hx)).2
       linarith
 
     have hl : f q - η ≤ cellInf f J := by
-      apply le_csInf (cell_image_nonempty f J)
+      apply bound_le_inf (cell_image_nonempty f J)
       rintro y ⟨x, hx, rfl⟩
       have h := (abs_lt.mp (hnear x hx)).1
       linarith

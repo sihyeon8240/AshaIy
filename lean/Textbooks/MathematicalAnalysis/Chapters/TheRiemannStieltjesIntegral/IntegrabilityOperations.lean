@@ -2,6 +2,7 @@ module
 
 public import Textbooks.MathematicalAnalysis.Chapters.TheRiemannStieltjesIntegral.DarbouxCriterion
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -10,6 +11,7 @@ public section
 
 namespace MathematicalAnalysis.TheRiemannStieltjesIntegral
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set BoxIntegral
 
 noncomputable section
@@ -57,8 +59,18 @@ theorem stieltjesIntegrable_constant (I : Box Unit) (c : ℝ) (α : ℝ → ℝ)
       rfl
     · rintro rfl
       exact ⟨-J.upper (), ⟨le_rfl, neg_le_neg (J.lower_le_upper ())⟩, rfl⟩
-  simpa only [upperSum, lowerSum, cellSup, cellInf, himage, csSup_singleton,
-    csInf_singleton, sub_self] using hε
+
+  have hs : sSup ({c} : Set ℝ) = c := by
+    have hu : c ∈ upperBounds ({c} : Set ℝ) := fun _ hx => le_of_eq hx
+    exact le_antisymm (sup_le_bound (singleton_nonempty c) (fun _ hx => hu hx))
+      (member_le_sup ⟨c, hu⟩ (mem_singleton c))
+
+  have hi : sInf ({c} : Set ℝ) = c := by
+    have hl : c ∈ lowerBounds ({c} : Set ℝ) := fun _ hx => ge_of_eq hx
+    exact le_antisymm (inf_le_member ⟨c, hl⟩ (mem_singleton c))
+      (bound_le_inf (singleton_nonempty c) (fun _ hx => hl hx))
+
+  simpa only [upperSum, lowerSum, cellSup, cellInf, himage, hs, hi, sub_self] using hε
 
 /-- Lemma: the oscillation on a cell bounds every difference of two function values. -/
 theorem cell_difference_bound {I J : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I)
@@ -66,10 +78,10 @@ theorem cell_difference_bound {I J : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I)
     (x y : ℝ) (hx : x ∈ cell J) (hy : y ∈ cell J) :
     |f x - f y| ≤ cellSup f J - cellInf f J := by
   have hb := cell_image_bounded f hJI hf
-  have hxu := le_csSup hb.bddAbove (show f x ∈ f '' cell J from ⟨x, hx, rfl⟩)
-  have hyu := le_csSup hb.bddAbove (show f y ∈ f '' cell J from ⟨y, hy, rfl⟩)
-  have hxl := csInf_le hb.bddBelow (show f x ∈ f '' cell J from ⟨x, hx, rfl⟩)
-  have hyl := csInf_le hb.bddBelow (show f y ∈ f '' cell J from ⟨y, hy, rfl⟩)
+  have hxu := member_le_sup hb.bddAbove (show f x ∈ f '' cell J from ⟨x, hx, rfl⟩)
+  have hyu := member_le_sup hb.bddAbove (show f y ∈ f '' cell J from ⟨y, hy, rfl⟩)
+  have hxl := inf_le_member hb.bddBelow (show f x ∈ f '' cell J from ⟨x, hx, rfl⟩)
+  have hyl := inf_le_member hb.bddBelow (show f y ∈ f '' cell J from ⟨y, hy, rfl⟩)
   dsimp only [cellSup, cellInf]
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
@@ -81,13 +93,13 @@ theorem cell_oscillation_bound {I J : Box Unit} (f : ℝ → ℝ) (hJI : J ≤ I
   have hb := cell_image_bounded f hJI hf
   have hsup : ∀ y ∈ cell J, cellSup f J ≤ C + f y := by
     intro y hy
-    apply csSup_le (cell_image_nonempty f J)
+    apply sup_le_bound (cell_image_nonempty f J)
     rintro z ⟨x, hx, rfl⟩
     have h := (abs_le.mp (hC x hx y hy)).2
     linarith
 
   have hinf : cellSup f J - C ≤ cellInf f J := by
-    apply le_csInf (cell_image_nonempty f J)
+    apply bound_le_inf (cell_image_nonempty f J)
     rintro z ⟨y, hy, rfl⟩
     have h := hsup y hy
     linarith

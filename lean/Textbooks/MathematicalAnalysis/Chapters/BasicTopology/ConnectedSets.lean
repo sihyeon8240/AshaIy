@@ -3,6 +3,7 @@ module
 public import Textbooks.MathematicalAnalysis.Chapters.BasicTopology.MetricSpaces
 public import Mathlib.Topology.Connected.Basic
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
@@ -10,6 +11,7 @@ public section
 
 namespace MathematicalAnalysis.BasicTopology
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric
 
 /-- Definition: two sets are separated when each avoids the closure of the other. -/
@@ -70,9 +72,9 @@ theorem supremum_in_closure (E : Set ℝ) (hne : E.Nonempty) (hb : BddAbove E) :
   have hc : sSup E ∈ closure E := by
     apply Metric.mem_closure_iff.mpr
     intro r hr
-    obtain ⟨q, hq, hlt⟩ := exists_lt_of_lt_csSup hne (sub_lt_self (sSup E) hr)
+    obtain ⟨q, hq, hlt⟩ := exists_gt_of_lt_sup hne hb (sub_lt_self (sSup E) hr)
     refine ⟨q, hq, ?_⟩
-    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (le_csSup hb hq))]
+    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (member_le_sup hb hq))]
     linarith
 
   exact ⟨hc, fun h => by
@@ -120,8 +122,8 @@ private theorem no_separation_of_between (E A B : Set ℝ)
   have hbd : BddAbove S := ⟨b, fun x hx => hx.2.2⟩
 
   let c := sSup S
-  have hac : a ≤ c := le_csSup hbd hane
-  have hcb : c ≤ b := csSup_le hne (fun x hx => hx.2.2)
+  have hac : a ≤ c := member_le_sup hbd hane
+  have hcb : c ≤ b := sup_le_bound hne (fun x hx => hx.2.2)
 
   have hcS : c ∈ closure S := (supremum_in_closure S hne hbd).1
   have hcA : c ∈ closure A := (closure_properties S).2.2 (closure A)
@@ -175,7 +177,7 @@ private theorem no_separation_of_between (E A B : Set ℝ)
     linarith
 
   have hxA := (show x ∈ A ∪ B from heq ▸ hxE).resolve_right hxnotB
-  have hxc : x ≤ c := le_csSup hbd (show x ∈ S from ⟨hxA, hax.le, hxb.le⟩)
+  have hxc : x ≤ c := member_le_sup hbd (show x ∈ S from ⟨hxA, hax.le, hxb.le⟩)
   dsimp [x] at hxc
   linarith
 

@@ -5,6 +5,7 @@ public import Textbooks.MathematicalAnalysis.Chapters.Continuity.CompactContinui
 public import Mathlib.Topology.Order.LocalExtr
 public import Mathlib.Topology.Order.Bornology
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -12,6 +13,7 @@ public section
 
 namespace MathematicalAnalysis.Differentiation
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric Filter
 open scoped Topology
 open MathematicalAnalysis.BasicTopology MathematicalAnalysis.Continuity
@@ -104,12 +106,12 @@ theorem rolle (f : ℝ → ℝ) (df : ℝ → ℝ) (a b : ℝ) (hab : a < b)
   have hmax : ∀ x ∈ Icc a b, f x ≤ f u := by
     intro x hx
     rw [hfu]
-    exact le_csSup hbdd.bddAbove ⟨x, hx, rfl⟩
+    exact member_le_sup hbdd.bddAbove ⟨x, hx, rfl⟩
 
   have hmin : ∀ x ∈ Icc a b, f v ≤ f x := by
     intro x hx
     rw [hfv]
-    exact csInf_le hbdd.bddBelow ⟨x, hx, rfl⟩
+    exact inf_le_member hbdd.bddBelow ⟨x, hx, rfl⟩
 
   by_cases hgt : f a < f u
 

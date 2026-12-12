@@ -89,17 +89,15 @@ theorem root_test_convergence (u : ℕ → ℝ)
   apply eventually_atTop.mpr
   refine ⟨N + 1, ?_⟩
   intro n hn
-  have hn0 : n ≠ 0 := by omega
-  have hnN : N ≤ n - 1 := by omega
-  have hrootn : |u n| ^ ((n : ℝ)⁻¹) < q := by
-    have h := hN (n - 1) hnN
-    dsimp [rootTerms] at h
-    rw [← Nat.cast_succ] at h
-    simpa only [Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega : 1 ≤ n)] using h
+  cases n with
+  | zero => omega
+  | succ n =>
+    have hlt := hN n (Nat.le_of_succ_le_succ hn)
+    obtain ⟨hpos, heq⟩ := root_spec (abs_nonneg (u (n + 1))) n
+    have hpow := pow_le_pow_left₀ hpos hlt.le (n + 1)
 
-  have hpow := pow_le_pow_left₀ (Real.rpow_nonneg (abs_nonneg _) _) hrootn.le n
-  rw [Real.rpow_inv_natCast_pow (abs_nonneg _) hn0] at hpow
-  simpa only [one_mul] using hpow
+    rw [heq] at hpow
+    simpa only [one_mul] using hpow
 
 /-- Theorem: an upper limit of root terms above one implies divergence. -/
 theorem root_test_divergence (u : ℕ → ℝ)
@@ -114,8 +112,7 @@ theorem root_test_divergence (u : ℕ → ℝ)
   have hrootn' : 1 < rootTerms u n := EReal.coe_lt_coe_iff.mp hrootn
   have hpow := pow_lt_pow_left₀ hrootn' zero_le_one (Nat.succ_ne_zero n)
   dsimp [rootTerms] at hpow
-  rw [← Nat.cast_succ, Real.rpow_inv_natCast_pow (abs_nonneg _) (Nat.succ_ne_zero n),
-    one_pow] at hpow
+  rw [(root_spec (abs_nonneg (u (n + 1))) n).2, one_pow] at hpow
   linarith
 
 /-- Lemma: an eventual upper ratio bound gives a geometric majorant. -/

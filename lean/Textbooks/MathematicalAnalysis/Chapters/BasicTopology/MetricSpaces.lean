@@ -5,6 +5,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.DerivedSet
 public import Mathlib.Topology.Perfect
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.EuclideanSpaces
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Push
@@ -13,6 +14,7 @@ public section
 
 namespace MathematicalAnalysis.BasicTopology
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric
 
 variable {X : Type*} [MetricSpace X]
@@ -506,7 +508,7 @@ theorem euclidean_metric (n : ℕ) :
     calc
       ‖x - z‖ = ‖(x - y) + (y - z)‖ := by
         rw [sub_add_sub_cancel]
-      _ ≤ ‖x - y‖ + ‖y - z‖ := norm_add_le _ _
+      _ ≤ ‖x - y‖ + ‖y - z‖ := euclidean_triangle _ _
 
 
 end MathematicalAnalysis.BasicTopology

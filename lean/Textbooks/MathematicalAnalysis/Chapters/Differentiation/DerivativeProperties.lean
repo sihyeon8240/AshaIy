@@ -2,6 +2,7 @@ module
 
 public import Textbooks.MathematicalAnalysis.Chapters.Differentiation.MeanValue
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -9,6 +10,7 @@ public section
 
 namespace MathematicalAnalysis.Differentiation
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric
 open scoped Topology
 open MathematicalAnalysis.BasicTopology MathematicalAnalysis.Continuity
@@ -118,7 +120,7 @@ theorem derivative_intermediate_value (f df : ℝ → ℝ) (a b v : ℝ) (hab : 
   have hmin : ∀ x ∈ Icc a b, F c ≤ F x := by
     intro x hx
     rw [hFc]
-    exact csInf_le hbound.bddBelow ⟨x, hx, rfl⟩
+    exact inf_le_member hbound.bddBelow ⟨x, hx, rfl⟩
 
   obtain ⟨x, hx, hxa⟩ := exists_right_lt F (df a - v) a b hab
     (hF a ⟨le_rfl, hab.le⟩) (sub_neg.mpr ha)

@@ -114,6 +114,6 @@ theorem completeSpace_iff_cauchy_converges :
 
 /-- Theorem: the real least-upper-bound property yields metric completeness. -/
 theorem real_complete : CompleteSpace ℝ :=
-  Metric.complete_of_cauchySeq_tendsto real_cauchy_converges
+  completeSpace_iff_cauchy_converges.mpr real_cauchy_converges
 
 end MathematicalAnalysis.SequencesAndSeries

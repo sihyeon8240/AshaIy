@@ -4,12 +4,14 @@ public import Textbooks.MathematicalAnalysis.Chapters.Continuity.ContinuousFunct
 public import Textbooks.MathematicalAnalysis.Chapters.BasicTopology.ConnectedSets
 public import Mathlib.Logic.Equiv.Set
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 
 public section
 
 namespace MathematicalAnalysis.Continuity
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric
 open MathematicalAnalysis.BasicTopology
 
@@ -76,9 +78,9 @@ theorem extreme_value (K : Set X) (hK : IsCompact K) (hne : K.Nonempty)
   have hinfcl : sInf S ∈ closure S := by
     apply Metric.mem_closure_iff.mpr
     intro ε hε
-    obtain ⟨x, hx, hlt⟩ := exists_lt_of_csInf_lt hs (lt_add_of_pos_right (sInf S) hε)
+    obtain ⟨x, hx, hlt⟩ := exists_lt_of_inf_lt hs hlower (lt_add_of_pos_right (sInf S) hε)
     refine ⟨x, hx, ?_⟩
-    rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr (csInf_le hlower hx))]
+    rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr (inf_le_member hlower hx))]
     linarith
 
   have hinf : sInf S ∈ S := by

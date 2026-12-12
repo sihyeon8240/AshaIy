@@ -4,6 +4,7 @@ public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.Monoton
 public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.Subsequences
 public import Mathlib.Topology.Instances.EReal.Lemmas
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -11,6 +12,7 @@ public section
 
 namespace MathematicalAnalysis.SequencesAndSeries
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Filter
 open scoped Topology
 
@@ -276,7 +278,7 @@ private theorem limsup_mem_extended (u : ℕ → ℝ) :
 
     refine ⟨φ, hmono, EReal.tendsto_nhds_top_iff_real.mpr ?_⟩
     intro b
-    obtain ⟨N, hN⟩ := exists_nat_gt b
+    obtain ⟨N, hN⟩ := exists_nat_above b
     exact eventually_atTop.mpr ⟨N, fun n hn => EReal.coe_lt_coe_iff.mpr
       (hN.trans_le (Nat.cast_le.mpr hn) |>.trans (hvalue n))⟩
 

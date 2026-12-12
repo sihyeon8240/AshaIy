@@ -2,6 +2,7 @@ module
 
 public import Textbooks.MathematicalAnalysis.Chapters.Differentiation.MeanValue
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.EuclideanSpaces
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -9,6 +10,7 @@ public section
 
 namespace MathematicalAnalysis.Differentiation
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric Filter
 open scoped Topology
 open MathematicalAnalysis.BasicTopology MathematicalAnalysis.Continuity
@@ -58,7 +60,7 @@ private theorem continuous_inner (m : ℕ) (v : EuclideanSpace ℝ (Fin m)) :
   rw [Real.dist_eq, ← inner_sub_right]
 
   have hsmall := (lt_div_iff₀ hp).mp hx
-  have hbound := abs_real_inner_le_norm v (x - a)
+  have hbound := cauchy_schwarz v (x - a)
   rw [← dist_eq_norm] at hbound
   nlinarith [dist_nonneg (x := x) (y := a)]
 
@@ -94,7 +96,7 @@ theorem vector_mean_value_inequality (m : ℕ)
   have heq' := (eq_div_iff (sub_ne_zero.mpr (ne_of_gt hab))).mp heq
   rw [← inner_sub_right, real_inner_self_eq_norm_sq] at heq'
 
-  have hbound := real_inner_le_norm v (df c)
+  have hbound := (le_abs_self _).trans (cauchy_schwarz v (df c))
   have hprod := mul_le_mul_of_nonneg_right hbound (sub_pos.mpr hab).le
   refine ⟨c, hc, ?_⟩
   by_cases hv : ‖v‖ = 0

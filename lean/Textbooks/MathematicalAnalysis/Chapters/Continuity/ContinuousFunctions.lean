@@ -3,10 +3,13 @@ module
 public import Textbooks.MathematicalAnalysis.Chapters.Continuity.FunctionLimits
 public import Textbooks.MathematicalAnalysis.Chapters.BasicTopology.CompactSets
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.EuclideanSpaces
+
 public section
 
 namespace MathematicalAnalysis.Continuity
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric Filter
 open scoped Topology
 open MathematicalAnalysis.SequencesAndSeries
@@ -112,7 +115,7 @@ theorem continuous_euclidean_iff (m : ℕ) (f : X → EuclideanSpace ℝ (Fin m)
     apply Metric.continuous_iff.mpr
     intro a ε hε
     obtain ⟨δ, hδ, hd⟩ := Metric.continuousAt_iff.mp hf.continuousAt ε hε
-    exact ⟨δ, hδ, fun x hx => (PiLp.dist_apply_le (f x) (f a) j).trans_lt (hd hx)⟩
+    exact ⟨δ, hδ, fun x hx => (coordinate_dist_le (f x) (f a) j).trans_lt (hd hx)⟩
 
   · intro h
     have hpi : Continuous (fun x => (fun j => f x j : Fin m → ℝ)) := by

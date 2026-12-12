@@ -31,15 +31,11 @@ private theorem roots_limsup_le_of_ratio_bound (u : ℕ → ℝ) (q : ℝ) (hq :
       have hb := hN (n + 1) (by omega)
       nlinarith
 
-    have hroot := Real.rpow_le_rpow (abs_nonneg _) hmajor
-      (by positivity : 0 ≤ (n + 1 : ℝ)⁻¹)
-    rw [Real.mul_rpow (by linarith : 0 ≤ C + 1) hpow] at hroot
-
-    have heq : (q ^ (n + 1)) ^ ((n + 1 : ℝ)⁻¹) = q := by
-      simpa only [Nat.cast_succ] using
-        Real.pow_rpow_inv_natCast hq.le (Nat.succ_ne_zero n)
-    rw [heq] at hroot
-    exact hroot
+    obtain ⟨hpos, heq⟩ := positive_root_spec (by linarith : 0 < C + 1) n
+    apply le_of_power_le (n := n) (mul_nonneg hpos.le hq.le)
+    dsimp only [rootTerms, w]
+    rw [mul_pow, heq, (root_spec (abs_nonneg (u (n + 1))) n).2]
+    exact hmajor
 
   have hcomp := (liminf_limsup_mono _ w hrootbound).2
   rw [(liminf_limsup_of_tendsto w q hlim).2] at hcomp
@@ -70,15 +66,11 @@ private theorem roots_liminf_ge_of_ratio_bound (u : ℕ → ℝ) (q : ℝ) (hq :
     apply eventually_atTop.mpr
     refine ⟨N, ?_⟩
     intro n hn
-    have hroot := Real.rpow_le_rpow (mul_nonneg hC.le (pow_nonneg hq.le _))
-      (hbound (n + 1) (by omega)) (by positivity : 0 ≤ (n + 1 : ℝ)⁻¹)
-    rw [Real.mul_rpow hC.le (pow_nonneg hq.le _)] at hroot
-
-    have heq : (q ^ (n + 1)) ^ ((n + 1 : ℝ)⁻¹) = q := by
-      simpa only [Nat.cast_succ] using
-        Real.pow_rpow_inv_natCast hq.le (Nat.succ_ne_zero n)
-    rw [heq] at hroot
-    exact hroot
+    obtain ⟨hpos, heq⟩ := root_spec (abs_nonneg (u (n + 1))) n
+    apply le_of_power_le (n := n) hpos
+    dsimp only [rootTerms, w]
+    rw [mul_pow, heq, (positive_root_spec hC n).2]
+    exact hbound (n + 1) (by omega)
 
   have hcomp := (liminf_limsup_mono w _ hrootbound).1
   rw [(liminf_limsup_of_tendsto w q hlim).1] at hcomp
@@ -93,7 +85,7 @@ theorem root_ratio_comparison (u : ℕ → ℝ) (hu0 : ∀ᶠ n in atTop, u n �
     limsup (fun n => (rootTerms u n : EReal)) atTop ≤
       limsup (fun n => (ratioTerms u n : EReal)) atTop := by
   have hrootnonneg := (nonneg_liminf_limsup (rootTerms u)
-    (fun n => Real.rpow_nonneg (abs_nonneg _) _)).1
+    (fun n => (root_spec (abs_nonneg (u (n + 1))) n).1)).1
   have hrationonneg := (nonneg_liminf_limsup (ratioTerms u) (fun n => abs_nonneg _)).2
   refine ⟨?_, liminf_le_limsup (rootTerms u), ?_⟩
 

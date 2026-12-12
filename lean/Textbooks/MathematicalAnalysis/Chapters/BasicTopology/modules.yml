@@ -1,7 +1,9 @@
 schema_version: 1
 
 modules:
+  - CountableSets
   - MetricSpaces
   - CompactSets
   - SequentialCompactness
+  - PerfectSets
   - ConnectedSets

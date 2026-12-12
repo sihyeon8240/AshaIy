@@ -81,7 +81,7 @@ private theorem square_reciprocal_series : SeriesConverges (reciprocalTerms 2) :
 private theorem square_reciprocal_root_limit :
     Tendsto (rootTerms (reciprocalTerms 2)) atTop (𝓝 1) := by
   have hpos : ∀ n : ℕ, (n + 1 : ℝ) ^ ((n + 1 : ℝ)⁻¹) ≠ 0 := fun n =>
-    (Real.rpow_pos_of_pos (by positivity) _).ne'
+    ((positive_root_spec (by positivity : 0 < (n + 1 : ℝ)) n).1).ne'
   have hinv := real_tendsto_inv _ 1 index_nth_root_tendsto_one hpos one_ne_zero
   have hsq := real_tendsto_pow _ _ hinv 2
   have heq : rootTerms (reciprocalTerms 2) =
@@ -90,9 +90,17 @@ private theorem square_reciprocal_root_limit :
     dsimp [rootTerms, reciprocalTerms]
     rw [max_eq_left (by omega : 1 ≤ n + 1)]
     simp only [Nat.cast_add, Nat.cast_one]
-    rw [abs_of_pos (by positivity), one_div, Real.inv_rpow (by positivity),
-      ← Real.rpow_pow_comm (by positivity)]
-    simp only [one_div, inv_pow]
+    rw [abs_of_pos (by positivity)]
+    obtain ⟨hpos, hpow⟩ := positive_root_spec (by positivity : 0 < (n + 1 : ℝ)) n
+    obtain ⟨ha, hb⟩ := root_spec (by positivity : 0 ≤ 1 / (n + 1 : ℝ) ^ 2) n
+
+    have hc : ((1 / ((n + 1 : ℝ) ^ ((n + 1 : ℝ)⁻¹))) ^ 2) ^ (n + 1) =
+        1 / (n + 1 : ℝ) ^ 2 := by
+      rw [pow_right_comm, div_pow, one_pow, hpow, div_pow, one_pow]
+
+    exact le_antisymm (le_of_power_le (sq_nonneg _) (hb.trans hc.symm).le)
+      (le_of_power_le ha (hc.trans hb.symm).le)
+
   rw [heq]
   simpa only [div_one, one_pow] using hsq
 

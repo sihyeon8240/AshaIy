@@ -5,6 +5,7 @@ public import Textbooks.MathematicalAnalysis.Chapters.TheRiemannStieltjesIntegra
 public import Textbooks.MathematicalAnalysis.Chapters.TheRiemannStieltjesIntegral.Subintervals
 public import Textbooks.MathematicalAnalysis.Chapters.SequencesAndSeries.ConvergentSequences
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -13,6 +14,7 @@ public section
 
 namespace MathematicalAnalysis.TheRiemannStieltjesIntegral
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Filter BoxIntegral
 open scoped Topology
 
@@ -100,7 +102,7 @@ theorem upperSum_mesh_bound (I : Box Unit) (f : ℝ → ℝ)
         · exact Finset.mem_image.mpr ⟨L, hL, rfl⟩
 
       have hsup : cellSup f K ≤ C := by
-        apply csSup_le (cell_image_nonempty f K)
+        apply sup_le_bound (cell_image_nonempty f K)
         rintro z ⟨x, hx, rfl⟩
         exact (abs_le.mp (hb x (cell_subset_closed hKI hx))).2
 
@@ -114,7 +116,7 @@ theorem upperSum_mesh_bound (I : Box Unit) (f : ℝ → ℝ)
         have hs : -C ≤ cellSup f J := by
           have hp := hb (-J.upper ()) (cell_subset_closed hJI
             ⟨le_rfl, neg_le_neg (J.lower_le_upper ())⟩)
-          have hu := le_csSup (cell_image_bounded f hJI hf.1).bddAbove
+          have hu := member_le_sup (cell_image_bounded f hJI hf.1).bddAbove
             (show f (-J.upper ()) ∈ f '' cell J from ⟨_,
               ⟨le_rfl, neg_le_neg (J.lower_le_upper ())⟩, rfl⟩)
           change f (-J.upper ()) ≤ cellSup f J at hu

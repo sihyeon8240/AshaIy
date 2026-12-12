@@ -4,6 +4,8 @@ public import Textbooks.MathematicalAnalysis.Chapters.BasicTopology.MetricSpaces
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.RealField
+import Textbooks.MathematicalAnalysis.Chapters.TheRealAndComplexNumberSystems.EuclideanSpaces
 import Mathlib.Tactic.Convert
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
@@ -12,6 +14,7 @@ public section
 
 namespace MathematicalAnalysis.BasicTopology
 
+open MathematicalAnalysis.TheRealAndComplexNumberSystems
 open Set Metric
 
 universe u
@@ -93,7 +96,7 @@ theorem compact_bounded (E : Set X) (hE : IsCompact E) : Bornology.IsBounded E :
   have hc : E ⊆ ⋃ n : ℕ, ball p (n + 1 : ℝ) := by
     intro q _
 
-    obtain ⟨n, hn⟩ := exists_nat_gt (dist q p)
+    obtain ⟨n, hn⟩ := exists_nat_above (dist q p)
 
     exact mem_iUnion.mpr ⟨n, by
       change dist q p < (n : ℝ) + 1
@@ -349,13 +352,13 @@ theorem interval_compact (a b : ℝ) (hab : a ≤ b) : IsCompact (Icc a b) := by
   have hb : BddAbove T := ⟨b, fun x hx => hx.1.2⟩
 
   let c := sSup T
-  have hac : a ≤ c := le_csSup hb ha
-  have hcb : c ≤ b := csSup_le hne (fun x hx => hx.1.2)
+  have hac : a ≤ c := member_le_sup hb ha
+  have hcb : c ≤ b := sup_le_bound hne (fun x hx => hx.1.2)
 
   obtain ⟨i, hi⟩ := mem_iUnion.mp (hc (show c ∈ Icc a b from ⟨hac, hcb⟩))
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp (hU i) c hi
 
-  obtain ⟨t, ht, hct⟩ := exists_lt_of_lt_csSup hne (show c - r / 2 < sSup T by
+  obtain ⟨t, ht, hct⟩ := exists_gt_of_lt_sup hne hb (show c - r / 2 < sSup T by
     dsimp [c]
     linarith)
 
@@ -383,7 +386,7 @@ theorem interval_compact (a b : ℝ) (hab : a ≤ b) : IsCompact (Icc a b) := by
 
       exact mem_iUnion.mpr ⟨i, mem_iUnion.mpr ⟨Finset.mem_insert_self _ _, hball hxball⟩⟩
 
-  have hdc : d ≤ c := le_csSup hb hd
+  have hdc : d ≤ c := member_le_sup hb hd
 
   have hbc : b ≤ c := by
     by_contra h
@@ -614,7 +617,7 @@ theorem heine_borel (n : ℕ) (E : Set (EuclideanSpace ℝ (Fin n))) :
     have hd : ‖x - p‖ < r := by
       simpa only [mem_ball, dist_eq_norm] using hs hx
 
-    have hj : ‖(x - p) j‖ ≤ ‖x - p‖ := PiLp.norm_apply_le _ _
+    have hj : ‖(x - p) j‖ ≤ ‖x - p‖ := coordinate_le_norm (x - p) j
 
     change ‖x j - p j‖ ≤ ‖x - p‖ at hj
     rw [Real.norm_eq_abs] at hj
